@@ -5,6 +5,7 @@
 ## Implemented (Phase 1)
 
 ```mermaid
+%%{init: {'theme':'base','themeVariables':{'primaryColor':'#EEF2FF','primaryBorderColor':'#4F46E5','primaryTextColor':'#0F172A','secondaryColor':'#F0FDFA','tertiaryColor':'#FFFFFF','lineColor':'#0F766E','fontFamily':'Inter, sans-serif'}}}%%
 erDiagram
     users ||--|| user_settings : has
     users ||--o{ auth_sessions : has
