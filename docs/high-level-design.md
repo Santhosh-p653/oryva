@@ -1,0 +1,34 @@
+# High-Level Design
+
+> Draft.
+> Scope: components, data flow and AI call flow, meaning what talks to what and in what order.
+> Not here: diagrams and metric definitions (see `architecture.md`), interfaces and algorithms (see `low-level-design.md`).
+
+## Components
+
+| Component | Responsibility | Phase |
+|---|---|---|
+| frontend | Reading screen, quiz screen, results | TODO |
+| backend/app/modules/reading_engine | Presents passages, records reading time | TODO |
+| backend/app/modules/comprehension_engine | Builds and scores MCQs | TODO |
+| backend/app/modules/cognitive_training | Training exercises | TODO |
+| backend/app/modules/analytics | Computes and stores metrics | TODO |
+| backend/app/modules/personalization | Adapts difficulty and exercises | TODO |
+| backend/app/ai/sarvam | Only gateway to Sarvam | TODO |
+| backend/app/config.py | Reads configuration and the key | Scaffold |
+| eval | Offline quality checks | TODO |
+| content/curated | Hand-picked passages | TODO |
+
+Everything except `config.py` is planned, not implemented.
+
+## Data flow
+
+1. The reader picks a passage from `content/curated` (or an AI-generated one).
+2. `reading_engine` serves it and records reading time.
+3. `comprehension_engine` serves MCQs and scores answers.
+4. `analytics` computes the metrics and stores them (see `schema.md`).
+5. `personalization` reads the history and picks the next passage and exercise.
+
+## AI call flow
+
+Modules that need AI (question generation, personalization) call `ai/sarvam`. That module obtains the key through `config.py`, calls Sarvam with a timeout, retries on failure and validates the response. Without a key, AI features raise `AINotConfiguredError`; the rest of the app keeps working.
