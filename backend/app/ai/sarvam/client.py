@@ -44,8 +44,9 @@ logger = logging.getLogger("oryva.sarvam")
 
 DEFAULT_MODEL = "sarvam-105b"
 DEFAULT_TIMEOUT_SECONDS = 30.0
-# Client-side guard only. TODO: replace with the limit for our Sarvam plan once it is known.
-DEFAULT_MAX_CALLS = 20
+# Client-side guard, kept below Sarvam's Pay-as-you-go limit for sarvam-105b (60 requests per minute
+# per account; https://docs.sarvam.ai/api/getting-started/rate-limits). Raise it after a plan upgrade.
+DEFAULT_MAX_CALLS = 50
 DEFAULT_PERIOD_SECONDS = 60.0
 MAX_RETRY_AFTER_SECONDS = 30.0
 

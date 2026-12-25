@@ -1,6 +1,6 @@
 """Usage and cost records for Sarvam calls.
 
-Prices are never built in. Pass a Pricing from the Sarvam price list, or cost stays None.
+The client takes prices explicitly; pass SARVAM_105B_PRICING or another Pricing, or cost stays None.
 Records are kept in memory only. They hold no prompts and no responses.
 """
 
@@ -15,6 +15,13 @@ class Pricing:
     input_per_million: float
     output_per_million: float
     currency: str = "USD"
+
+
+# Sarvam list price for sarvam-105b, ₹ per 1M tokens, the same on every plan. Introductory price
+# through the end of 2026 (https://docs.sarvam.ai/api/getting-started/pricing, checked 2026-12-25).
+# Reasoning tokens are billed as output. Cached input (₹0.25 per 1M) is not modelled, so the estimate
+# is slightly high when the cache is hit. Review before 2027.
+SARVAM_105B_PRICING = Pricing(input_per_million=10.0, output_per_million=25.0, currency="INR")
 
 
 @dataclass(frozen=True)

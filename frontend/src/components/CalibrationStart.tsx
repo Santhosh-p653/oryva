@@ -33,7 +33,6 @@ export function CalibrationStart({ language }: { language: Language }) {
       <ul className="hint">
         <li>Calibration uses paragraph mode. Read the way you usually read; do not rush.</li>
         <li>The timer stops when you pause or switch tabs.</li>
-        {language === "ta" ? <li>The Tamil passages and questions have not been reviewed yet, so this baseline is provisional.</li> : null}
       </ul>
 
       {error ? (

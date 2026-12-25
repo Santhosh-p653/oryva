@@ -1,6 +1,6 @@
 # ADR-005: Effective WPM and baseline calibration
 
-Status: Accepted for Phase 3, formula to be confirmed by the owner. Date: 2026-12-25. Implemented in `backend/app/quiz.py` and the quiz routes in `backend/app/main.py`.
+Status: Accepted (v1.0). Formula confirmed by the owner on 2026-12-25. Implemented in `backend/app/quiz.py` and the quiz routes in `backend/app/main.py`.
 
 ## Context
 
@@ -13,7 +13,7 @@ WPM alone rewards skimming. Oryva reports one number that combines speed and und
 - One immediate quiz per finished reading session. The reader must answer every question of the passage. The answer key is sent only after submitting.
 - Accuracy = correct answers / questions.
 
-**Effective WPM = WPM × accuracy**, rounded to 0.1. Example: 240 WPM with 3 of 4 correct gives 180 Effective WPM. This was the working formula in `architecture.md` (marked TODO there). **The owner should confirm it against the brief.** Changing it later needs only `quiz.effective_wpm` and a recalculation of stored values.
+**Effective WPM = WPM × accuracy**, rounded to 0.1. Example: 240 WPM with 3 of 4 correct gives 180 Effective WPM. Confirmed by the owner. Changing it later needs only `quiz.effective_wpm` and a recalculation of stored values.
 
 **Calibration**
 - A calibration reading uses paragraph mode only. In RSVP the pace is chosen by the reader, so its WPM measures the setting, not the reader.
@@ -31,4 +31,4 @@ WPM alone rewards skimming. Oryva reports one number that combines speed and und
 
 - With 3 English and 3 Tamil passages, a reader who has calibrated has already seen every passage. Practice comparisons on a passage already read will look better than they are. More passages are needed before comparisons are trusted. This is flagged in the UI text as "early".
 - Four questions per passage make accuracy move in steps of 25%. More questions per passage (Phase 4 generation) will smooth this.
-- Tamil questions are `UNREVIEWED`; Tamil baselines should be treated as provisional until a Tamil reader checks them.
+- All passages and questions, English and Tamil, were reviewed before v1.0 (2026-12-25), so Tamil baselines are no longer marked provisional.

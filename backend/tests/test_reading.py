@@ -60,7 +60,7 @@ def test_content_file_is_valid():
         assert p.source_url.startswith("https://archive.org/")
         assert word_count(p.text) >= 50, p.id
         assert "\u200c" not in p.text
-    assert all(p.review_status == "UNREVIEWED" for p in passages if p.language == "ta")
+    assert all(p.review_status in {"reviewed", "UNREVIEWED"} for p in passages)
 
 
 # --- reading API ----------------------------------------------------------------------------

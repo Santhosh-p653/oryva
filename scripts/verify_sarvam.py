@@ -29,6 +29,7 @@ from app.ai.sarvam import (  # noqa: E402
     SarvamError,
     SarvamResponseError,
 )
+from app.ai.sarvam.usage import SARVAM_105B_PRICING  # noqa: E402
 from app.config import ENV_VAR_NAME, Settings, get_settings  # noqa: E402
 
 MAX_CALLS = 2
@@ -87,10 +88,11 @@ def run_checks(client: SarvamChatClient, out: Callable[[str], None] = print) -> 
         )
         out(f"       reply: {preview}")
 
-    out(
-        f"Requests: {calls} of {MAX_CALLS} allowed. Tokens used: {client.usage_log.total_tokens}. "
-        "Cost: unknown (no pricing configured)."
+    cost = client.usage_log.total_cost
+    cost_text = (
+        f"Cost: about INR {cost:.4f} (list price, see ADR-001)." if cost is not None else "Cost: unknown (no pricing configured)."
     )
+    out(f"Requests: {calls} of {MAX_CALLS} allowed. Tokens used: {client.usage_log.total_tokens}. {cost_text}")
     out("All checks passed." if failures == 0 else f"{failures} check(s) failed.")
     return 0 if failures == 0 else 1
 
@@ -121,7 +123,9 @@ def main(
             out("Cancelled. Nothing was sent.")
             return 2
 
-    client = client or SarvamChatClient(settings=settings, retry=RetryPolicy(max_attempts=1))
+    client = client or SarvamChatClient(
+        settings=settings, retry=RetryPolicy(max_attempts=1), pricing=SARVAM_105B_PRICING
+    )
     return run_checks(client, out)
 
 

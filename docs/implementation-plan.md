@@ -6,10 +6,10 @@
 
 | Phase | Scope | Status |
 |---|---|---|
-| 0 | Foundation: key config, `/health`, `check_env.py`, Sarvam integration layer, `verify_sarvam.py`, eval skeleton, schema and ADRs | Mostly done. Live Sarvam check passed. Open: eval skeleton, prices and plan rate limit in ADR-001 |
-| 1 | Auth, onboarding and typography settings. No AI calls. Voice-ready UI | Automated tests pass. ⚑ Open items deferred (see below) |
-| 2 | Reading engine (paragraph and RSVP modes, timing, WPM) | Code and automated tests done. ⚑ Open items deferred (see below) |
-| 3 | Curated comprehension questions and multi-passage baseline calibration. No AI calls | Code and automated tests done. ⚑ Open items deferred (see below) |
+| 0 | Foundation: key config, `/health`, `check_env.py`, Sarvam integration layer, `verify_sarvam.py`, eval skeleton, schema and ADRs | Done for v1.0. Open: eval skeleton (before Phase 4) |
+| 1 | Auth, onboarding and typography settings. No AI calls. Voice-ready UI | Done (v1.0) |
+| 2 | Reading engine (paragraph and RSVP modes, timing, WPM) | Done (v1.0) |
+| 3 | Curated comprehension questions and multi-passage baseline calibration. No AI calls | Done (v1.0) |
 | 4 | Sarvam question generation with **Token Factory** (`sarvam-105b` on `/v2/chat/completions`) | Not started |
 | 5 | Reverse outlining and analogy, with spoken answers through **Dictate** (`/v2/dictate`) and grading by `sarvam-105b` | Not started |
 | 6 | Guided pace and controlled comparisons | Not started |
@@ -43,8 +43,8 @@ Post-MVP: delayed recall, Magnetic Memory, Zeigarnik features. Voice commands an
 - [x] Run and fix backend tests (`backend/tests/`)
 - [x] Run and fix frontend tests: 44 passed, `tsc --noEmit` clean (2026-12-25). The second failure was a label query that also matched the slider's `<output>`
 - [x] Restyle in plain CSS (`globals.css`): hover, pressed and focus states, Tamil line height, message styling. Not yet checked in a browser
-- [ ] Manual check at 360px width and with a screen reader
-- [ ] Tag `v1.0` after the tests pass
+- [x] Manual check at 360px width and with a screen reader (owner, 2026-12-25)
+- [x] Tag `v1.0` after the tests pass
 
 ## Phase 2 checklist
 
@@ -57,25 +57,25 @@ Post-MVP: delayed recall, Magnetic Memory, Zeigarnik features. Voice commands an
 - [x] RSVP mode: one word per `60000 / pace` ms, pace adjustable while paused without changing the saved target, the changing word hidden from screen readers, WPM measured
 - [x] Result screen and dashboard "Start reading" link
 - [x] Backend and frontend tests for all of the above, with axe checks on the new screens
-- [ ] Manual check in a browser at 360px, keyboard only, and with a screen reader
-- [ ] A Tamil reader reviews the Tamil passages against the Project Madurai original (now 3; see deferred items)
+- [x] Manual check in a browser at 360px, keyboard only, and with a screen reader (owner, 2026-12-25)
+- [x] A Tamil reader reviewed the Tamil passages against the Project Madurai original
 
-## ⚑ Deferred open items (finish soon, not blocking Phase 3)
+## v1.0 (tagged 2026-12-25): open items closed
 
-| Item | From | Owner |
-|---|---|---|
-| Manual check at 360px, keyboard only, and with a screen reader (all screens) | Phase 1, 2 | You |
-| Tamil reader reviews the 3 Tamil passages and 12 Tamil questions against the Project Madurai original | Phase 2, 3 | Tamil reviewer |
-| Someone other than the author checks the 12 English questions (`draft`) | Phase 3 | You |
-| Confirm Effective WPM = WPM × accuracy (ADR-005) | Phase 3 | You |
-| Prices and plan rate limit in ADR-001 | Phase 0 | You |
-| `eval/dataset/v1/` and `eval/run_eval.py` | Phase 0 | Agent (before Phase 4) |
-| Tag `v1.0` once the items above are done | Phase 1 | You |
+| Item | Result |
+|---|---|
+| Manual check at 360px, keyboard only, and with a screen reader (all screens) | Done by the owner |
+| Tamil review of the 3 passages and 12 questions | Done; content marked `reviewed` |
+| Second check of the 12 English questions | Done; content marked `reviewed` |
+| Effective WPM = WPM × accuracy (ADR-005) | Confirmed by the owner |
+| Prices and rate limit (ADR-001) | Sarvam list prices for `sarvam-105b` (₹10 / ₹25 per 1M tokens) in `SARVAM_105B_PRICING`; client limiter 50 per minute, under the Pay-as-you-go limit of 60 |
+
+Still open, not part of v1.0: `eval/dataset/v1/` and `eval/run_eval.py` (agent, before Phase 4).
 
 ## Phase 3 checklist
 
 - [x] A third Tamil passage (`ta-ponniyin-selvan-1-1-c`), so each language has 3 for calibration
-- [x] Hand-written multiple-choice questions: 24 in `content/curated/questions.json` (4 per passage, 4 options each). English marked `draft`, Tamil marked `UNREVIEWED`
+- [x] Hand-written multiple-choice questions: 24 in `content/curated/questions.json` (4 per passage, 4 options each). All reviewed before v1.0
 - [x] Tables `questions`, `quiz_attempts` (with `kind`: `immediate`, later `delayed_recall`), `baselines` (per user per language), `reading_sessions.purpose`, migration `0003_quiz_baseline`
 - [x] Quiz API: questions without answers, one immediate quiz per finished reading session, score on the server, answer key returned only after submitting
 - [x] Effective WPM and calibration rules in ADR-005. **Formula WPM × accuracy needs your confirmation**

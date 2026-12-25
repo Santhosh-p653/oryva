@@ -172,7 +172,7 @@ describe("CalibrationStart", () => {
     expect(screen.getByRole("link", { name: "Read the next passage" }).getAttribute("href")).toBe(
       "/read/ta-x?mode=paragraph&purpose=calibration",
     );
-    expect(screen.getByText(/provisional/)).toBeTruthy();
+    expect(screen.queryByText(/provisional/)).toBeNull();
     await expectNoAxeViolations(container);
   });
 });

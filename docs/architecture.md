@@ -6,6 +6,8 @@
 
 Legend: indigo = frontend, teal = backend, dark teal = data store, dashed = planned or external, amber = secrets.
 
+The module boxes are the target design. As built (Phases 2 and 3), reading and comprehension live in `text_metrics.py` and `quiz.py` with routes in `main.py`; `cognitive_training`, `analytics` and `personalization` are not built yet. See [high-level-design.md](high-level-design.md).
+
 ```mermaid
 %%{init: {'theme':'base','themeVariables':{'lineColor':'#475569','fontFamily':'Inter, sans-serif','clusterBkg':'#F8FAFC','clusterBorder':'#E2E8F0'}}}%%
 flowchart TD
@@ -81,11 +83,13 @@ sequenceDiagram
 
 ## Metric definitions
 
-- **WPM** = words read / reading time in minutes. Word counting rules per language will be in ADR-002 (not written yet).
-- **MCQ accuracy** = correct answers / questions answered.
-- **Effective WPM** = WPM x MCQ accuracy. (TODO: confirm formula against the brief.)
-- **Baseline calibration**: the reader's baseline WPM and accuracy per language, taken from initial calibration passages and stored per language.
-- **Controlled comparison**: compare only passages of similar length, difficulty and language, and the same `kind` of attempt.
+Implemented in Phases 2 and 3. Full rules in [ADR-002](adr/ADR-002-word-counting-and-wpm.md) and [ADR-005](adr/ADR-005-effective-wpm-and-baseline.md).
+
+- **WPM** = words read / active minutes (pauses excluded). Paragraph mode counts the whole passage and is labelled an estimate; RSVP counts words shown. Word counting rules per language: ADR-002.
+- **MCQ accuracy** = correct answers / questions. Every question of the passage must be answered.
+- **Effective WPM** = WPM × MCQ accuracy, rounded to 0.1. (Owner to confirm the formula against the brief; see ADR-005.)
+- **Baseline calibration**: per user per language, from 3 different passages read in paragraph mode with a quiz. Median WPM and Effective WPM, mean accuracy.
+- **Controlled comparison**: the change against the baseline is shown only for paragraph practice in the same language. Passage difficulty is not controlled yet (planned `passages.difficulty`).
 
 ## Security and privacy
 

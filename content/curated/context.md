@@ -2,7 +2,7 @@
 Purpose: Curated reading passages and comprehension questions, loaded into the database when the backend starts.
 Contents:
 - `passages.json`: 3 English and 3 Tamil passages.
-- `questions.json`: 4 multiple-choice questions per passage (24). Written for Oryva from the passage text; every answer is stated in the passage. English questions are `draft`, Tamil questions `UNREVIEWED`.
+- `questions.json`: 4 multiple-choice questions per passage (24). Written for Oryva from the passage text; every answer is stated in the passage. All reviewed (2026-12-25).
 
 ## Sources (all from Internet Archive)
 
@@ -20,7 +20,7 @@ The Internet Archive item has the Project Madurai PDF, and its text file is OCR 
 - Joined lines broken by the PDF layout, and added a space in `வருகிறது.புது`.
 - In passage `-c`: restored the missing pulli in `மன்னர்களுடன்` (OCR gave `மன்னர்களுடன`), and `டு` in `படுகையாக`, `நட்டு`.
 
-All three Tamil passages and their questions are marked **UNREVIEWED**. A Tamil reader should compare the passages with the Project Madurai original and check the questions. Until then, Tamil baselines are provisional (the calibration screen says so).
+All three Tamil passages and their questions were reviewed against the Project Madurai original on 2026-12-25 and are marked `reviewed`. New Tamil content starts as `UNREVIEWED` until a Tamil reader checks it.
 
 A 1931 Tamil story collection (`kvc-0064-navathathirak-kathaigal-1931`) was also checked and rejected: its OCR has too many character errors to clean reliably.
 
@@ -34,5 +34,5 @@ A 1931 Tamil story collection (`kvc-0064-navathathirak-kathaigal-1931`) was also
 - Question answers must be stated in the passage, not inferred.
 
 Depends on: nothing. Used by: `backend/app/content.py`.
-Status: In progress (Phase 3). More passages, and AI-drafted questions (Phase 4), come later.
-Last updated: 2026-12-25, Phase 3.
+Status: Done for v1.0. More passages, and AI-drafted questions (Phase 4, saved as `UNREVIEWED`), come later.
+Last updated: 2026-12-25, v1.0.

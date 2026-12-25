@@ -8,7 +8,7 @@
 
 <p>
   <a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/License-Apache%202.0-4F46E5?style=for-the-badge"></a>
-  <img alt="Status: Phase 3" src="https://img.shields.io/badge/Status-Phase%203%20in%20progress-0F766E?style=for-the-badge">
+  <img alt="Release: v1.0" src="https://img.shields.io/badge/Release-v1.0-0F766E?style=for-the-badge">
   <img alt="Languages: English and Tamil" src="https://img.shields.io/badge/Languages-English%20%7C%20தமிழ்-4F46E5?style=for-the-badge">
 </p>
 
@@ -37,7 +37,7 @@
 ---
 
 > [!NOTE]
-> **Early project.** Accounts, onboarding, reading-comfort settings and the reading engine (paragraph and RSVP modes) are built, and all automated tests pass. The Sarvam client is built, mock-tested and confirmed once against the real API. Quizzes and baseline calibration (Phase 3) are in progress. See the [implementation plan](docs/implementation-plan.md) for the full checklist.
+> **Early project.** Accounts, onboarding, reading-comfort settings, the reading engine (paragraph and RSVP modes), comprehension quizzes, Effective WPM and per-language baseline calibration are built, and all automated tests pass. The Sarvam client is built and confirmed once against the real API; AI features start in Phase 4. See the [implementation plan](docs/implementation-plan.md) for the full checklist.
 
 ## ✅ What is done
 
@@ -47,17 +47,19 @@
 | Database | Done. SQLite through SQLAlchemy 2 and Alembic, PostgreSQL-compatible | [Schema](docs/schema.md), [ADR-004](docs/adr/ADR-004-database-layer.md) |
 | Auth API | Done. Register, login, logout, current user. argon2, cookie sessions, Origin check, rate limits | [ADR-003](docs/adr/ADR-003-sessions-and-csrf.md) |
 | Settings API | Done. Server-side validation, defaults, reset for display settings | [`main.py`](backend/app/main.py) |
-| Frontend screens | Written. Welcome, register, login, onboarding, dashboard, settings. Plain CSS, light and dark themes | [`frontend/src`](frontend/src), [UI style guide](docs/ui-style-guide.md) |
+| Frontend screens | Done. Welcome, register, login, onboarding, dashboard, settings, reading, quiz, results, calibration. Plain CSS, light and dark themes | [`frontend/src`](frontend/src), [UI style guide](docs/ui-style-guide.md) |
 | Sarvam client | Done. Timeout, retry with backoff, rate limiter, response checks, usage records. Mock-tested and confirmed once against the real API | [`ai/sarvam`](backend/app/ai/sarvam/context.md), [ADR-001](docs/adr/ADR-001-sarvam-integration.md) |
 | `verify_sarvam.py` | Done. Run by the owner with a real key: English and Tamil checks passed | [`scripts`](scripts/context.md) |
 | Word counting and WPM | Done. NFC, whitespace tokens, Tamil letter count as a cross-check, pause-aware active time | [ADR-002](docs/adr/ADR-002-word-counting-and-wpm.md), [`text_metrics.py`](backend/app/text_metrics.py) |
 | Reading engine | Done. Paragraph mode (WPM estimate) and RSVP mode (WPM measured), result screen, history | [`frontend/src`](frontend/src), [Schema](docs/schema.md) |
-| Curated passages | Done. 3 English (Aesop, 1919) and 2 Tamil (Ponniyin Selvan), public domain | [`content/curated`](content/curated/context.md) |
-| Automated tests | Backend 122 passed. Frontend 44 passed, `tsc --noEmit` clean | [`backend/tests`](backend/tests/context.md) |
+| Curated passages | Done. 3 English (Aesop, 1919) and 3 Tamil (Ponniyin Selvan), public domain, from Internet Archive | [`content/curated`](content/curated/context.md) |
+| Comprehension quiz | Done. 24 multiple-choice questions, one at a time, scored on the server, answers shown after submitting | [`questions.json`](content/curated/questions.json), [ADR-005](docs/adr/ADR-005-effective-wpm-and-baseline.md) |
+| Effective WPM and baseline | Done. Effective WPM = WPM × accuracy. 3-passage calibration per language; results compared with the baseline | [ADR-005](docs/adr/ADR-005-effective-wpm-and-baseline.md), [`quiz.py`](backend/app/quiz.py) |
+| Automated tests | Backend 145 passed. Frontend 54 passed, `tsc --noEmit` clean, `next build` passes | [`backend/tests`](backend/tests/context.md) |
 
-**In progress:** Phase 3, curated comprehension questions and baseline calibration.
+**Next:** Phase 4, question generation with `sarvam-105b` through Sarvam Token Factory.
 
-**Not done yet:** manual checks at 360px, keyboard only and with a screen reader; a Tamil reader's review of the Tamil passages; Sarvam prices and plan rate limit; the eval set; every feature from Phase 4 on. The [implementation plan](docs/implementation-plan.md) tracks each item.
+**v1.0:** Phases 0 to 3, with manual accessibility checks, reviewed English and Tamil content, a confirmed Effective WPM formula and Sarvam prices and limits recorded. **Not done yet:** the eval set (before Phase 4). The [implementation plan](docs/implementation-plan.md) tracks each item.
 
 ## 💡 Why Oryva
 
