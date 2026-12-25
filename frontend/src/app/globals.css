@@ -1,5 +1,7 @@
 /* Design tokens come from docs/design-guide.md. Change them there first. */
 :root {
+  color-scheme: light;
+
   --color-primary: #4f46e5;
   --color-primary-hover: #4338ca;
   --color-primary-subtle: #eef2ff;
@@ -11,18 +13,36 @@
   --color-text: #0f172a;
   --color-text-muted: #475569;
   --color-success: #15803d;
+  --color-warning: #b45309;
   --color-danger: #b91c1c;
   --on-primary: #ffffff;
 
   --font-ui: Inter, system-ui, -apple-system, "Segoe UI", "Noto Sans Tamil", "Nirmala UI", Latha, sans-serif;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.5rem;
+  --text-2xl: 2rem;
+
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
   --space-4: 16px;
   --space-5: 24px;
   --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+  --radius-sm: 6px;
   --radius-md: 10px;
   --radius-lg: 16px;
+
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.06);
+  --shadow-md: 0 4px 12px rgb(0 0 0 / 0.08);
+
+  --duration-fast: 120ms;
   --duration-base: 200ms;
   --ease: cubic-bezier(0.2, 0, 0, 1);
   --reading-width: 68ch;
@@ -30,38 +50,53 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
+    color-scheme: dark;
     --color-primary: #818cf8;
     --color-primary-hover: #a5b4fc;
     --color-primary-subtle: #1e1b4b;
     --color-secondary: #2dd4bf;
+    --color-secondary-subtle: #042f2e;
     --color-bg: #0b0f19;
     --color-surface: #111827;
     --color-border: #1f2937;
     --color-text: #e5e7eb;
     --color-text-muted: #9ca3af;
     --color-success: #4ade80;
+    --color-warning: #fbbf24;
     --color-danger: #f87171;
     --on-primary: #0b0f19;
+    --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+    --shadow-md: 0 4px 12px rgb(0 0 0 / 0.4);
   }
 }
 
 :root[data-theme="dark"] {
+  color-scheme: dark;
   --color-primary: #818cf8;
   --color-primary-hover: #a5b4fc;
   --color-primary-subtle: #1e1b4b;
   --color-secondary: #2dd4bf;
+  --color-secondary-subtle: #042f2e;
   --color-bg: #0b0f19;
   --color-surface: #111827;
   --color-border: #1f2937;
   --color-text: #e5e7eb;
   --color-text-muted: #9ca3af;
   --color-success: #4ade80;
+  --color-warning: #fbbf24;
   --color-danger: #f87171;
   --on-primary: #0b0f19;
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-md: 0 4px 12px rgb(0 0 0 / 0.4);
 }
 
 * {
   box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 body {
@@ -69,23 +104,55 @@ body {
   background: var(--color-bg);
   color: var(--color-text);
   font-family: var(--font-ui);
-  font-size: 16px;
+  font-size: var(--text-base);
   line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Tamil needs more line height than Latin text (docs/design-guide.md). Inline user settings still win. */
+:lang(ta) {
+  line-height: 1.8;
+}
+
+/* Page frame: gentle padding, content centered vertically when it is short. */
+#main {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: var(--space-4);
 }
 
 h1 {
-  font-size: 1.75rem;
+  font-size: var(--text-xl);
   line-height: 1.25;
+  letter-spacing: -0.01em;
   margin: 0 0 var(--space-4);
+}
+@media (min-width: 640px) {
+  h1 {
+    font-size: var(--text-2xl);
+  }
 }
 
 h2 {
-  font-size: 1.25rem;
+  font-size: var(--text-lg);
+  line-height: 1.3;
   margin: 0 0 var(--space-2);
+}
+
+p {
+  margin: 0 0 var(--space-3);
 }
 
 a {
   color: var(--color-primary);
+  text-underline-offset: 3px;
+}
+@media (hover: hover) {
+  a:hover {
+    color: var(--color-primary-hover);
+  }
 }
 
 :focus-visible {
@@ -93,29 +160,49 @@ a {
   outline-offset: 2px;
 }
 
+/* Headings receive focus from code on step changes. They need no ring when not keyboard-focused. */
+h1:focus {
+  outline: none;
+}
+h1:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 4px;
+  border-radius: var(--radius-sm);
+}
+
 .skip-link {
   position: absolute;
   left: var(--space-2);
   top: -48px;
+  z-index: 10;
   padding: var(--space-2) var(--space-4);
   background: var(--color-primary);
   color: var(--on-primary);
   border-radius: var(--radius-md);
+  font-weight: 600;
 }
 .skip-link:focus {
   top: var(--space-2);
 }
 
+/* Panel for a task: forms, settings. Reading screens should use plain layout instead. */
 .card {
+  width: 100%;
   max-width: 760px;
   margin: var(--space-5) auto;
   padding: var(--space-5);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
 }
 .card.narrow {
   max-width: 440px;
+}
+@media (min-width: 640px) {
+  .card {
+    padding: var(--space-6);
+  }
 }
 
 .field {
@@ -126,6 +213,7 @@ a {
   font-weight: 600;
   margin-bottom: var(--space-1);
 }
+
 input,
 select {
   width: 100%;
@@ -136,13 +224,32 @@ select {
   background: var(--color-bg);
   border: 1px solid var(--color-text-muted);
   border-radius: var(--radius-md);
+  transition:
+    border-color var(--duration-fast) var(--ease),
+    box-shadow var(--duration-fast) var(--ease);
+}
+select {
+  cursor: pointer;
+}
+@media (hover: hover) {
+  input:hover:not(:disabled),
+  select:hover:not(:disabled) {
+    border-color: var(--color-primary);
+  }
+}
+input:focus-visible,
+select:focus-visible {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-subtle);
 }
 input[type="range"] {
   padding: 0;
   accent-color: var(--color-primary);
+  cursor: pointer;
 }
 input[aria-invalid="true"] {
   border-color: var(--color-danger);
+  border-width: 2px;
 }
 
 .hint,
@@ -150,18 +257,34 @@ input[aria-invalid="true"] {
   color: var(--color-text-muted);
   margin: 0 0 var(--space-1);
 }
+.hint {
+  font-size: var(--text-sm);
+}
 .error {
   color: var(--color-danger);
+  font-size: var(--text-sm);
+  font-weight: 500;
   margin: var(--space-1) 0 0;
 }
 .ok {
   color: var(--color-success);
 }
+
+/* Messages state their meaning in text and a thick edge, never by color alone. */
 .banner {
-  padding: var(--space-3);
+  padding: var(--space-3) var(--space-4);
   border: 1px solid currentColor;
+  border-inline-start-width: 4px;
   border-radius: var(--radius-md);
   margin: 0 0 var(--space-4);
+  font-size: var(--text-base);
+  font-weight: 500;
+}
+.error.banner {
+  background: color-mix(in srgb, var(--color-danger) 8%, var(--color-bg));
+}
+.ok.banner {
+  background: color-mix(in srgb, var(--color-success) 8%, var(--color-bg));
 }
 
 .btn {
@@ -179,19 +302,43 @@ input[aria-invalid="true"] {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: background var(--duration-base) var(--ease);
+  touch-action: manipulation;
+  transition:
+    background var(--duration-base) var(--ease),
+    border-color var(--duration-base) var(--ease),
+    box-shadow var(--duration-base) var(--ease),
+    transform var(--duration-fast) var(--ease);
+}
+@media (hover: hover) {
+  .btn:hover:not(:disabled) {
+    background: var(--color-primary-subtle);
+    border-color: var(--color-primary);
+    color: var(--color-text);
+  }
+}
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
 }
 .btn.primary {
   background: var(--color-primary);
   color: var(--on-primary);
   border-color: var(--color-primary);
+  box-shadow: var(--shadow-sm);
 }
-.btn.primary:hover:not(:disabled) {
-  background: var(--color-primary-hover);
+@media (hover: hover) {
+  .btn.primary:hover:not(:disabled) {
+    background: var(--color-primary-hover);
+    border-color: var(--color-primary-hover);
+    color: var(--on-primary);
+    box-shadow: var(--shadow-md);
+  }
 }
 .btn:disabled {
   opacity: 0.6;
   cursor: not-allowed;
+}
+.btn:disabled:active {
+  transform: none;
 }
 
 .actions {
@@ -205,10 +352,12 @@ input[aria-invalid="true"] {
 .split {
   display: grid;
   gap: var(--space-5);
+  margin-bottom: var(--space-4);
 }
 @media (min-width: 768px) {
   .split {
     grid-template-columns: 1fr 1fr;
+    align-items: start;
   }
 }
 
@@ -219,18 +368,37 @@ input[aria-invalid="true"] {
   border-radius: var(--radius-md);
   max-width: var(--reading-width);
 }
+@media (min-width: 768px) {
+  .preview {
+    position: sticky;
+    top: var(--space-4);
+  }
+}
+.preview p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
 
 .hero {
   text-align: center;
+  padding-block: var(--space-7);
+}
+.hero h1 {
+  font-size: clamp(2.5rem, 8vw, 3.5rem);
+  color: var(--color-primary);
+  letter-spacing: -0.02em;
+  margin-bottom: var(--space-3);
 }
 .tagline {
   color: var(--color-text-muted);
-  font-size: 1.125rem;
+  font-size: var(--text-lg);
+  max-width: 28ch;
+  margin-inline: auto;
 }
 
 @media (max-width: 400px) {
   .card {
-    margin: var(--space-3);
+    margin: var(--space-3) auto;
     padding: var(--space-4);
   }
   .actions .btn {

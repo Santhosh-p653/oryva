@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "sarvam-docs": {
+      "url": "https://docs.sarvam.ai/_mcp/server",
+      "disabled": false
+    },
+    "sarvam": {
+      "command": "uvx",
+      "args": ["sarvam-mcp"],
+      "disabled": true
+    }
+  }
+}
