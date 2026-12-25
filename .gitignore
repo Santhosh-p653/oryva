@@ -18,6 +18,13 @@ node_modules/
 dist/
 build/
 npm-debug.log*
+.next/
+next-env.d.ts
+*.tsbuildinfo
+
+# Local database
+*.db
+*.sqlite3
 
 # OS / editor
 .DS_Store

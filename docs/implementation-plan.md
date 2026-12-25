@@ -1,82 +1,50 @@
-# Implementation Plan: Phase 1
+# Implementation Plan
 
-> Draft. The earlier "plan v2" is not in the repo, so this plan is written from the existing docs and is not a copy of it. Review and adjust before building.
+> Replaces the earlier draft. Stack and phases follow the user's approved plan: **Next.js** (React, TypeScript) frontend, **FastAPI** backend, **SQLite** via SQLAlchemy (kept PostgreSQL-compatible), and **Sarvam AI** for AI features.
 
-## Goal
+## Phase status
 
-Ship the smallest working loop: calibrate, read a curated passage, answer questions, and see WPM, accuracy and Effective WPM against a baseline. English first, Tamil next, with curated content only. No AI calls in Phase 1.
+| Phase | Scope | Status |
+|---|---|---|
+| 0 | Foundation: key config, `/health`, `check_env.py`, Sarvam integration layer, `verify_sarvam.py`, eval skeleton, schema and ADRs | Partly done (see below) |
+| 1 | Auth, onboarding and typography settings. No AI calls. Voice-ready UI | Code written, tests not yet run |
+| 2 | Reading engine (paragraph and RSVP modes, timing, WPM) | Not started |
+| 3 | Curated content and multi-passage baseline calibration | Not started |
+| 4 | Sarvam question generation | Not started |
+| 5 | Reverse outlining and analogy | Not started |
+| 6 | Guided pace and controlled comparisons | Not started |
+| 7 | Analytics and personalization | Not started |
+| 8 | Hardening and deployment | Not started |
 
-## Scope
+Post-MVP: delayed recall, Magnetic Memory, Zeigarnik features. Voice commands and text-to-speech (Sarvam STT/TTS) come after the Sarvam layer is verified.
 
-In scope:
-- Reading engine, comprehension engine (curated questions), analytics
-- Local storage of attempts and baselines
-- Minimal frontend with the four screens in `ui-style-guide.md`
-- Config loader and tests from the Phase 0 spec
+## Phase 0 checklist
 
-Out of scope:
-- AI-generated questions (needs `ai/sarvam`)
-- Cognitive training, personalization
-- Accounts, sync, payments
+- [x] `.gitignore`, `.env.example`
+- [x] `backend/app/config.py` (masked key, env wins over file, log redaction, `AINotConfiguredError`)
+- [x] `scripts/check_env.py`
+- [x] `GET /health` returning `ai_configured` only
+- [ ] Sarvam client in `backend/app/ai/sarvam/` (timeouts, retry with backoff, rate limiter, response validation, usage and cost records)
+- [ ] `scripts/verify_sarvam.py` (user runs it; budget cap)
+- [ ] `eval/dataset/v1/` and `eval/run_eval.py`
+- [x] `docs/schema.md` (Phase 1 tables; later tables listed as planned)
+- [ ] ADR-001 Sarvam integration, ADR-002 word counting and WPM
 
-## Prerequisites (Phase 0 done)
+## Phase 1 checklist
 
-- [ ] `.gitignore`, `.env.example`, `backend/app/config.py` and its tests
-- [ ] `scripts/check_env.py` working
-- [ ] `context.md` in every folder
-- [ ] ADR-002 written (English and Tamil word counting)
+- [x] SQLite through SQLAlchemy 2 and Alembic: `users`, `user_settings`, `auth_sessions`
+- [x] Auth API: register, login, logout, current user. argon2 hashes, HttpOnly SameSite=Lax cookie, `Origin` check, generic login errors, in-memory rate limits
+- [x] Settings API with server-side validation and defaults; reset covers display settings only; target WPM never changes on its own
+- [x] Next.js screens: welcome, register, login, onboarding (3 steps with live preview), dashboard, settings
+- [x] Voice-ready markup: labels, `lang` on passages, focus on step headings, live regions
+- [x] ADR-003 sessions and CSRF, ADR-004 database layer
+- [ ] **Run and fix backend tests** (`backend/tests/`)
+- [ ] **Run and fix frontend tests** (`frontend/src/**/*.test.*`)
+- [ ] Manual check at 360px width and with a screen reader
+- [ ] Tag `v1.0` after the tests pass
 
-## Milestones
+## Known technical debt
 
-### M1: Decisions and content (before code)
-- Write ADR-002: how words are counted in English and Tamil.
-- Fix the exact formulas in `architecture.md` (Effective WPM, baseline).
-- Choose the stack: backend framework, frontend framework, storage (a decision record for each).
-- Curate at least 10 English passages with 5 questions each; license and source recorded.
-- Done when: ADRs approved and content files reviewed.
-
-### M2: Data layer
-- Implement the tables needed for Phase 1 from `schema.md` (create that file first).
-- Store passages, attempts, quiz attempts (with `kind`), and per-language baselines.
-- Done when: create and read round trips pass in tests.
-
-### M3: Metrics core
-- Implement `words_per_minute`, `mcq_accuracy`, `effective_wpm`, `calibrate_baseline` per `low-level-design.md`.
-- Settle edge cases: zero time, zero answers, minimum attempts for a baseline.
-- Done when: unit tests cover normal and edge cases with fixed examples.
-
-### M4: Backend API
-- Endpoints: list passages, start and finish reading, submit answers, get results, get baseline.
-- Input validation at every boundary; no secrets in responses or logs.
-- Done when: API tests pass with no network calls.
-
-### M5: Frontend
-- Build calibration, reading, quiz and results screens using the design tokens.
-- Meet the accessibility checklist.
-- Done when: a user completes the full loop in a browser.
-
-### M6: Tamil support
-- Add Tamil passages and questions; apply ADR-002 counting.
-- Separate baselines per language.
-- Done when: the loop works in Tamil with reviewed content.
-
-### M7: Hardening and release
-- Review the repo for secrets; confirm `.env` is untracked.
-- Update `README.md`, `SETUP.md` and every `context.md`.
-- Tag `v0.1.0`.
-
-## Risks
-
-| Risk | Mitigation |
-|---|---|
-| Tamil word counting is ambiguous | ADR-002 before M6; test with real samples |
-| Short passages give noisy accuracy | Minimum passage length and question count |
-| Content licensing | Record source and license for each passage |
-| Scope creep into AI features | Phase 1 has no AI calls; log ideas in the next phase |
-
-## Open questions for you
-
-1. Which backend and frontend stack do you want?
-2. Web only, or also mobile?
-3. Is local-only storage acceptable for Phase 1?
-4. Who writes or sources the curated passages?
+- Rate limiting is in memory and per process.
+- Tamil uses system fonts only (Noto Sans Tamil, Nirmala UI, Latha). Devices without them fall back to the default font.
+- The client-side route guard is for usability; the server checks the session on every API call.

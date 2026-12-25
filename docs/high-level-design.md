@@ -8,18 +8,24 @@
 
 | Component | Responsibility | Phase |
 |---|---|---|
-| frontend | Reading screen, quiz screen, results | TODO |
+| frontend (Next.js) | Auth, onboarding, settings (built); reading, quiz, results (later) | 1 (partly) |
+| backend/app/main.py | FastAPI app: `/health`, auth and settings API | 1 |
+| backend/app/models.py, repository.py | SQLite via SQLAlchemy: users, settings, sessions | 1 |
 | backend/app/modules/reading_engine | Presents passages, records reading time | TODO |
 | backend/app/modules/comprehension_engine | Builds and scores MCQs | TODO |
 | backend/app/modules/cognitive_training | Training exercises | TODO |
 | backend/app/modules/analytics | Computes and stores metrics | TODO |
 | backend/app/modules/personalization | Adapts difficulty and exercises | TODO |
 | backend/app/ai/sarvam | Only gateway to Sarvam | TODO |
-| backend/app/config.py | Reads configuration and the key | Scaffold |
+| backend/app/config.py | Reads configuration and the key | 0 |
 | eval | Offline quality checks | TODO |
 | content/curated | Hand-picked passages | TODO |
 
-Everything except `config.py` is planned, not implemented.
+Built in v1.0: `config.py`, `main.py`, the database layer and the frontend auth, onboarding and settings screens. Everything else is planned, not implemented.
+
+## Request flow (v1.0)
+
+The browser talks only to Next.js. Next.js forwards `/api/*` to FastAPI (`next.config.mjs` rewrite), so the session cookie stays first-party. FastAPI checks the `Origin` header on state-changing requests and the session cookie on every protected route. See `adr/ADR-003-sessions-and-csrf.md`.
 
 ## Data flow
 

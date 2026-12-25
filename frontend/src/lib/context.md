@@ -1,0 +1,13 @@
+# frontend/src/lib
+Purpose: Non-UI helpers.
+Contents:
+- `api.ts`: fetch wrapper for `/api`; cookie sessions only.
+- `settings.ts`: settings types, defaults, ranges, font stacks, preview style.
+- `validation.ts`: email and password checks.
+- `contrast.ts`: token pairs and WCAG contrast ratio.
+- `lib.test.ts`: validation, contrast and preview tests.
+Depends on: nothing outside the browser.
+Used by: `src/components`, `src/app`.
+Rules: Ranges mirror `backend/app/schemas.py`; the server is the authority.
+Status: In progress (Phase 1).
+Last updated: 2026-12-25, Phase 1.

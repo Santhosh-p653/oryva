@@ -1,13 +1,15 @@
 # AGENTS.md
 
-> Draft. The brief's fifteen rules are not in the repo. These rules come from the spec. Replace or extend with the brief's list.
+> These rules come from the spec and the user's brief. Replace or extend with the brief's full list when available.
 
 1. Do only what the current task states. No extra features or refactors.
 2. Never request, print, store or commit `SARVAM_API_KEY` or any secret.
 3. Never read, print or overwrite an existing `.env`.
 4. Only `backend/app/config.py` reads the key. Only `backend/app/ai/sarvam/` calls Sarvam.
-5. Add no dependency beyond `python-dotenv` and `pytest` without a stated reason and user approval.
-6. Make no network calls in tests or scripts.
+5. Approved dependencies. Anything else needs a stated reason and user approval.
+   - Backend: `python-dotenv`, `pytest`, `pytest-asyncio`, `respx`, `fastapi`, `uvicorn`, `pydantic` (v2, with `email` extra), `sqlalchemy`, `alembic`, `httpx`, `argon2-cffi`.
+   - Frontend: `next`, `react`, `react-dom`, `typescript`, `vitest`, `jsdom`, `@testing-library/react`, `axe-core`, and their `@types/*` packages.
+6. Make no network calls in tests or scripts. **Exception:** `scripts/verify_sarvam.py` (planned) may call Sarvam, but only when the user runs it. Agents write it and test it against mocks, and never run it.
 7. Use fake keys in tests, such as `test-key-do-not-use`.
 8. Every folder has exactly one `context.md`, listing every file in the folder. Update it when contents change.
 9. Folders without code say "Planned, not implemented. Phase N." Create no empty code files or stubs.
@@ -15,5 +17,10 @@
 11. Each fact lives in one document. Link to it from others.
 12. Stage files by name. Never `git add .` or `git add -A`. Confirm `.env` is not staged.
 13. Do not push without explicit user confirmation.
-14. Report what you verified and what you could not verify.
+14. Report what you verified and what you could not verify. Never claim a test passed unless you ran it.
 15. Word counting for English and Tamil follows ADR-002 once it exists.
+16. Phase 1 makes no AI calls. Keep the UI voice-ready: every control has a visible label, passages carry a `lang` attribute, focus moves to new step headings, and status changes use live regions.
+
+## Sarvam AI
+
+Before writing or changing code that calls Sarvam AI, read https://docs.sarvam.ai/api/developer-tools/build-with-ai.md and follow its "Instructions for AI agents". Look up every endpoint, parameter and model ID in the docs instead of relying on memory. Use the official `sarvamai` SDK and read the key from `SARVAM_API_KEY` through `config.py`.
