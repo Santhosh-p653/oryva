@@ -5,6 +5,7 @@ Contents:
 - `settings.ts`: settings types, defaults, ranges, font stacks, preview style.
 - `validation.ts`: email and password checks.
 - `contrast.ts`: token pairs and WCAG contrast ratio.
+- `reading.ts`: `ActiveTimer` (pause-aware, injectable clock), RSVP interval, duration format.
 - `lib.test.ts`: validation, contrast and preview tests.
 Depends on: nothing outside the browser.
 Used by: `src/components`, `src/app`.

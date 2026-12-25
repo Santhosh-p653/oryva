@@ -13,7 +13,7 @@ Users sign in from a Next.js frontend to a FastAPI backend. Tokens must not live
 - The browser calls `/api/*` on the Next.js origin, which forwards to FastAPI. The cookie stays first-party.
 - CSRF: `SameSite=Lax` plus an `Origin` check. Every POST, PUT, PATCH and DELETE must carry an `Origin` header in `ORYVA_ALLOWED_ORIGINS`, or the request gets 403.
 - Passwords: argon2 (`argon2-cffi` defaults), 10 to 128 characters. Login returns the same 401 message for an unknown email and a wrong password, and verifies against a dummy hash for unknown emails to reduce timing differences.
-- Rate limits: register 5 and login 10 per minute per client address and email, in memory.
+- Rate limits, in memory: register 5 per minute per client address (not per email, so new emails do not reset it); login 10 per minute per client address and email.
 
 ## Consequences
 

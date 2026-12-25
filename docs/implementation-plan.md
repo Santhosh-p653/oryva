@@ -6,12 +6,12 @@
 
 | Phase | Scope | Status |
 |---|---|---|
-| 0 | Foundation: key config, `/health`, `check_env.py`, Sarvam integration layer, `verify_sarvam.py`, eval skeleton, schema and ADRs | Partly done (see below) |
-| 1 | Auth, onboarding and typography settings. No AI calls. Voice-ready UI | Code written, tests not yet run |
-| 2 | Reading engine (paragraph and RSVP modes, timing, WPM) | Not started |
-| 3 | Curated content and multi-passage baseline calibration | Not started |
-| 4 | Sarvam question generation | Not started |
-| 5 | Reverse outlining and analogy | Not started |
+| 0 | Foundation: key config, `/health`, `check_env.py`, Sarvam integration layer, `verify_sarvam.py`, eval skeleton, schema and ADRs | Mostly done. Live Sarvam check passed. Open: eval skeleton, prices and plan rate limit in ADR-001 |
+| 1 | Auth, onboarding and typography settings. No AI calls. Voice-ready UI | Automated tests pass. ⚑ Open items deferred (see below) |
+| 2 | Reading engine (paragraph and RSVP modes, timing, WPM) | Code and automated tests done. ⚑ Open items deferred (see below) |
+| 3 | Curated comprehension questions and multi-passage baseline calibration. No AI calls | Code and automated tests done. ⚑ Open items deferred (see below) |
+| 4 | Sarvam question generation with **Token Factory** (`sarvam-105b` on `/v2/chat/completions`) | Not started |
+| 5 | Reverse outlining and analogy, with spoken answers through **Dictate** (`/v2/dictate`) and grading by `sarvam-105b` | Not started |
 | 6 | Guided pace and controlled comparisons | Not started |
 | 7 | Analytics and personalization | Not started |
 | 8 | Hardening and deployment | Not started |
@@ -24,11 +24,13 @@ Post-MVP: delayed recall, Magnetic Memory, Zeigarnik features. Voice commands an
 - [x] `backend/app/config.py` (masked key, env wins over file, log redaction, `AINotConfiguredError`)
 - [x] `scripts/check_env.py`
 - [x] `GET /health` returning `ai_configured` only
-- [ ] Sarvam client in `backend/app/ai/sarvam/` (timeouts, retry with backoff, rate limiter, response validation, usage and cost records)
-- [ ] `scripts/verify_sarvam.py` (user runs it; budget cap)
+- [x] Sarvam client in `backend/app/ai/sarvam/` (timeouts, retry with backoff, rate limiter, response validation, usage and cost records). Mock-tested, and confirmed once against the real API through `verify_sarvam.py`. Retry and rate-limit behaviour against the real API is still untested
+- [x] `scripts/verify_sarvam.py` written, mock-tested and run by the owner with a real key: English and Tamil checks passed (`sarvam-105b`, 1076 tokens in total, 0.9 to 1.8 s per call). The first run failed because the 300-token cap was too low; the cap is now 1000
 - [ ] `eval/dataset/v1/` and `eval/run_eval.py`
 - [x] `docs/schema.md` (Phase 1 tables; later tables listed as planned)
-- [ ] ADR-001 Sarvam integration, ADR-002 word counting and WPM
+- [x] ADR-001 Sarvam integration (Proposed; confirm its TODOs: plan rate limit and prices)
+- [x] ADR-002 word counting and WPM (rules from your brief; see `docs/adr/ADR-002-word-counting-and-wpm.md`)
+- [x] Fixed `tests/test_sarvam_client.py::test_logs_have_no_key_or_prompt`. It failed only in the full run: `test_db.py` runs Alembic, whose `fileConfig()` disabled the existing `oryva.sarvam` logger. `migrations/env.py` now passes `disable_existing_loggers=False`. Full backend suite: 122 passed
 
 ## Phase 1 checklist
 
@@ -38,13 +40,67 @@ Post-MVP: delayed recall, Magnetic Memory, Zeigarnik features. Voice commands an
 - [x] Next.js screens: welcome, register, login, onboarding (3 steps with live preview), dashboard, settings
 - [x] Voice-ready markup: labels, `lang` on passages, focus on step headings, live regions
 - [x] ADR-003 sessions and CSRF, ADR-004 database layer
-- [ ] **Run and fix backend tests** (`backend/tests/`)
-- [ ] **Run and fix frontend tests** (`frontend/src/**/*.test.*`)
+- [x] Run and fix backend tests (`backend/tests/`)
+- [x] Run and fix frontend tests: 44 passed, `tsc --noEmit` clean (2026-12-25). The second failure was a label query that also matched the slider's `<output>`
+- [x] Restyle in plain CSS (`globals.css`): hover, pressed and focus states, Tamil line height, message styling. Not yet checked in a browser
 - [ ] Manual check at 360px width and with a screen reader
 - [ ] Tag `v1.0` after the tests pass
 
+## Phase 2 checklist
+
+- [x] ADR-002: NFC, whitespace tokens without standalone punctuation, Tamil letter count as cross-check, no cross-language comparison, active time without pauses
+- [x] `backend/app/text_metrics.py` (standard library only) and tests, including Tamil and zero-width characters
+- [x] Tables `passages` and `reading_sessions`, migration `0002_reading`
+- [x] Curated passages from Internet Archive: 3 English (Aesop, 1919), 2 Tamil (Ponniyin Selvan, Project Madurai). Sources and licenses in `content/curated/context.md`
+- [x] API: list and read passages, start a reading, finish it, history. Server checks active time against elapsed time; RSVP words shown cannot exceed the passage; sessions are per user
+- [x] Paragraph mode: text hidden until Start, Pause and tab-hide stop the timer, WPM labelled an estimate
+- [x] RSVP mode: one word per `60000 / pace` ms, pace adjustable while paused without changing the saved target, the changing word hidden from screen readers, WPM measured
+- [x] Result screen and dashboard "Start reading" link
+- [x] Backend and frontend tests for all of the above, with axe checks on the new screens
+- [ ] Manual check in a browser at 360px, keyboard only, and with a screen reader
+- [ ] A Tamil reader reviews the Tamil passages against the Project Madurai original (now 3; see deferred items)
+
+## ⚑ Deferred open items (finish soon, not blocking Phase 3)
+
+| Item | From | Owner |
+|---|---|---|
+| Manual check at 360px, keyboard only, and with a screen reader (all screens) | Phase 1, 2 | You |
+| Tamil reader reviews the 3 Tamil passages and 12 Tamil questions against the Project Madurai original | Phase 2, 3 | Tamil reviewer |
+| Someone other than the author checks the 12 English questions (`draft`) | Phase 3 | You |
+| Confirm Effective WPM = WPM × accuracy (ADR-005) | Phase 3 | You |
+| Prices and plan rate limit in ADR-001 | Phase 0 | You |
+| `eval/dataset/v1/` and `eval/run_eval.py` | Phase 0 | Agent (before Phase 4) |
+| Tag `v1.0` once the items above are done | Phase 1 | You |
+
+## Phase 3 checklist
+
+- [x] A third Tamil passage (`ta-ponniyin-selvan-1-1-c`), so each language has 3 for calibration
+- [x] Hand-written multiple-choice questions: 24 in `content/curated/questions.json` (4 per passage, 4 options each). English marked `draft`, Tamil marked `UNREVIEWED`
+- [x] Tables `questions`, `quiz_attempts` (with `kind`: `immediate`, later `delayed_recall`), `baselines` (per user per language), `reading_sessions.purpose`, migration `0003_quiz_baseline`
+- [x] Quiz API: questions without answers, one immediate quiz per finished reading session, score on the server, answer key returned only after submitting
+- [x] Effective WPM and calibration rules in ADR-005. **Formula WPM × accuracy needs your confirmation**
+- [x] Calibration flow (`/calibrate`): 3 different passages per language in paragraph mode, then the baseline is set (median WPM and Effective WPM, mean accuracy)
+- [x] Results show accuracy, Effective WPM and the change against the baseline (paragraph practice only, marked "early"); dashboard shows baselines per language
+- [x] Tests: backend 145 passed (full suite), frontend 54 passed, `tsc --noEmit` clean (2026-12-25). Axe checks on quiz, result and calibration screens
+
+## Phase 4 and 5 plan: Sarvam services (from docs.sarvam.ai, checked 2026-12-25)
+
+**Token Factory, `sarvam-105b`** ([chat completions](https://docs.sarvam.ai/api/token-factory/chat-completions))
+- Phase 4: draft multiple-choice questions for a passage. Use `client.chat.completions_v2`, `response_format` `json_schema` with `strict: true`, then validate with Pydantic (the docs say to validate even with a schema).
+- `sarvam-105b` reasons by default (`low`). Reasoning counts against `max_tokens`, and on Sarvam it stays on with `json_schema`. Our live check needed about 500 to 600 tokens for a one-line reply. Decide per call between `reasoning_effort: "none"` and a large `max_tokens`, and record the choice in ADR-001.
+- Generated questions are saved as `UNREVIEWED` and never replace reviewed ones without a person checking them.
+- Phase 5: grade a reader's reverse outline or analogy against the passage's key facts (structured output: score and short feedback).
+
+**Dictate** ([overview](https://docs.sarvam.ai/api/api-guides-tutorials/dictate/overview))
+- Phase 5: the reader says the outline or analogy aloud. The browser records a clip of 30 s or less and sends it to our backend, which calls `POST /v2/dictate` with `language_code` `en-IN` or `ta-IN`. Dictate returns cleaned text (`text`) and the raw `transcript`; we keep both and grade `text`.
+- Dictate has no browser tokens, so audio always goes through our server; the key never reaches the browser.
+- Check `degraded` in every response. Price: ₹0.50 per audio minute on Pay as you go. A `429` comes with `Retry-After`.
+- The docs show pre-release SDK `sarvamai 0.1.49a1`. We have `0.1.52` installed; confirm `client.dictate` exists before building on it.
+- Later: voice commands ("pause", "next") through the live socket `WSS /v2/dictate/ws`, opened from the server.
+
 ## Known technical debt
 
-- Rate limiting is in memory and per process.
+- Rate limiting is in memory and per process. Register is limited per client address; behind the Next.js proxy every user may share one address, so the proxy must forward the real address before deployment.
+- The Sarvam usage log is in memory only. Prices and the plan's rate limit are not configured (see ADR-001).
 - Tamil uses system fonts only (Noto Sans Tamil, Nirmala UI, Latha). Devices without them fall back to the default font.
 - The client-side route guard is for usability; the server checks the session on every API call.

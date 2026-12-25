@@ -8,7 +8,7 @@
 
 <p>
   <a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/License-Apache%202.0-4F46E5?style=for-the-badge"></a>
-  <img alt="Status: Phase 1" src="https://img.shields.io/badge/Status-Phase%201%20in%20progress-0F766E?style=for-the-badge">
+  <img alt="Status: Phase 3" src="https://img.shields.io/badge/Status-Phase%203%20in%20progress-0F766E?style=for-the-badge">
   <img alt="Languages: English and Tamil" src="https://img.shields.io/badge/Languages-English%20%7C%20தமிழ்-4F46E5?style=for-the-badge">
 </p>
 
@@ -30,14 +30,34 @@
   <a href="https://github.com/Santhosh-p653/oryva/issues"><img alt="Open issues" src="https://img.shields.io/github/issues/Santhosh-p653/oryva?color=0F766E"></a>
 </p>
 
-[Why Oryva](#-why-oryva) · [Features](#-features) · [How it works](#-how-it-works) · [Quick start](#-quick-start) · [Docs](#-documentation) · [Author](#-built-by)
+[Why Oryva](#-why-oryva) · [What is done](#-what-is-done) · [Features](#-features) · [How it works](#-how-it-works) · [Quick start](#-quick-start) · [Docs](#-documentation) · [Author](#-built-by)
 
 </div>
 
 ---
 
 > [!NOTE]
-> **Early project.** Accounts, onboarding and reading-comfort settings are built. Their tests are written but not yet run. Reading, quiz and analytics features are planned. See the [implementation plan](docs/implementation-plan.md).
+> **Early project.** Accounts, onboarding, reading-comfort settings and the reading engine (paragraph and RSVP modes) are built, and all automated tests pass. The Sarvam client is built, mock-tested and confirmed once against the real API. Quizzes and baseline calibration (Phase 3) are in progress. See the [implementation plan](docs/implementation-plan.md) for the full checklist.
+
+## ✅ What is done
+
+| Area | Status | Where |
+|---|---|---|
+| Key handling | Done. Masked key, env wins over file, log redaction, `/health` shows only `ai_configured` | [`config.py`](backend/app/config.py), [`check_env.py`](scripts/check_env.py) |
+| Database | Done. SQLite through SQLAlchemy 2 and Alembic, PostgreSQL-compatible | [Schema](docs/schema.md), [ADR-004](docs/adr/ADR-004-database-layer.md) |
+| Auth API | Done. Register, login, logout, current user. argon2, cookie sessions, Origin check, rate limits | [ADR-003](docs/adr/ADR-003-sessions-and-csrf.md) |
+| Settings API | Done. Server-side validation, defaults, reset for display settings | [`main.py`](backend/app/main.py) |
+| Frontend screens | Written. Welcome, register, login, onboarding, dashboard, settings. Plain CSS, light and dark themes | [`frontend/src`](frontend/src), [UI style guide](docs/ui-style-guide.md) |
+| Sarvam client | Done. Timeout, retry with backoff, rate limiter, response checks, usage records. Mock-tested and confirmed once against the real API | [`ai/sarvam`](backend/app/ai/sarvam/context.md), [ADR-001](docs/adr/ADR-001-sarvam-integration.md) |
+| `verify_sarvam.py` | Done. Run by the owner with a real key: English and Tamil checks passed | [`scripts`](scripts/context.md) |
+| Word counting and WPM | Done. NFC, whitespace tokens, Tamil letter count as a cross-check, pause-aware active time | [ADR-002](docs/adr/ADR-002-word-counting-and-wpm.md), [`text_metrics.py`](backend/app/text_metrics.py) |
+| Reading engine | Done. Paragraph mode (WPM estimate) and RSVP mode (WPM measured), result screen, history | [`frontend/src`](frontend/src), [Schema](docs/schema.md) |
+| Curated passages | Done. 3 English (Aesop, 1919) and 2 Tamil (Ponniyin Selvan), public domain | [`content/curated`](content/curated/context.md) |
+| Automated tests | Backend 122 passed. Frontend 44 passed, `tsc --noEmit` clean | [`backend/tests`](backend/tests/context.md) |
+
+**In progress:** Phase 3, curated comprehension questions and baseline calibration.
+
+**Not done yet:** manual checks at 360px, keyboard only and with a screen reader; a Tamil reader's review of the Tamil passages; Sarvam prices and plan rate limit; the eval set; every feature from Phase 4 on. The [implementation plan](docs/implementation-plan.md) tracks each item.
 
 ## 💡 Why Oryva
 
@@ -72,10 +92,10 @@ Most speed-reading tools count only how fast your eyes move. Skimming at 600 WPM
 |---|---|:---:|
 | 🔐 Accounts and onboarding | Sign up, language and goal, typography with live preview | ✅ 1 |
 | 🎙️ Voice-ready interface | Labelled controls, `lang` tags, focus management, screen-reader friendly | ✅ 1 |
-| 📄 Reading engine | Paragraph and RSVP modes, timing, WPM | 2 |
-| 📚 Curated content and baseline | Calibrated starting point per language | 3 |
-| 🤖 AI question generation | Sarvam-powered questions with validation | 4 |
-| 🧠 Reverse outlining and analogy | Memory techniques | 5 |
+| 📄 Reading engine | Paragraph and RSVP modes, pause-aware timing, WPM, public-domain English and Tamil passages | ✅ 2 |
+| 📚 Comprehension quiz and baseline | Questions after each reading, Effective WPM, 3-passage calibration per language | ✅ 3 |
+| 🤖 AI question generation | `sarvam-105b` through Sarvam Token Factory, with validation and human review | 4 |
+| 🧠 Reverse outlining and analogy | Spoken answers through Sarvam Dictate, graded by `sarvam-105b` | 5 |
 | 🧭 Guided pace | Controlled comparisons | 6 |
 | 📈 Analytics and personalization | Effective WPM, progress, adaptation | 7 |
 | 🗣️ Voice commands and read-aloud | Sarvam speech-to-text and text-to-speech | Later |
@@ -107,7 +127,7 @@ flowchart LR
     U([🌐 Browser]):::user --> N[▲ Next.js frontend]:::fe
     N -- "/api (same origin)" --> F[⚡ FastAPI backend]:::be
     F --> D[(🗄️ SQLite)]:::db
-    F -. "planned" .-> S[🤖 Sarvam AI]:::ai
+    F -. "client built, no feature calls it yet" .-> S[🤖 Sarvam AI]:::ai
 
     classDef user fill:#4F46E5,stroke:#312E81,color:#FFFFFF
     classDef fe fill:#EEF2FF,stroke:#4F46E5,color:#0F172A
@@ -141,7 +161,8 @@ Then follow [SETUP.md](SETUP.md) to run the backend (port 8000) and frontend (po
 | [🎨 Design guide](docs/design-guide.md) | Brand, colors, design tokens |
 | [🖼️ UI style guide](docs/ui-style-guide.md) | Components, layout, accessibility |
 | [🗄️ Schema](docs/schema.md) | Database tables |
-| [📝 ADRs](docs/adr/context.md) | Decision records |
+| [📝 ADRs](docs/adr/context.md) | Decision records (001 Sarvam, 002 word counting, 003 sessions, 004 database) |
+| [⚙️ Setup](SETUP.md) | Install, run and test commands |
 | [🗺️ Implementation plan](docs/implementation-plan.md) | Phases and status |
 | [🤖 Agent rules](AGENTS.md) | Rules for AI coding agents |
 

@@ -9,7 +9,8 @@ from app.db import Base
 
 config = context.config
 if config.config_file_name is not None:
-    fileConfig(config.config_file_name)
+    # Keep existing loggers (such as oryva.sarvam) working when migrations run in-process.
+    fileConfig(config.config_file_name, disable_existing_loggers=False)
 
 # A URL set by the caller (tests) wins; otherwise use the app configuration.
 if not config.get_main_option("sqlalchemy.url"):

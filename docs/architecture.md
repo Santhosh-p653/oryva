@@ -74,14 +74,14 @@ sequenceDiagram
 
 ## Module boundaries
 
-- Only `ai/sarvam/` calls Sarvam. Other modules call it through its interface.
+- Only `ai/sarvam/` calls Sarvam. Other modules call it through its interface. The chat client exists (see [ADR-001](adr/ADR-001-sarvam-integration.md)); no module uses it yet.
 - Only `config.py` reads `SARVAM_API_KEY`.
 - Modules do not import each other's internals; shared data goes through `analytics` and the schema.
 - The frontend never receives the key.
 
 ## Metric definitions
 
-- **WPM** = words read / reading time in minutes. Word counting rules per language are in ADR-002 (planned).
+- **WPM** = words read / reading time in minutes. Word counting rules per language will be in ADR-002 (not written yet).
 - **MCQ accuracy** = correct answers / questions answered.
 - **Effective WPM** = WPM x MCQ accuracy. (TODO: confirm formula against the brief.)
 - **Baseline calibration**: the reader's baseline WPM and accuracy per language, taken from initial calibration passages and stored per language.

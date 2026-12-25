@@ -1,0 +1,300 @@
+"""Chat client for Sarvam, built on the official `sarvamai` SDK.
+
+Endpoint: POST /v2/chat/completions through `client.chat.completions_v2`.
+Default model: sarvam-105b. Look up other model IDs in the Sarvam docs before using them.
+Auth: the SDK sends the key in the `api-subscription-key` header. The key comes from config.py only.
+
+Behaviour added on top of the SDK:
+- one timeout per request
+- retry with exponential backoff and jitter for 429, 5xx, timeouts and connection errors
+- no retry for 401/402/403 and other 4xx
+- a client-side rate limiter
+- validation of the response (content present, finish_reason == "stop")
+- a usage and cost record per successful call
+
+Prompts and responses are never logged.
+"""
+
+from __future__ import annotations
+
+import logging
+import random
+import time
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass
+from typing import Any
+
+import httpx
+
+from app.config import Settings, get_settings
+
+from .errors import (
+    SarvamAuthError,
+    SarvamBadRequestError,
+    SarvamError,
+    SarvamInsufficientCreditsError,
+    SarvamRateLimitedError,
+    SarvamResponseError,
+    SarvamTransientError,
+)
+from .limiter import CallRateLimiter
+from .usage import Pricing, UsageLog, UsageRecord, compute_cost
+
+logger = logging.getLogger("oryva.sarvam")
+
+DEFAULT_MODEL = "sarvam-105b"
+DEFAULT_TIMEOUT_SECONDS = 30.0
+# Client-side guard only. TODO: replace with the limit for our Sarvam plan once it is known.
+DEFAULT_MAX_CALLS = 20
+DEFAULT_PERIOD_SECONDS = 60.0
+MAX_RETRY_AFTER_SECONDS = 30.0
+
+_AUTH_STATUSES = {401, 403}
+_TRANSIENT_STATUSES = {408, 500, 502, 503, 504}
+
+
+@dataclass(frozen=True)
+class RetryPolicy:
+    max_attempts: int = 3
+    base_delay: float = 1.0
+    max_delay: float = 8.0
+    jitter: float = 0.25  # fraction of the delay, added at random
+
+
+@dataclass(frozen=True)
+class ChatResult:
+    text: str
+    model: str
+    finish_reason: str
+    response_id: str | None
+    usage: UsageRecord
+
+
+def _error_fields(body: Any) -> tuple[str | None, str | None]:
+    """Return (error code, request id) from a Sarvam error body. Never the message text."""
+    error = body.get("error") if isinstance(body, dict) else None
+    if not isinstance(error, dict):
+        return None, None
+    code = error.get("code")
+    request_id = error.get("request_id")
+    return (
+        code if isinstance(code, str) else None,
+        request_id if isinstance(request_id, str) else None,
+    )
+
+
+def _retry_after(headers: Any) -> float | None:
+    if not headers:
+        return None
+    lowered = {str(k).lower(): v for k, v in dict(headers).items()}
+    raw = lowered.get("retry-after")
+    try:
+        value = float(raw)
+    except (TypeError, ValueError):
+        return None
+    return value if value >= 0 else None
+
+
+def map_api_error(err: Any) -> SarvamError:
+    """Turn an SDK ApiError into one of our errors. Only status, code and request id are kept."""
+    status = getattr(err, "status_code", None)
+    code, request_id = _error_fields(getattr(err, "body", None))
+    fields = {"status_code": status, "error_code": code, "request_id": request_id}
+    text = f"Sarvam request failed: status={status} code={code} request_id={request_id}"
+
+    if status in _AUTH_STATUSES:
+        return SarvamAuthError(text, **fields)
+    if status == 402:
+        return SarvamInsufficientCreditsError(text, **fields)
+    if status == 429:
+        return SarvamRateLimitedError(
+            text, retry_after=_retry_after(getattr(err, "headers", None)), **fields
+        )
+    if status in _TRANSIENT_STATUSES:
+        return SarvamTransientError(text, **fields)
+    return SarvamBadRequestError(text, **fields)
+
+
+def _validate_messages(messages: Sequence[dict[str, Any]]) -> None:
+    if not messages:
+        raise ValueError("messages must not be empty")
+    for message in messages:
+        if not isinstance(message, dict) or not isinstance(message.get("role"), str):
+            raise ValueError("each message needs a string 'role'")
+        if not isinstance(message.get("content"), str) or not message["content"].strip():
+            raise ValueError("each message needs non-empty string 'content'")
+
+
+class SarvamChatClient:
+    def __init__(
+        self,
+        *,
+        settings: Settings | None = None,
+        model: str = DEFAULT_MODEL,
+        timeout_seconds: float = DEFAULT_TIMEOUT_SECONDS,
+        retry: RetryPolicy | None = None,
+        limiter: CallRateLimiter | None = None,
+        pricing: Pricing | None = None,
+        usage_log: UsageLog | None = None,
+        sdk: Any = None,
+        sleep: Callable[[float], None] = time.sleep,
+        clock: Callable[[], float] = time.monotonic,
+        random_fn: Callable[[], float] = random.random,
+    ) -> None:
+        self._settings = settings
+        self._model = model
+        self._timeout = timeout_seconds
+        self._retry = retry or RetryPolicy()
+        self._limiter = limiter or CallRateLimiter(DEFAULT_MAX_CALLS, DEFAULT_PERIOD_SECONDS)
+        self._pricing = pricing
+        self.usage_log = usage_log or UsageLog()
+        self._sdk = sdk
+        self._sleep = sleep
+        self._clock = clock
+        self._random = random_fn
+
+    def _client(self) -> Any:
+        """Create the SDK client on first use, so the app can start without a key."""
+        if self._sdk is None:
+            from sarvamai import SarvamAI  # imported here so tests and the app load without it
+
+            settings = self._settings or get_settings()
+            key = settings.require_sarvam_api_key().reveal()
+            self._sdk = SarvamAI(api_subscription_key=key, timeout=self._timeout)
+        return self._sdk
+
+    def complete(
+        self,
+        messages: Sequence[dict[str, Any]],
+        *,
+        max_tokens: int,
+        temperature: float | None = None,
+        reasoning_effort: str | None = None,
+        model: str | None = None,
+    ) -> ChatResult:
+        """Send one chat request. `max_tokens` is required: reasoning tokens count against it."""
+        _validate_messages(messages)
+        if not isinstance(max_tokens, int) or isinstance(max_tokens, bool) or max_tokens < 1:
+            raise ValueError("max_tokens must be a positive integer")
+
+        sdk = self._client()  # raises AINotConfiguredError when there is no key
+        used_model = model or self._model
+        params: dict[str, Any] = {
+            "messages": list(messages),
+            "model": used_model,
+            "max_tokens": max_tokens,
+            # Our retry loop owns retries, so the SDK must not retry as well.
+            "request_options": {"max_retries": 0, "timeout_in_seconds": int(self._timeout)},
+        }
+        if temperature is not None:
+            params["temperature"] = temperature
+        if reasoning_effort is not None:
+            params["reasoning_effort"] = reasoning_effort
+
+        started = self._clock()
+        failure: SarvamError | None = None
+        for attempt in range(1, self._retry.max_attempts + 1):
+            self._limiter.acquire()
+            try:
+                response = sdk.chat.completions_v2(**params)
+            except httpx.TimeoutException:
+                failure = SarvamTransientError("Sarvam request timed out")
+            except httpx.TransportError:
+                failure = SarvamTransientError("Sarvam connection failed")
+            except Exception as err:  # SDK ApiError and subclasses carry status_code
+                if getattr(err, "status_code", None) is None:
+                    raise
+                failure = map_api_error(err)
+            else:
+                return self._finish(response, used_model, attempt, self._clock() - started)
+
+            logger.warning(
+                "sarvam call failed model=%s attempt=%d/%d status=%s code=%s request_id=%s",
+                used_model,
+                attempt,
+                self._retry.max_attempts,
+                failure.status_code,
+                failure.error_code,
+                failure.request_id,
+            )
+            if not failure.retryable or attempt == self._retry.max_attempts:
+                break
+            delay = self._delay(attempt, failure.retry_after)
+            if delay is None:
+                break
+            self._sleep(delay)
+
+        assert failure is not None
+        raise failure from None
+
+    def _delay(self, attempt: int, retry_after: float | None) -> float | None:
+        """Backoff for the next try. None means the provider asked for too long a wait."""
+        policy = self._retry
+        backoff = min(policy.base_delay * (2 ** (attempt - 1)), policy.max_delay)
+        backoff += backoff * policy.jitter * self._random()
+        if retry_after is None:
+            return backoff
+        if retry_after > MAX_RETRY_AFTER_SECONDS:
+            return None
+        return max(backoff, retry_after)
+
+    def _finish(self, response: Any, model: str, attempts: int, latency: float) -> ChatResult:
+        usage = getattr(response, "usage", None)
+        prompt = int(getattr(usage, "prompt_tokens", 0) or 0)
+        completion = int(getattr(usage, "completion_tokens", 0) or 0)
+        total = int(getattr(usage, "total_tokens", 0) or 0) or prompt + completion
+        reasoning = int(
+            getattr(getattr(usage, "completion_tokens_details", None), "reasoning_tokens", 0) or 0
+        )
+        cached = int(
+            getattr(getattr(usage, "prompt_tokens_details", None), "cached_tokens", 0) or 0
+        )
+        cost = compute_cost(self._pricing, prompt, completion)
+        record = UsageRecord(
+            model=model,
+            prompt_tokens=prompt,
+            completion_tokens=completion,
+            total_tokens=total,
+            reasoning_tokens=reasoning,
+            cached_tokens=cached,
+            latency_seconds=latency,
+            attempts=attempts,
+            response_id=getattr(response, "id", None),
+            cost=cost,
+            currency=self._pricing.currency if self._pricing and cost is not None else None,
+        )
+        # Record before validating: a reply we reject was still billed.
+        self.usage_log.add(record)
+
+        choices = getattr(response, "choices", None)
+        if not choices:
+            raise SarvamResponseError("Sarvam response has no choices")
+        choice = choices[0]
+        finish_reason = str(getattr(choice, "finish_reason", ""))
+        message = getattr(choice, "message", None)
+        text = getattr(message, "content", None)
+        has_text = isinstance(text, str) and bool(text.strip())
+        if finish_reason != "stop" or not has_text:
+            # Safe detail only: no reply text, no reasoning text.
+            raise SarvamResponseError(
+                "Sarvam response is unusable: "
+                f"finish_reason={finish_reason} has_text={has_text} "
+                f"has_reasoning={bool(getattr(message, 'reasoning_content', None))} "
+                f"completion_tokens={completion} reasoning_tokens={reasoning} "
+                f"max_tokens_hit={finish_reason == 'length'}"
+            )
+
+        logger.info(
+            "sarvam call ok model=%s attempts=%d tokens=%d latency=%.2fs",
+            model,
+            attempts,
+            total,
+            latency,
+        )
+        return ChatResult(
+            text=text,
+            model=model,
+            finish_reason=finish_reason,
+            response_id=record.response_id,
+            usage=record,
+        )

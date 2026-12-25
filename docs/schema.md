@@ -1,14 +1,40 @@
 # Schema
 
-> Expected, subject to change per phase. Phase 1 tables are implemented in `backend/app/models.py` and `backend/migrations/versions/0001_initial.py`. Later tables are planned.
+> Expected, subject to change per phase. Phase 1 to 3 tables are implemented in `backend/app/models.py` and migrations `0001_initial`, `0002_reading` and `0003_quiz_baseline`. Later tables are planned.
 
-## Implemented (Phase 1)
+## Implemented (Phase 1 and 2)
 
 ```mermaid
 %%{init: {'theme':'base','themeVariables':{'primaryColor':'#EEF2FF','primaryBorderColor':'#4F46E5','primaryTextColor':'#0F172A','secondaryColor':'#F0FDFA','tertiaryColor':'#FFFFFF','lineColor':'#0F766E','fontFamily':'Inter, sans-serif'}}}%%
 erDiagram
     users ||--|| user_settings : has
     users ||--o{ auth_sessions : has
+    users ||--o{ reading_sessions : reads
+    passages ||--o{ reading_sessions : "read in"
+    passages {
+        string id PK "slug, e.g. en-aesop-lion-and-mouse"
+        string language "en | ta"
+        string title
+        text text "NFC, zero-width removed"
+        int word_count "ADR-002, computed"
+        int letter_count "Tamil only, cross-check"
+        string source_title
+        string source_author
+        string source_url "archive.org"
+        string license
+        string review_status "reviewed | UNREVIEWED"
+    }
+    reading_sessions {
+        string id PK "UUID"
+        string user_id FK
+        string passage_id FK
+        string mode "paragraph | rsvp"
+        datetime started_at
+        datetime finished_at "null until finished"
+        int active_ms "1 s to 4 h, pauses excluded"
+        int words_read "whole passage, or RSVP words shown"
+        float wpm "estimate in paragraph mode"
+    }
     users {
         string id PK "UUID"
         string email UK "lower-case"
@@ -38,17 +64,58 @@ erDiagram
     }
 ```
 
-Deleting a user cascades to settings and sessions.
+Deleting a user cascades to settings, auth sessions, reading sessions, quiz attempts and baselines. Passages and questions are never deleted, because sessions refer to them.
+
+## Implemented (Phase 3, migration `0003_quiz_baseline`)
+
+```mermaid
+%%{init: {'theme':'base','themeVariables':{'primaryColor':'#EEF2FF','primaryBorderColor':'#4F46E5','primaryTextColor':'#0F172A','secondaryColor':'#F0FDFA','tertiaryColor':'#FFFFFF','lineColor':'#0F766E','fontFamily':'Inter, sans-serif'}}}%%
+erDiagram
+    passages ||--o{ questions : has
+    reading_sessions ||--o{ quiz_attempts : "answered in"
+    users ||--o{ quiz_attempts : takes
+    users ||--o{ baselines : "has one per language"
+    questions {
+        string id PK "e.g. en-aesop-lion-and-mouse-q1"
+        string passage_id FK
+        int position "order within the passage"
+        text prompt
+        json options "list of strings"
+        int answer_index "never sent before answering"
+        string review_status "reviewed | draft | UNREVIEWED"
+    }
+    quiz_attempts {
+        string id PK "UUID"
+        string user_id FK
+        string reading_session_id FK
+        string kind "immediate; delayed_recall later"
+        json answers "question id -> option index"
+        int correct
+        int total
+        float accuracy "correct / total"
+        float effective_wpm "wpm x accuracy (ADR-005)"
+        datetime created_at
+    }
+    baselines {
+        string id PK "UUID"
+        string user_id FK
+        string language "en | ta, unique with user"
+        float wpm "median"
+        float accuracy "mean"
+        float effective_wpm "median"
+        int passages_used "3"
+        datetime calibrated_at
+    }
+```
+
+`reading_sessions` gained `purpose` (`practice` or `calibration`, default `practice`). `quiz_attempts` is unique on (`reading_session_id`, `kind`).
 
 ## Planned (later phases)
 
 | Table | Purpose | Phase |
 |---|---|---|
-| `Passage` | Curated or generated text, language, word count, difficulty, source and license | 2, 3 |
-| `ReadingSession` | One reading of a passage: mode, active time, displayed WPM | 2 |
-| `Question` | MCQ for a passage, with answer key | 3, 4 |
-| `QuizAttempt` | Answers and score. `kind` field: `immediate` or `delayed_recall` | 3 |
-| `Baseline` | Calibrated WPM and accuracy **per user per language** | 3 |
-| `AIUsage` | Tokens, latency and cost estimate per Sarvam call | 0, 4 |
+| `passages.difficulty` | Difficulty level for controlled comparisons | Before more content is added |
+| `AIUsage` | Tokens, latency and cost estimate per Sarvam call | 4 |
+| Spoken answers | Dictate `text` and raw `transcript` for reverse outlines and analogies, with grading | 5 |
 
 Fields for planned tables are defined when the phase starts.

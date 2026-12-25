@@ -3,9 +3,11 @@ Purpose: Architecture decision records.
 Contents:
 - `ADR-003-sessions-and-csrf.md`: cookie sessions, Origin check, password and rate-limit rules.
 - `ADR-004-database-layer.md`: SQLite via SQLAlchemy and Alembic, PostgreSQL-compatible.
-- Planned: ADR-001 Sarvam integration (Phase 0), ADR-002 English and Tamil word counting and WPM (before Phase 2).
+- `ADR-001-sarvam-integration.md`: SDK, timeouts, retry, limits, validation, usage records (Proposed).
+- `ADR-002-word-counting-and-wpm.md`: English and Tamil word counting, active time, paragraph vs RSVP WPM (Accepted).
+- `ADR-005-effective-wpm-and-baseline.md`: quiz scoring, Effective WPM = WPM × accuracy, 3-passage calibration per language, comparison rules (Accepted; formula to be confirmed by the owner).
 Depends on: nothing.
 Used by: all code and docs.
 Rules: One decision per file. Supersede, do not rewrite, accepted ADRs.
-Status: In progress (Phase 0 and 1).
-Last updated: 2026-12-25, Phase 1.
+Status: In progress (Phases 0 to 3).
+Last updated: 2026-12-25, Phase 3.

@@ -1,6 +1,6 @@
 # Setup
 
-> Status: the backend and frontend test suites have **not been run yet**. Fixing and running them is the next task before the `v1.0` tag.
+> Status (2026-12-25): backend 111 of 112 tests pass (one Sarvam log test fails, see `docs/implementation-plan.md`). Frontend 44 of 44 pass and `tsc --noEmit` is clean.
 
 ## Prerequisites
 
@@ -23,17 +23,21 @@ python scripts/check_env.py
 ```powershell
 python -m venv .venv
 .venv\Scripts\Activate.ps1            # macOS/Linux: source .venv/bin/activate
-pip install python-dotenv pytest pytest-asyncio respx fastapi uvicorn "pydantic[email]" sqlalchemy alembic httpx argon2-cffi
+pip install python-dotenv pytest pytest-asyncio respx fastapi uvicorn "pydantic[email]" sqlalchemy alembic httpx argon2-cffi sarvamai==0.1.52
 cd backend
-alembic upgrade head                  # creates backend/oryva.db
+alembic upgrade head                  # creates or updates backend/oryva.db (run again after pulling new migrations)
 uvicorn app.main:get_app --factory --reload --port 8000
 ```
 
-Tests (offline, no network calls):
+On startup the backend loads the passages in `content/curated/passages.json` into the database.
+
+Tests (offline, no network calls). The full suite takes about 3 minutes, mostly argon2 password hashing:
 
 ```bash
 cd backend
-python -m pytest -q
+python -m pytest -q                              # everything
+python -m pytest -q tests/test_reading.py        # one file
+python -m pytest -q -k "rsvp"                    # tests whose name matches
 ```
 
 Optional environment variables: `ORYVA_DATABASE_URL`, `ORYVA_ALLOWED_ORIGINS` (default `http://localhost:3000`), `ORYVA_COOKIE_SECURE` (`true` in production), `ORYVA_SESSION_DAYS` (default 14).
@@ -44,8 +48,16 @@ Optional environment variables: `ORYVA_DATABASE_URL`, `ORYVA_ALLOWED_ORIGINS` (d
 cd frontend
 npm install
 npm run dev          # http://localhost:3000, forwards /api to the backend on port 8000
-npm test             # vitest --run
-npm run typecheck
+npm test             # vitest --run (all frontend tests, about 1 to 3 minutes)
+npx vitest --run src/components/reading.test.tsx   # one file
+npm run typecheck    # tsc --noEmit
+npm run build        # production build
 ```
+
+## 4. Try the reading engine
+
+1. Start the backend and frontend as above.
+2. Open http://localhost:3000, register, and finish onboarding.
+3. On the dashboard, choose **Start reading**, pick a language and mode, then a passage.
 
 Set `ORYVA_BACKEND_URL` if the backend is not on `http://localhost:8000`.

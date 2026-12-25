@@ -99,3 +99,139 @@ def get_user_for_token(db: Session, token: str) -> User | None:
 def delete_session(db: Session, token: str) -> None:
     db.execute(delete(AuthSession).where(AuthSession.token_hash == token_digest(token)))
     db.commit()
+
+
+# --- reading (Phase 2) -------------------------------------------------------------------
+
+from .models import Passage, ReadingSession  # noqa: E402
+
+
+def as_utc(value: datetime) -> datetime:
+    """SQLite returns naive datetimes; they are stored as UTC."""
+    return value if value.tzinfo else value.replace(tzinfo=timezone.utc)
+
+
+def list_passages(db: Session, language: str | None = None) -> list[Passage]:
+    query = select(Passage).order_by(Passage.language, Passage.title)
+    if language:
+        query = query.where(Passage.language == language)
+    return list(db.scalars(query))
+
+
+def get_passage(db: Session, passage_id: str) -> Passage | None:
+    return db.get(Passage, passage_id)
+
+
+def start_reading(
+    db: Session, user_id: str, passage_id: str, mode: str, now: datetime, purpose: str = "practice"
+) -> ReadingSession:
+    row = ReadingSession(user_id=user_id, passage_id=passage_id, mode=mode, purpose=purpose, started_at=now)
+    db.add(row)
+    db.commit()
+    return row
+
+
+def get_reading_for_user(db: Session, user_id: str, session_id: str) -> ReadingSession | None:
+    """Returns the session only if it belongs to the user."""
+    return db.scalar(
+        select(ReadingSession).where(ReadingSession.id == session_id, ReadingSession.user_id == user_id)
+    )
+
+
+def finish_reading(
+    db: Session, row: ReadingSession, now: datetime, active_ms: int, words_read: int, wpm: float
+) -> ReadingSession:
+    row.finished_at = now
+    row.active_ms = active_ms
+    row.words_read = words_read
+    row.wpm = wpm
+    db.commit()
+    return row
+
+
+def reading_history(db: Session, user_id: str, limit: int = 20) -> list[ReadingSession]:
+    query = (
+        select(ReadingSession)
+        .where(ReadingSession.user_id == user_id, ReadingSession.finished_at.is_not(None))
+        .order_by(ReadingSession.finished_at.desc())
+        .limit(limit)
+    )
+    return list(db.scalars(query))
+
+
+# --- quizzes and baselines (Phase 3) -----------------------------------------------------
+
+from .models import Baseline, Question, QuizAttempt  # noqa: E402
+
+
+class QuizExistsError(Exception):
+    pass
+
+
+def list_questions(db: Session, passage_id: str) -> list[Question]:
+    query = select(Question).where(Question.passage_id == passage_id).order_by(Question.position)
+    return list(db.scalars(query))
+
+
+def passage_ids_with_questions(db: Session, language: str) -> list[str]:
+    query = (
+        select(Passage.id)
+        .join(Question, Question.passage_id == Passage.id)
+        .where(Passage.language == language)
+        .group_by(Passage.id)
+        .order_by(Passage.title)
+    )
+    return list(db.scalars(query))
+
+
+def get_quiz(db: Session, reading_session_id: str, kind: str = "immediate") -> QuizAttempt | None:
+    return db.scalar(
+        select(QuizAttempt).where(QuizAttempt.reading_session_id == reading_session_id, QuizAttempt.kind == kind)
+    )
+
+
+def create_quiz(db: Session, **values) -> QuizAttempt:
+    row = QuizAttempt(**values)
+    db.add(row)
+    try:
+        db.commit()
+    except IntegrityError as exc:  # two submissions for the same session at once
+        db.rollback()
+        raise QuizExistsError from exc
+    return row
+
+
+def calibration_attempts(db: Session, user_id: str, language: str) -> list[QuizAttempt]:
+    """Immediate quizzes on the user's calibration sessions in one language."""
+    query = (
+        select(QuizAttempt)
+        .join(ReadingSession, QuizAttempt.reading_session_id == ReadingSession.id)
+        .join(Passage, ReadingSession.passage_id == Passage.id)
+        .where(
+            QuizAttempt.user_id == user_id,
+            QuizAttempt.kind == "immediate",
+            ReadingSession.purpose == "calibration",
+            Passage.language == language,
+        )
+    )
+    return list(db.scalars(query))
+
+
+def get_baseline(db: Session, user_id: str, language: str) -> Baseline | None:
+    return db.scalar(select(Baseline).where(Baseline.user_id == user_id, Baseline.language == language))
+
+
+def list_baselines(db: Session, user_id: str) -> list[Baseline]:
+    return list(db.scalars(select(Baseline).where(Baseline.user_id == user_id).order_by(Baseline.language)))
+
+
+def save_baseline(db: Session, user_id: str, language: str, now: datetime, **values) -> Baseline:
+    row = get_baseline(db, user_id, language)
+    if row is None:
+        row = Baseline(user_id=user_id, language=language)
+        db.add(row)
+    for key, value in values.items():
+        setattr(row, key, value)
+    row.calibrated_at = now
+    db.commit()
+    return row

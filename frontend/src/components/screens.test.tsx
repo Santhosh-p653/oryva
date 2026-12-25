@@ -125,7 +125,7 @@ describe("Onboarding", () => {
   it("updates the live preview when typography changes", () => {
     render(<OnboardingWizard />);
     fireEvent.click(screen.getByRole("button", { name: "Next" }));
-    fireEvent.change(screen.getByLabelText(/Text size/), { target: { value: "30" } });
+    fireEvent.change(screen.getByLabelText(/Text size/, { selector: "input" }), { target: { value: "30" } });
     fireEvent.change(screen.getByLabelText("Font"), { target: { value: "serif" } });
     const preview = screen.getByTestId("preview-text");
     expect(preview.style.fontSize).toBe("30px");
@@ -170,7 +170,8 @@ describe("SettingsForm", () => {
     fireEvent.click(screen.getByRole("button", { name: "Reset display to defaults" }));
     await waitFor(() => expect(screen.getByTestId("preview-text").style.fontSize).toBe("20px"));
     expect(fetchMock.mock.calls[0][0]).toBe("/api/settings/reset");
-    expect(screen.getByRole("status").textContent).toMatch(/reset/i);
+    // <output> elements also have the status role, so look for the message itself.
+    expect(await screen.findByText("Display settings reset to defaults.")).toBeTruthy();
   });
 
   it("shows a server validation error", async () => {

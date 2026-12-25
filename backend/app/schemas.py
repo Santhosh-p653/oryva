@@ -17,6 +17,7 @@ Goal = Literal["general", "study", "work", "research"]
 Orientation = Literal["auto", "portrait", "landscape"]
 Theme = Literal["system", "light", "dark"]
 Mode = Literal["paragraph", "rsvp"]
+Purpose = Literal["practice", "calibration"]
 
 
 class Credentials(BaseModel):
@@ -66,3 +67,128 @@ class SettingsIn(BaseModel):
 
 class SettingsOut(SettingsIn):
     model_config = ConfigDict(from_attributes=True, extra="ignore")
+
+
+# --- reading (Phase 2) -------------------------------------------------------------------
+
+from datetime import datetime  # noqa: E402
+
+MIN_ACTIVE_MS = 1_000
+MAX_ACTIVE_MS = 4 * 60 * 60 * 1_000  # 4 hours
+
+
+class PassageSummary(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str
+    language: Language
+    title: str
+    word_count: int
+    review_status: str
+
+
+class PassageDetail(PassageSummary):
+    text: str
+    words: list[str]
+    letter_count: int | None
+    source_title: str
+    source_author: str
+    source_url: str
+    license: str
+
+
+class StartReadingIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    passage_id: str = Field(min_length=1, max_length=64)
+    mode: Mode
+    purpose: Purpose = "practice"
+
+
+class FinishReadingIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    active_ms: int = Field(ge=MIN_ACTIVE_MS, le=MAX_ACTIVE_MS)
+    # Required for RSVP (words actually shown). Paragraph mode always counts the whole passage.
+    words_read: int | None = Field(default=None, ge=1)
+
+
+class ReadingOut(BaseModel):
+    id: str
+    passage_id: str
+    passage_title: str
+    language: Language
+    mode: Mode
+    purpose: Purpose
+    started_at: datetime
+    finished_at: datetime | None
+    active_ms: int | None
+    words_read: int | None
+    word_count: int
+    wpm: float | None
+    wpm_is_estimate: bool
+
+
+# --- quizzes and baselines (Phase 3) -----------------------------------------------------
+
+MAX_ANSWERS = 20
+
+
+class QuestionOut(BaseModel):
+    """Sent before answering: no answer key."""
+
+    id: str
+    prompt: str
+    options: list[str]
+    review_status: str
+
+
+class QuizIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    answers: dict[str, int] = Field(min_length=1, max_length=MAX_ANSWERS)
+
+
+class AnswerReview(BaseModel):
+    question_id: str
+    chosen_index: int
+    answer_index: int
+    correct: bool
+
+
+class BaselineOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    language: Language
+    wpm: float
+    accuracy: float
+    effective_wpm: float
+    passages_used: int
+    calibrated_at: datetime
+
+
+class CalibrationProgress(BaseModel):
+    language: Language
+    needed: int
+    done: int
+    next_passage_id: str | None
+    baseline: BaselineOut | None
+
+
+class QuizResultOut(BaseModel):
+    reading_session_id: str
+    purpose: Purpose
+    mode: Mode
+    language: Language
+    correct: int
+    total: int
+    accuracy: float
+    wpm: float
+    wpm_is_estimate: bool
+    effective_wpm: float
+    review: list[AnswerReview]
+    baseline: BaselineOut | None
+    # Change in Effective WPM against the baseline. Only for practice sessions in paragraph
+    # mode, because the baseline is measured in paragraph mode (ADR-005).
+    change_vs_baseline_percent: float | None
+    calibration: CalibrationProgress | None

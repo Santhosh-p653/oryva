@@ -9,7 +9,7 @@
 5. Approved dependencies. Anything else needs a stated reason and user approval.
    - Backend: `python-dotenv`, `pytest`, `pytest-asyncio`, `respx`, `fastapi`, `uvicorn`, `pydantic` (v2, with `email` extra), `sqlalchemy`, `alembic`, `httpx`, `argon2-cffi`.
    - Frontend: `next`, `react`, `react-dom`, `typescript`, `vitest`, `jsdom`, `@testing-library/react`, `axe-core`, and their `@types/*` packages.
-6. Make no network calls in tests or scripts. **Exception:** `scripts/verify_sarvam.py` (planned) may call Sarvam, but only when the user runs it. Agents write it and test it against mocks, and never run it.
+6. Make no network calls in tests or scripts. **Exception:** `scripts/verify_sarvam.py` may call Sarvam, but only when the user runs it. Agents write it and test it against mocks, and never run it.
 7. Use fake keys in tests, such as `test-key-do-not-use`.
 8. Every folder has exactly one `context.md`, listing every file in the folder. Update it when contents change.
 9. Folders without code say "Planned, not implemented. Phase N." Create no empty code files or stubs.

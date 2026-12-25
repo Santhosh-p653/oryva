@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { BaselineSummary } from "@/components/BaselineSummary";
 import { RequireAuth } from "@/components/RequireAuth";
 import { api } from "@/lib/api";
 
@@ -16,8 +17,11 @@ export default function DashboardPage() {
           <p>
             Language: {settings.language_preference === "ta" ? "Tamil" : "English"}. Target speed: {settings.target_wpm} WPM.
           </p>
-          <p className="muted">Reading practice arrives in the next phase.</p>
+          <BaselineSummary />
           <div className="actions">
+            <Link href="/read" className="btn primary">
+              Start reading
+            </Link>
             <Link href="/settings" className="btn">
               Settings
             </Link>
