@@ -30,7 +30,7 @@
   <a href="https://github.com/Santhosh-p653/oryva/issues"><img alt="Open issues" src="https://img.shields.io/github/issues/Santhosh-p653/oryva?color=0F766E"></a>
 </p>
 
-[Why Oryva](#-why-oryva) · [What is done](#-what-is-done) · [Features](#-features) · [How it works](#-how-it-works) · [Quick start](#-quick-start) · [Docs](#-documentation) · [Author](#-built-by)
+[Demo](#-demo) · [Why Oryva](#-why-oryva) · [What is done](#-what-is-done) · [Features](#-features) · [How it works](#-how-it-works) · [Quick start](#-quick-start) · [Docs](#-documentation) · [Author](#-built-by)
 
 </div>
 
@@ -38,6 +38,12 @@
 
 > [!NOTE]
 > **Early project.** Accounts, onboarding, reading-comfort settings, the reading engine (paragraph and RSVP modes), comprehension quizzes, Effective WPM and per-language baseline calibration are built, and all automated tests pass. The Sarvam client is built and confirmed once against the real API; AI features start in Phase 4. See the [implementation plan](docs/implementation-plan.md) for the full checklist.
+
+## 🎬 Demo
+
+**[▶ Watch the 20-second demo (WebM)](docs/demo/oryva-demo.webm)**
+
+Recorded with Playwright in Microsoft Edge at 1280×720, with a fake user. It shows registering, onboarding (Tamil, serif font, larger text in the live preview), the dashboard with a baseline for each of the 11 languages, the passage picker switching between Hindi, English and Tamil, and a Tamil passage page. Page loading was trimmed and the clip plays at about 1.8× speed. There is no audio and no AI step.
 
 ## ✅ What is done
 
