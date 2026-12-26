@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { api, ApiError, type PassageSummary } from "@/lib/api";
-import type { Language, Mode, Settings } from "@/lib/settings";
+import { LANGUAGES, languageLabel, type Language, type Mode, type Settings } from "@/lib/settings";
 
 export function PassagePicker({ settings }: { settings: Settings }) {
   const [language, setLanguage] = useState<Language>(settings.language_preference);
@@ -30,8 +30,11 @@ export function PassagePicker({ settings }: { settings: Settings }) {
         <div className="field">
           <label htmlFor="pick-language">Language</label>
           <select id="pick-language" value={language} onChange={(e) => setLanguage(e.target.value as Language)}>
-            <option value="en">English</option>
-            <option value="ta">தமிழ் (Tamil)</option>
+            {LANGUAGES.map((l) => (
+              <option key={l.code} value={l.code}>
+                {languageLabel(l)}
+              </option>
+            ))}
           </select>
         </div>
         <div className="field">

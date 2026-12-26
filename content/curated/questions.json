@@ -192,6 +192,870 @@
       "options": ["கடல் அலை போல்", "மலைத் தொடர் போல்", "அழகிய வர்ணக் கோலம் போட்டது போல்", "யானைக் கூட்டம் போல்"],
       "answer_index": 2,
       "review_status": "reviewed"
+    },
+    {
+      "id": "hi-original-tree-q1",
+      "passage_id": "hi-original-tree",
+      "prompt": "पुराना बरगद का पेड़ कहाँ खड़ा है?",
+      "options": ["शहर के बीच में", "गाँव के किनारे", "नदी के पास", "पहाड़ी पर"],
+      "answer_index": 1,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "hi-original-tree-q2",
+      "passage_id": "hi-original-tree",
+      "prompt": "दोपहर में उसकी छाँव में कौन आराम करता है?",
+      "options": ["किसान", "शिक्षक", "सैनिक", "मछुआरे"],
+      "answer_index": 0,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "hi-original-tree-q3",
+      "passage_id": "hi-original-tree",
+      "prompt": "बड़ी डाली किसने तोड़ दी?",
+      "options": ["आग ने", "बाढ़ ने", "तेज़ आँधी ने", "हाथी ने"],
+      "answer_index": 2,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "hi-original-tree-q4",
+      "passage_id": "hi-original-tree",
+      "prompt": "गाँव वालों ने पेड़ के लिए क्या किया?",
+      "options": ["उसे काट दिया", "उसके फल बेच दिए", "उसे दूसरी जगह ले गए", "उसे रस्सियों से बाँधा और पानी दिया"],
+      "answer_index": 3,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "hi-original-river-q1",
+      "passage_id": "hi-original-river",
+      "prompt": "मीना बाज़ार किसके साथ जाती है?",
+      "options": ["अपनी माँ के साथ", "अपने भाई अरुण के साथ", "अपने शिक्षक के साथ", "अपनी सहेली के साथ"],
+      "answer_index": 1,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "hi-original-river-q2",
+      "passage_id": "hi-original-river",
+      "prompt": "वे नदी कैसे पार करते हैं?",
+      "options": ["छोटी नाव से", "पुल से", "तैरकर", "बस से"],
+      "answer_index": 0,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "hi-original-river-q3",
+      "passage_id": "hi-original-river",
+      "prompt": "वे बाज़ार में क्या बेचते हैं?",
+      "options": ["मछली", "फूल", "आम", "दूध"],
+      "answer_index": 2,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "hi-original-river-q4",
+      "passage_id": "hi-original-river",
+      "prompt": "अरुण क्या खरीदता है?",
+      "options": ["एक कॉपी", "एक गेंद", "एक घंटी", "एक पतंग"],
+      "answer_index": 3,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "hi-original-water-q1",
+      "passage_id": "hi-original-water",
+      "prompt": "नदियों और समुद्र के पानी को कौन गरम करता है?",
+      "options": ["हवा", "सूरज", "चाँद", "बादल"],
+      "answer_index": 1,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "hi-original-water-q2",
+      "passage_id": "hi-original-water",
+      "prompt": "आकाश में भाप ठंडी होकर क्या बनाती है?",
+      "options": ["बादल", "बर्फ़", "तारे", "ज़मीन का कोहरा"],
+      "answer_index": 0,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "hi-original-water-q3",
+      "passage_id": "hi-original-water",
+      "prompt": "नदियाँ अंत में पानी को कहाँ ले जाती हैं?",
+      "options": ["पहाड़ों तक", "खेतों तक", "वापस समुद्र तक", "बादलों तक"],
+      "answer_index": 2,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "hi-original-water-q4",
+      "passage_id": "hi-original-water",
+      "prompt": "पानी की यात्रा के बारे में अनुच्छेद क्या कहता है?",
+      "options": ["वह गर्मियों में रुक जाती है", "वह कभी नहीं रुकती", "वह सिर्फ़ एक बार होती है", "वह सिर्फ़ पहाड़ों में होती है"],
+      "answer_index": 1,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "bn-original-tree-q1",
+      "passage_id": "bn-original-tree",
+      "prompt": "পুরনো বটগাছটি কোথায় দাঁড়িয়ে আছে?",
+      "options": ["শহরের মাঝখানে", "গ্রামের শেষ প্রান্তে", "নদীর ধারে", "পাহাড়ের উপর"],
+      "answer_index": 1,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "bn-original-tree-q2",
+      "passage_id": "bn-original-tree",
+      "prompt": "দুপুরে তার ছায়ায় কারা বিশ্রাম নেন?",
+      "options": ["কৃষকরা", "শিক্ষকরা", "সৈনিকরা", "জেলেরা"],
+      "answer_index": 0,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "bn-original-tree-q3",
+      "passage_id": "bn-original-tree",
+      "prompt": "কীসে গাছের বড় ডাল ভেঙে গিয়েছিল?",
+      "options": ["আগুনে", "বন্যায়", "প্রবল ঝড়ে", "হাতির কারণে"],
+      "answer_index": 2,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "bn-original-tree-q4",
+      "passage_id": "bn-original-tree",
+      "prompt": "গ্রামবাসীরা গাছটির জন্য কী করলেন?",
+      "options": ["গাছটি কেটে ফেললেন", "তার ফল বিক্রি করলেন", "তাকে অন্য জায়গায় সরালেন", "দড়ি দিয়ে বাঁধলেন এবং জল দিলেন"],
+      "answer_index": 3,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "bn-original-river-q1",
+      "passage_id": "bn-original-river",
+      "prompt": "মীনা হাটে কার সঙ্গে যায়?",
+      "options": ["মায়ের সঙ্গে", "ভাই অরুণের সঙ্গে", "শিক্ষকের সঙ্গে", "বন্ধুর সঙ্গে"],
+      "answer_index": 1,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "bn-original-river-q2",
+      "passage_id": "bn-original-river",
+      "prompt": "তারা নদী কীভাবে পার হয়?",
+      "options": ["ছোট নৌকায়", "সেতু দিয়ে", "সাঁতরে", "বাসে চড়ে"],
+      "answer_index": 0,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "bn-original-river-q3",
+      "passage_id": "bn-original-river",
+      "prompt": "তারা হাটে কী বিক্রি করে?",
+      "options": ["মাছ", "ফুল", "আম", "দুধ"],
+      "answer_index": 2,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "bn-original-river-q4",
+      "passage_id": "bn-original-river",
+      "prompt": "অরুণ কী কেনে?",
+      "options": ["একটি খাতা", "একটি বল", "একটি ঘণ্টা", "একটি ঘুড়ি"],
+      "answer_index": 3,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "bn-original-water-q1",
+      "passage_id": "bn-original-water",
+      "prompt": "নদী ও সমুদ্রের জলকে কে গরম করে?",
+      "options": ["বাতাস", "সূর্য", "চাঁদ", "মেঘ"],
+      "answer_index": 1,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "bn-original-water-q2",
+      "passage_id": "bn-original-water",
+      "prompt": "আকাশে বাষ্প ঠান্ডা হয়ে কী তৈরি করে?",
+      "options": ["মেঘ", "বরফ", "তারা", "মাটির কুয়াশা"],
+      "answer_index": 0,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "bn-original-water-q3",
+      "passage_id": "bn-original-water",
+      "prompt": "নদী শেষে জলকে কোথায় নিয়ে যায়?",
+      "options": ["পাহাড়ে", "মাঠে", "আবার সমুদ্রে", "মেঘের কাছে"],
+      "answer_index": 2,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "bn-original-water-q4",
+      "passage_id": "bn-original-water",
+      "prompt": "জলের যাত্রা সম্পর্কে অনুচ্ছেদটি কী বলে?",
+      "options": ["গ্রীষ্মে তা থেমে যায়", "তা কখনও থামে না", "তা শুধু একবার ঘটে", "তা শুধু পাহাড়ে ঘটে"],
+      "answer_index": 1,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "mr-original-tree-q1",
+      "passage_id": "mr-original-tree",
+      "prompt": "जुना वडाचा वृक्ष कुठे उभा आहे?",
+      "options": ["शहराच्या मध्यभागी", "गावाच्या कडेला", "नदीजवळ", "डोंगरावर"],
+      "answer_index": 1,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "mr-original-tree-q2",
+      "passage_id": "mr-original-tree",
+      "prompt": "दुपारी त्याच्या सावलीत कोण विश्रांती घेतो?",
+      "options": ["शेतकरी", "शिक्षक", "सैनिक", "कोळी"],
+      "answer_index": 0,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "mr-original-tree-q3",
+      "passage_id": "mr-original-tree",
+      "prompt": "मोठी फांदी कशामुळे तुटली?",
+      "options": ["आगीमुळे", "पुरामुळे", "जोरदार वादळामुळे", "हत्तीमुळे"],
+      "answer_index": 2,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "mr-original-tree-q4",
+      "passage_id": "mr-original-tree",
+      "prompt": "गावकऱ्यांनी झाडासाठी काय केले?",
+      "options": ["ते तोडून टाकले", "त्याची फळे विकली", "ते दुसरीकडे हलवले", "त्याला दोरांनी बांधले आणि पाणी घातले"],
+      "answer_index": 3,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "mr-original-river-q1",
+      "passage_id": "mr-original-river",
+      "prompt": "मीना बाजारात कोणाबरोबर जाते?",
+      "options": ["आईबरोबर", "भाऊ अरुणबरोबर", "शिक्षकांबरोबर", "मैत्रिणीबरोबर"],
+      "answer_index": 1,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "mr-original-river-q2",
+      "passage_id": "mr-original-river",
+      "prompt": "ते नदी कशी ओलांडतात?",
+      "options": ["लहान होडीतून", "पुलावरून", "पोहून", "बसने"],
+      "answer_index": 0,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "mr-original-river-q3",
+      "passage_id": "mr-original-river",
+      "prompt": "ते बाजारात काय विकतात?",
+      "options": ["मासे", "फुले", "आंबे", "दूध"],
+      "answer_index": 2,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "mr-original-river-q4",
+      "passage_id": "mr-original-river",
+      "prompt": "अरुण काय विकत घेतो?",
+      "options": ["एक वही", "एक चेंडू", "एक घंटा", "एक पतंग"],
+      "answer_index": 3,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "mr-original-water-q1",
+      "passage_id": "mr-original-water",
+      "prompt": "नद्या आणि समुद्रातील पाणी कोण तापवतो?",
+      "options": ["वारा", "सूर्य", "चंद्र", "ढग"],
+      "answer_index": 1,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "mr-original-water-q2",
+      "passage_id": "mr-original-water",
+      "prompt": "आकाशात वाफ थंड होऊन काय तयार होते?",
+      "options": ["ढग", "बर्फ", "तारे", "जमिनीवरचे धुके"],
+      "answer_index": 0,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "mr-original-water-q3",
+      "passage_id": "mr-original-water",
+      "prompt": "नद्या शेवटी पाणी कुठे नेतात?",
+      "options": ["डोंगरांपर्यंत", "शेतांपर्यंत", "परत समुद्रापर्यंत", "ढगांपर्यंत"],
+      "answer_index": 2,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "mr-original-water-q4",
+      "passage_id": "mr-original-water",
+      "prompt": "पाण्याच्या प्रवासाबद्दल उतारा काय सांगतो?",
+      "options": ["तो उन्हाळ्यात थांबतो", "तो कधीच थांबत नाही", "तो फक्त एकदाच होतो", "तो फक्त डोंगरात होतो"],
+      "answer_index": 1,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "gu-original-tree-q1",
+      "passage_id": "gu-original-tree",
+      "prompt": "જૂનો વડ ક્યાં ઊભો છે?",
+      "options": ["શહેરની વચ્ચે", "ગામને છેડે", "નદીની બાજુમાં", "ટેકરી પર"],
+      "answer_index": 1,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "gu-original-tree-q2",
+      "passage_id": "gu-original-tree",
+      "prompt": "બપોરે તેની છાયામાં કોણ આરામ કરે છે?",
+      "options": ["ખેડૂતો", "શિક્ષકો", "સૈનિકો", "માછીમારો"],
+      "answer_index": 0,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "gu-original-tree-q3",
+      "passage_id": "gu-original-tree",
+      "prompt": "મોટી ડાળી શાથી તૂટી ગઈ?",
+      "options": ["આગથી", "પૂરથી", "જોરદાર તોફાનથી", "હાથીથી"],
+      "answer_index": 2,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "gu-original-tree-q4",
+      "passage_id": "gu-original-tree",
+      "prompt": "ગામલોકોએ વડ માટે શું કર્યું?",
+      "options": ["તેને કાપી નાખ્યો", "તેનાં ફળ વેચ્યાં", "તેને બીજે ખસેડ્યો", "તેને દોરડાંથી બાંધ્યો અને પાણી પાયું"],
+      "answer_index": 3,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "gu-original-river-q1",
+      "passage_id": "gu-original-river",
+      "prompt": "મીના બજારમાં કોની સાથે જાય છે?",
+      "options": ["માતા સાથે", "ભાઈ અરુણ સાથે", "શિક્ષક સાથે", "બહેનપણી સાથે"],
+      "answer_index": 1,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "gu-original-river-q2",
+      "passage_id": "gu-original-river",
+      "prompt": "તેઓ નદી કેવી રીતે પાર કરે છે?",
+      "options": ["નાની હોડીથી", "પુલથી", "તરીને", "બસથી"],
+      "answer_index": 0,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "gu-original-river-q3",
+      "passage_id": "gu-original-river",
+      "prompt": "તેઓ બજારમાં શું વેચે છે?",
+      "options": ["માછલી", "ફૂલ", "કેરી", "દૂધ"],
+      "answer_index": 2,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "gu-original-river-q4",
+      "passage_id": "gu-original-river",
+      "prompt": "અરુણ શું ખરીદે છે?",
+      "options": ["એક નોટબુક", "એક દડો", "એક ઘંટડી", "એક પતંગ"],
+      "answer_index": 3,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "gu-original-water-q1",
+      "passage_id": "gu-original-water",
+      "prompt": "નદીઓ અને સમુદ્રના પાણીને કોણ ગરમ કરે છે?",
+      "options": ["પવન", "સૂર્ય", "ચંદ્ર", "વાદળો"],
+      "answer_index": 1,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "gu-original-water-q2",
+      "passage_id": "gu-original-water",
+      "prompt": "આકાશમાં વરાળ ઠંડી થઈને શું બનાવે છે?",
+      "options": ["વાદળો", "બરફ", "તારા", "જમીન પરનું ધુમ્મસ"],
+      "answer_index": 0,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "gu-original-water-q3",
+      "passage_id": "gu-original-water",
+      "prompt": "નદીઓ અંતે પાણીને ક્યાં લઈ જાય છે?",
+      "options": ["ટેકરીઓ સુધી", "ખેતરો સુધી", "પાછા સમુદ્ર સુધી", "વાદળો સુધી"],
+      "answer_index": 2,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "gu-original-water-q4",
+      "passage_id": "gu-original-water",
+      "prompt": "પાણીની સફર વિશે ફકરો શું કહે છે?",
+      "options": ["તે ઉનાળામાં અટકી જાય છે", "તે ક્યારેય અટકતી નથી", "તે ફક્ત એક વાર થાય છે", "તે ફક્ત ટેકરીઓ પર થાય છે"],
+      "answer_index": 1,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "pa-original-tree-q1",
+      "passage_id": "pa-original-tree",
+      "prompt": "ਪੁਰਾਣਾ ਬੋਹੜ ਕਿੱਥੇ ਖੜ੍ਹਾ ਹੈ?",
+      "options": ["ਸ਼ਹਿਰ ਦੇ ਵਿਚਕਾਰ", "ਪਿੰਡ ਦੇ ਕਿਨਾਰੇ", "ਨਦੀ ਦੇ ਕੋਲ", "ਪਹਾੜੀ ਉੱਤੇ"],
+      "answer_index": 1,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "pa-original-tree-q2",
+      "passage_id": "pa-original-tree",
+      "prompt": "ਦੁਪਹਿਰ ਨੂੰ ਉਸ ਦੀ ਛਾਂ ਵਿੱਚ ਕੌਣ ਆਰਾਮ ਕਰਦੇ ਹਨ?",
+      "options": ["ਕਿਸਾਨ", "ਅਧਿਆਪਕ", "ਸਿਪਾਹੀ", "ਮਛੇਰੇ"],
+      "answer_index": 0,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "pa-original-tree-q3",
+      "passage_id": "pa-original-tree",
+      "prompt": "ਵੱਡੀ ਟਾਹਣੀ ਕਿਸ ਨੇ ਤੋੜ ਦਿੱਤੀ?",
+      "options": ["ਅੱਗ ਨੇ", "ਹੜ੍ਹ ਨੇ", "ਤੇਜ਼ ਤੂਫ਼ਾਨ ਨੇ", "ਹਾਥੀ ਨੇ"],
+      "answer_index": 2,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "pa-original-tree-q4",
+      "passage_id": "pa-original-tree",
+      "prompt": "ਪਿੰਡ ਵਾਲਿਆਂ ਨੇ ਬੋਹੜ ਲਈ ਕੀ ਕੀਤਾ?",
+      "options": ["ਉਸ ਨੂੰ ਕੱਟ ਦਿੱਤਾ", "ਉਸ ਦੇ ਫਲ ਵੇਚ ਦਿੱਤੇ", "ਉਸ ਨੂੰ ਹੋਰ ਥਾਂ ਲੈ ਗਏ", "ਉਸ ਨੂੰ ਰੱਸੀਆਂ ਨਾਲ ਬੰਨ੍ਹਿਆ ਅਤੇ ਪਾਣੀ ਦਿੱਤਾ"],
+      "answer_index": 3,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "pa-original-river-q1",
+      "passage_id": "pa-original-river",
+      "prompt": "ਮੀਨਾ ਬਾਜ਼ਾਰ ਕਿਸ ਨਾਲ ਜਾਂਦੀ ਹੈ?",
+      "options": ["ਆਪਣੀ ਮਾਂ ਨਾਲ", "ਆਪਣੇ ਭਰਾ ਅਰੁਣ ਨਾਲ", "ਆਪਣੇ ਅਧਿਆਪਕ ਨਾਲ", "ਆਪਣੀ ਸਹੇਲੀ ਨਾਲ"],
+      "answer_index": 1,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "pa-original-river-q2",
+      "passage_id": "pa-original-river",
+      "prompt": "ਉਹ ਨਦੀ ਕਿਵੇਂ ਪਾਰ ਕਰਦੇ ਹਨ?",
+      "options": ["ਛੋਟੀ ਕਿਸ਼ਤੀ ਨਾਲ", "ਪੁਲ ਰਾਹੀਂ", "ਤੈਰ ਕੇ", "ਬੱਸ ਰਾਹੀਂ"],
+      "answer_index": 0,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "pa-original-river-q3",
+      "passage_id": "pa-original-river",
+      "prompt": "ਉਹ ਬਾਜ਼ਾਰ ਵਿੱਚ ਕੀ ਵੇਚਦੇ ਹਨ?",
+      "options": ["ਮੱਛੀ", "ਫੁੱਲ", "ਅੰਬ", "ਦੁੱਧ"],
+      "answer_index": 2,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "pa-original-river-q4",
+      "passage_id": "pa-original-river",
+      "prompt": "ਅਰੁਣ ਕੀ ਖਰੀਦਦਾ ਹੈ?",
+      "options": ["ਇੱਕ ਕਾਪੀ", "ਇੱਕ ਗੇਂਦ", "ਇੱਕ ਘੰਟੀ", "ਇੱਕ ਪਤੰਗ"],
+      "answer_index": 3,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "pa-original-water-q1",
+      "passage_id": "pa-original-water",
+      "prompt": "ਨਦੀਆਂ ਅਤੇ ਸਮੁੰਦਰ ਦੇ ਪਾਣੀ ਨੂੰ ਕੌਣ ਗਰਮ ਕਰਦਾ ਹੈ?",
+      "options": ["ਹਵਾ", "ਸੂਰਜ", "ਚੰਨ", "ਬੱਦਲ"],
+      "answer_index": 1,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "pa-original-water-q2",
+      "passage_id": "pa-original-water",
+      "prompt": "ਅਸਮਾਨ ਵਿੱਚ ਭਾਫ਼ ਠੰਢੀ ਹੋ ਕੇ ਕੀ ਬਣਾਉਂਦੀ ਹੈ?",
+      "options": ["ਬੱਦਲ", "ਬਰਫ਼", "ਤਾਰੇ", "ਜ਼ਮੀਨ ਦੀ ਧੁੰਦ"],
+      "answer_index": 0,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "pa-original-water-q3",
+      "passage_id": "pa-original-water",
+      "prompt": "ਨਦੀਆਂ ਅਖ਼ੀਰ ਵਿੱਚ ਪਾਣੀ ਨੂੰ ਕਿੱਥੇ ਲੈ ਜਾਂਦੀਆਂ ਹਨ?",
+      "options": ["ਪਹਾੜੀਆਂ ਤੱਕ", "ਖੇਤਾਂ ਤੱਕ", "ਵਾਪਸ ਸਮੁੰਦਰ ਤੱਕ", "ਬੱਦਲਾਂ ਤੱਕ"],
+      "answer_index": 2,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "pa-original-water-q4",
+      "passage_id": "pa-original-water",
+      "prompt": "ਪਾਣੀ ਦੇ ਸਫ਼ਰ ਬਾਰੇ ਪੈਰਾ ਕੀ ਕਹਿੰਦਾ ਹੈ?",
+      "options": ["ਇਹ ਗਰਮੀਆਂ ਵਿੱਚ ਰੁਕ ਜਾਂਦਾ ਹੈ", "ਇਹ ਕਦੇ ਨਹੀਂ ਰੁਕਦਾ", "ਇਹ ਸਿਰਫ਼ ਇੱਕ ਵਾਰ ਹੁੰਦਾ ਹੈ", "ਇਹ ਸਿਰਫ਼ ਪਹਾੜੀਆਂ ਵਿੱਚ ਹੁੰਦਾ ਹੈ"],
+      "answer_index": 1,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "te-original-tree-q1",
+      "passage_id": "te-original-tree",
+      "prompt": "పాత మర్రిచెట్టు ఎక్కడ ఉంది?",
+      "options": ["పట్టణం మధ్యలో", "ఊరి చివర", "నది పక్కన", "కొండపై"],
+      "answer_index": 1,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "te-original-tree-q2",
+      "passage_id": "te-original-tree",
+      "prompt": "మధ్యాహ్నం దాని నీడలో ఎవరు విశ్రాంతి తీసుకుంటారు?",
+      "options": ["రైతులు", "ఉపాధ్యాయులు", "సైనికులు", "జాలర్లు"],
+      "answer_index": 0,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "te-original-tree-q3",
+      "passage_id": "te-original-tree",
+      "prompt": "పెద్ద కొమ్మను ఏది విరిచేసింది?",
+      "options": ["అగ్ని", "వరద", "బలమైన తుఫాను", "ఏనుగు"],
+      "answer_index": 2,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "te-original-tree-q4",
+      "passage_id": "te-original-tree",
+      "prompt": "ఊరి ప్రజలు చెట్టు కోసం ఏమి చేశారు?",
+      "options": ["దాన్ని నరికేశారు", "దాని పండ్లు అమ్మేశారు", "దాన్ని వేరే చోటికి మార్చారు", "దాన్ని తాళ్లతో కట్టి నీళ్లు పోశారు"],
+      "answer_index": 3,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "te-original-river-q1",
+      "passage_id": "te-original-river",
+      "prompt": "మీనా సంతకు ఎవరితో వెళ్తుంది?",
+      "options": ["తల్లితో", "అన్నతో", "ఉపాధ్యాయుడితో", "స్నేహితురాలితో"],
+      "answer_index": 1,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "te-original-river-q2",
+      "passage_id": "te-original-river",
+      "prompt": "వాళ్లు నదిని ఎలా దాటుతారు?",
+      "options": ["చిన్న పడవలో", "వంతెన మీదుగా", "ఈది", "బస్సులో"],
+      "answer_index": 0,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "te-original-river-q3",
+      "passage_id": "te-original-river",
+      "prompt": "వాళ్లు సంతలో ఏమి అమ్ముతారు?",
+      "options": ["చేపలు", "పూలు", "మామిడిపండ్లు", "పాలు"],
+      "answer_index": 2,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "te-original-river-q4",
+      "passage_id": "te-original-river",
+      "prompt": "అరుణ్ ఏమి కొంటాడు?",
+      "options": ["ఒక నోటుపుస్తకం", "ఒక బంతి", "ఒక గంట", "ఒక గాలిపటం"],
+      "answer_index": 3,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "te-original-water-q1",
+      "passage_id": "te-original-water",
+      "prompt": "నదుల్లోని, సముద్రంలోని నీటిని ఎవరు వేడి చేస్తారు?",
+      "options": ["గాలి", "సూర్యుడు", "చంద్రుడు", "మేఘాలు"],
+      "answer_index": 1,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "te-original-water-q2",
+      "passage_id": "te-original-water",
+      "prompt": "ఆకాశంలో ఆవిరి చల్లబడితే ఏమి ఏర్పడుతుంది?",
+      "options": ["మేఘాలు", "మంచు", "నక్షత్రాలు", "నేలపై పొగమంచు"],
+      "answer_index": 0,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "te-original-water-q3",
+      "passage_id": "te-original-water",
+      "prompt": "నదులు చివరికి నీటిని ఎక్కడికి చేరుస్తాయి?",
+      "options": ["కొండలకు", "పొలాలకు", "తిరిగి సముద్రానికి", "మేఘాలకు"],
+      "answer_index": 2,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "te-original-water-q4",
+      "passage_id": "te-original-water",
+      "prompt": "నీటి ప్రయాణం గురించి ఈ పేరా ఏమి చెబుతోంది?",
+      "options": ["వేసవిలో అది ఆగిపోతుంది", "అది ఎప్పటికీ ఆగదు", "అది ఒక్కసారే జరుగుతుంది", "అది కొండల్లో మాత్రమే జరుగుతుంది"],
+      "answer_index": 1,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "kn-original-tree-q1",
+      "passage_id": "kn-original-tree",
+      "prompt": "ಹಳೆಯ ಆಲದ ಮರ ಎಲ್ಲಿ ನಿಂತಿದೆ?",
+      "options": ["ಪಟ್ಟಣದ ಮಧ್ಯದಲ್ಲಿ", "ಊರಿನ ಅಂಚಿನಲ್ಲಿ", "ನದಿಯ ಪಕ್ಕದಲ್ಲಿ", "ಬೆಟ್ಟದ ಮೇಲೆ"],
+      "answer_index": 1,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "kn-original-tree-q2",
+      "passage_id": "kn-original-tree",
+      "prompt": "ಮಧ್ಯಾಹ್ನ ಅದರ ನೆರಳಿನಲ್ಲಿ ಯಾರು ವಿಶ್ರಾಂತಿ ಪಡೆಯುತ್ತಾರೆ?",
+      "options": ["ರೈತರು", "ಶಿಕ್ಷಕರು", "ಸೈನಿಕರು", "ಮೀನುಗಾರರು"],
+      "answer_index": 0,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "kn-original-tree-q3",
+      "passage_id": "kn-original-tree",
+      "prompt": "ದೊಡ್ಡ ಕೊಂಬೆಯನ್ನು ಯಾವುದು ಮುರಿಯಿತು?",
+      "options": ["ಬೆಂಕಿ", "ಪ್ರವಾಹ", "ಬಲವಾದ ಬಿರುಗಾಳಿ", "ಆನೆ"],
+      "answer_index": 2,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "kn-original-tree-q4",
+      "passage_id": "kn-original-tree",
+      "prompt": "ಊರಿನ ಜನರು ಮರಕ್ಕಾಗಿ ಏನು ಮಾಡಿದರು?",
+      "options": ["ಅದನ್ನು ಕಡಿದರು", "ಅದರ ಹಣ್ಣುಗಳನ್ನು ಮಾರಿದರು", "ಅದನ್ನು ಬೇರೆಡೆಗೆ ಸಾಗಿಸಿದರು", "ಅದನ್ನು ಹಗ್ಗಗಳಿಂದ ಕಟ್ಟಿ ನೀರು ಹಾಕಿದರು"],
+      "answer_index": 3,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "kn-original-river-q1",
+      "passage_id": "kn-original-river",
+      "prompt": "ಮೀನಾ ಸಂತೆಗೆ ಯಾರೊಂದಿಗೆ ಹೋಗುತ್ತಾಳೆ?",
+      "options": ["ತಾಯಿಯೊಂದಿಗೆ", "ಅಣ್ಣ ಅರುಣನೊಂದಿಗೆ", "ಶಿಕ್ಷಕರೊಂದಿಗೆ", "ಗೆಳತಿಯೊಂದಿಗೆ"],
+      "answer_index": 1,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "kn-original-river-q2",
+      "passage_id": "kn-original-river",
+      "prompt": "ಅವರು ನದಿಯನ್ನು ಹೇಗೆ ದಾಟುತ್ತಾರೆ?",
+      "options": ["ಸಣ್ಣ ದೋಣಿಯಲ್ಲಿ", "ಸೇತುವೆಯ ಮೇಲೆ", "ಈಜಿಕೊಂಡು", "ಬಸ್ಸಿನಲ್ಲಿ"],
+      "answer_index": 0,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "kn-original-river-q3",
+      "passage_id": "kn-original-river",
+      "prompt": "ಅವರು ಸಂತೆಯಲ್ಲಿ ಏನು ಮಾರುತ್ತಾರೆ?",
+      "options": ["ಮೀನು", "ಹೂವು", "ಮಾವಿನ ಹಣ್ಣು", "ಹಾಲು"],
+      "answer_index": 2,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "kn-original-river-q4",
+      "passage_id": "kn-original-river",
+      "prompt": "ಅರುಣ ಏನು ಕೊಳ್ಳುತ್ತಾನೆ?",
+      "options": ["ಒಂದು ಪುಸ್ತಕ", "ಒಂದು ಚೆಂಡು", "ಒಂದು ಗಂಟೆ", "ಒಂದು ಗಾಳಿಪಟ"],
+      "answer_index": 3,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "kn-original-water-q1",
+      "passage_id": "kn-original-water",
+      "prompt": "ನದಿ ಮತ್ತು ಸಮುದ್ರದ ನೀರನ್ನು ಯಾರು ಬಿಸಿ ಮಾಡುತ್ತಾರೆ?",
+      "options": ["ಗಾಳಿ", "ಸೂರ್ಯ", "ಚಂದ್ರ", "ಮೋಡಗಳು"],
+      "answer_index": 1,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "kn-original-water-q2",
+      "passage_id": "kn-original-water",
+      "prompt": "ಆಕಾಶದಲ್ಲಿ ಆವಿ ತಣ್ಣಗಾದರೆ ಏನಾಗುತ್ತದೆ?",
+      "options": ["ಮೋಡಗಳಾಗುತ್ತವೆ", "ಹಿಮವಾಗುತ್ತದೆ", "ನಕ್ಷತ್ರಗಳಾಗುತ್ತವೆ", "ನೆಲದ ಮಂಜಾಗುತ್ತದೆ"],
+      "answer_index": 0,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "kn-original-water-q3",
+      "passage_id": "kn-original-water",
+      "prompt": "ನದಿಗಳು ಕೊನೆಗೆ ನೀರನ್ನು ಎಲ್ಲಿಗೆ ಒಯ್ಯುತ್ತವೆ?",
+      "options": ["ಬೆಟ್ಟಗಳಿಗೆ", "ಹೊಲಗಳಿಗೆ", "ಮತ್ತೆ ಸಮುದ್ರಕ್ಕೆ", "ಮೋಡಗಳಿಗೆ"],
+      "answer_index": 2,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "kn-original-water-q4",
+      "passage_id": "kn-original-water",
+      "prompt": "ನೀರಿನ ಪ್ರಯಾಣದ ಬಗ್ಗೆ ಪರಿಚ್ಛೇದ ಏನು ಹೇಳುತ್ತದೆ?",
+      "options": ["ಬೇಸಿಗೆಯಲ್ಲಿ ಅದು ನಿಲ್ಲುತ್ತದೆ", "ಅದು ಎಂದಿಗೂ ನಿಲ್ಲುವುದಿಲ್ಲ", "ಅದು ಒಮ್ಮೆ ಮಾತ್ರ ನಡೆಯುತ್ತದೆ", "ಅದು ಬೆಟ್ಟಗಳಲ್ಲಿ ಮಾತ್ರ ನಡೆಯುತ್ತದೆ"],
+      "answer_index": 1,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "ml-original-tree-q1",
+      "passage_id": "ml-original-tree",
+      "prompt": "പഴയ ആൽമരം എവിടെയാണ് നിൽക്കുന്നത്?",
+      "options": ["പട്ടണത്തിന്റെ നടുവിൽ", "ഗ്രാമത്തിന്റെ അതിർത്തിയിൽ", "പുഴയുടെ അരികിൽ", "കുന്നിൻ മുകളിൽ"],
+      "answer_index": 1,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "ml-original-tree-q2",
+      "passage_id": "ml-original-tree",
+      "prompt": "ഉച്ചയ്ക്ക് അതിന്റെ തണലിൽ ആരാണ് വിശ്രമിക്കുന്നത്?",
+      "options": ["കർഷകർ", "അധ്യാപകർ", "പട്ടാളക്കാർ", "മത്സ്യത്തൊഴിലാളികൾ"],
+      "answer_index": 0,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "ml-original-tree-q3",
+      "passage_id": "ml-original-tree",
+      "prompt": "വലിയ കൊമ്പ് ഒടിച്ചത് എന്താണ്?",
+      "options": ["തീ", "വെള്ളപ്പൊക്കം", "ശക്തമായ കൊടുങ്കാറ്റ്", "ആന"],
+      "answer_index": 2,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "ml-original-tree-q4",
+      "passage_id": "ml-original-tree",
+      "prompt": "ഗ്രാമവാസികൾ മരത്തിനുവേണ്ടി എന്തു ചെയ്തു?",
+      "options": ["അതിനെ വെട്ടിമാറ്റി", "അതിന്റെ പഴങ്ങൾ വിറ്റു", "അതിനെ മറ്റൊരിടത്തേക്ക് മാറ്റി", "കയറുകൊണ്ട് കെട്ടി വെള്ളം ഒഴിച്ചു"],
+      "answer_index": 3,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "ml-original-river-q1",
+      "passage_id": "ml-original-river",
+      "prompt": "മീന ചന്തയിലേക്ക് ആരോടൊപ്പം പോകുന്നു?",
+      "options": ["അമ്മയോടൊപ്പം", "സഹോദരൻ അരുണിനോടൊപ്പം", "അധ്യാപകനോടൊപ്പം", "കൂട്ടുകാരിയോടൊപ്പം"],
+      "answer_index": 1,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "ml-original-river-q2",
+      "passage_id": "ml-original-river",
+      "prompt": "അവർ പുഴ എങ്ങനെ കടക്കുന്നു?",
+      "options": ["ചെറിയ വള്ളത്തിൽ", "പാലത്തിലൂടെ", "നീന്തി", "ബസിൽ"],
+      "answer_index": 0,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "ml-original-river-q3",
+      "passage_id": "ml-original-river",
+      "prompt": "അവർ ചന്തയിൽ എന്താണ് വിൽക്കുന്നത്?",
+      "options": ["മീൻ", "പൂക്കൾ", "മാമ്പഴം", "പാൽ"],
+      "answer_index": 2,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "ml-original-river-q4",
+      "passage_id": "ml-original-river",
+      "prompt": "അരുൺ എന്താണ് വാങ്ങുന്നത്?",
+      "options": ["ഒരു പുസ്തകം", "ഒരു പന്ത്", "ഒരു മണി", "ഒരു പട്ടം"],
+      "answer_index": 3,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "ml-original-water-q1",
+      "passage_id": "ml-original-water",
+      "prompt": "പുഴകളിലെയും കടലിലെയും വെള്ളത്തെ ചൂടാക്കുന്നത് ആര്?",
+      "options": ["കാറ്റ്", "സൂര്യൻ", "ചന്ദ്രൻ", "മേഘങ്ങൾ"],
+      "answer_index": 1,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "ml-original-water-q2",
+      "passage_id": "ml-original-water",
+      "prompt": "ആകാശത്ത് നീരാവി തണുത്താൽ എന്താണ് ഉണ്ടാകുന്നത്?",
+      "options": ["മേഘങ്ങൾ", "മഞ്ഞുകട്ട", "നക്ഷത്രങ്ങൾ", "ഭൂമിയിലെ മൂടൽമഞ്ഞ്"],
+      "answer_index": 0,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "ml-original-water-q3",
+      "passage_id": "ml-original-water",
+      "prompt": "പുഴകൾ ഒടുവിൽ വെള്ളത്തെ എവിടെ എത്തിക്കുന്നു?",
+      "options": ["കുന്നുകളിൽ", "വയലുകളിൽ", "വീണ്ടും കടലിൽ", "മേഘങ്ങളിൽ"],
+      "answer_index": 2,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "ml-original-water-q4",
+      "passage_id": "ml-original-water",
+      "prompt": "വെള്ളത്തിന്റെ യാത്രയെക്കുറിച്ച് ഖണ്ഡിക എന്താണ് പറയുന്നത്?",
+      "options": ["വേനലിൽ അത് നിലയ്ക്കുന്നു", "അത് ഒരിക്കലും നിലയ്ക്കുന്നില്ല", "അത് ഒരിക്കൽ മാത്രം നടക്കുന്നു", "അത് കുന്നുകളിൽ മാത്രം നടക്കുന്നു"],
+      "answer_index": 1,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "or-original-tree-q1",
+      "passage_id": "or-original-tree",
+      "prompt": "ପୁରୁଣା ବରଗଛ କେଉଁଠି ଛିଡ଼ା ହୋଇଛି?",
+      "options": ["ସହରର ମଝିରେ", "ଗାଁର ଶେଷ ଅଂଶରେ", "ନଦୀ କଡ଼ରେ", "ପାହାଡ଼ ଉପରେ"],
+      "answer_index": 1,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "or-original-tree-q2",
+      "passage_id": "or-original-tree",
+      "prompt": "ମଧ୍ୟାହ୍ନରେ ତାହାର ଛାଇରେ କିଏ ବିଶ୍ରାମ ନିଏ?",
+      "options": ["ଚାଷୀମାନେ", "ଶିକ୍ଷକମାନେ", "ସୈନିକମାନେ", "ମାଛୁଆମାନେ"],
+      "answer_index": 0,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "or-original-tree-q3",
+      "passage_id": "or-original-tree",
+      "prompt": "ବଡ଼ ଡାଳକୁ କିଏ ଭାଙ୍ଗିଦେଲା?",
+      "options": ["ନିଆଁ", "ବନ୍ୟା", "ପ୍ରବଳ ଝଡ଼", "ହାତୀ"],
+      "answer_index": 2,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "or-original-tree-q4",
+      "passage_id": "or-original-tree",
+      "prompt": "ଗାଁଲୋକମାନେ ଗଛ ପାଇଁ କଣ କଲେ?",
+      "options": ["ତାହାକୁ କାଟିଦେଲେ", "ତାହାର ଫଳ ବିକିଦେଲେ", "ତାହାକୁ ଅନ୍ୟ ଜାଗାକୁ ନେଲେ", "ତାହାକୁ ଦଉଡ଼ିରେ ବାନ୍ଧି ପାଣି ଦେଲେ"],
+      "answer_index": 3,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "or-original-river-q1",
+      "passage_id": "or-original-river",
+      "prompt": "ମୀନା ହାଟକୁ କାହା ସହିତ ଯାଏ?",
+      "options": ["ମା ସହିତ", "ଭାଇ ଅରୁଣ ସହିତ", "ଶିକ୍ଷକ ସହିତ", "ସାଙ୍ଗ ସହିତ"],
+      "answer_index": 1,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "or-original-river-q2",
+      "passage_id": "or-original-river",
+      "prompt": "ସେମାନେ ନଦୀ କିପରି ପାର ହୁଅନ୍ତି?",
+      "options": ["ଛୋଟ ଡଙ୍ଗାରେ", "ପୋଲ ଦେଇ", "ପହଁରି", "ବସରେ"],
+      "answer_index": 0,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "or-original-river-q3",
+      "passage_id": "or-original-river",
+      "prompt": "ସେମାନେ ହାଟରେ କଣ ବିକନ୍ତି?",
+      "options": ["ମାଛ", "ଫୁଲ", "ଆମ୍ବ", "କ୍ଷୀର"],
+      "answer_index": 2,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "or-original-river-q4",
+      "passage_id": "or-original-river",
+      "prompt": "ଅରୁଣ କଣ କିଣେ?",
+      "options": ["ଗୋଟିଏ ଖାତା", "ଗୋଟିଏ ବଲ୍", "ଗୋଟିଏ ଘଣ୍ଟି", "ଗୋଟିଏ ଘୁଡ଼ି"],
+      "answer_index": 3,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "or-original-water-q1",
+      "passage_id": "or-original-water",
+      "prompt": "ନଦୀ ଓ ସମୁଦ୍ରର ପାଣିକୁ କିଏ ଗରମ କରେ?",
+      "options": ["ପବନ", "ସୂର୍ଯ୍ୟ", "ଚନ୍ଦ୍ର", "ମେଘ"],
+      "answer_index": 1,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "or-original-water-q2",
+      "passage_id": "or-original-water",
+      "prompt": "ଆକାଶରେ ବାଷ୍ପ ଥଣ୍ଡା ହେଲେ କଣ ସୃଷ୍ଟି ହୁଏ?",
+      "options": ["ମେଘ", "ବରଫ", "ତାରା", "ଭୂଇଁର କୁହୁଡ଼ି"],
+      "answer_index": 0,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "or-original-water-q3",
+      "passage_id": "or-original-water",
+      "prompt": "ନଦୀ ଶେଷରେ ପାଣିକୁ କେଉଁଠିକୁ ନେଇଯାଏ?",
+      "options": ["ପାହାଡ଼କୁ", "ଚାଷଜମିକୁ", "ପୁଣି ସମୁଦ୍ରକୁ", "ମେଘକୁ"],
+      "answer_index": 2,
+      "review_status": "reviewed"
+    },
+    {
+      "id": "or-original-water-q4",
+      "passage_id": "or-original-water",
+      "prompt": "ପାଣିର ଯାତ୍ରା ବିଷୟରେ ଅନୁଚ୍ଛେଦ କଣ କହେ?",
+      "options": ["ଗ୍ରୀଷ୍ମରେ ଏହା ବନ୍ଦ ହୁଏ", "ଏହା କେବେ ବି ବନ୍ଦ ହୁଏ ନାହିଁ", "ଏହା କେବଳ ଥରେ ହୁଏ", "ଏହା କେବଳ ପାହାଡ଼ରେ ହୁଏ"],
+      "answer_index": 1,
+      "review_status": "reviewed"
     }
   ]
 }

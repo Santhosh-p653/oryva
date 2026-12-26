@@ -15,7 +15,8 @@ from sqlalchemy.orm import Session
 
 from .config import project_root
 from .models import Passage, Question
-from .text_metrics import normalize, tamil_letter_count, word_count
+from .schemas import Language
+from .text_metrics import grapheme_count, normalize, tamil_letter_count, word_count
 
 CONTENT_FILE = project_root() / "content" / "curated" / "passages.json"
 QUESTIONS_FILE = project_root() / "content" / "curated" / "questions.json"
@@ -25,7 +26,7 @@ class PassageIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     id: str = Field(pattern=r"^[a-z0-9-]{3,64}$")
-    language: Literal["en", "ta"]
+    language: Language
     title: str = Field(min_length=1, max_length=200)
     text: str = Field(min_length=1)
     source_title: str = Field(min_length=1, max_length=300)
@@ -50,7 +51,12 @@ def passage_values(p: PassageIn) -> dict:
     values = p.model_dump()
     values["text"] = normalize(p.text)
     values["word_count"] = word_count(values["text"])
-    values["letter_count"] = tamil_letter_count(values["text"]) if p.language == "ta" else None
+    if p.language == "ta":
+        values["letter_count"] = tamil_letter_count(values["text"])
+    elif p.language == "en":
+        values["letter_count"] = None
+    else:
+        values["letter_count"] = grapheme_count(values["text"])
     return values
 
 

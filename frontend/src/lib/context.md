@@ -1,8 +1,8 @@
-# frontend/src/lib
+﻿# frontend/src/lib
 Purpose: Non-UI helpers.
 Contents:
 - `api.ts`: fetch wrapper for `/api`; cookie sessions only.
-- `settings.ts`: settings types, defaults, ranges, font stacks, preview style.
+- `settings.ts`: settings types, the 11 supported languages (`LANGUAGES`, names, labels, `isLanguage`), defaults, ranges, font stacks for every script, sample text per language, preview style.
 - `validation.ts`: email and password checks.
 - `contrast.ts`: token pairs and WCAG contrast ratio.
 - `reading.ts`: `ActiveTimer` (pause-aware, injectable clock), RSVP interval, duration format.

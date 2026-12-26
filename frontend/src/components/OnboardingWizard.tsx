@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { api, ApiError } from "@/lib/api";
-import { DEFAULT_SETTINGS, RANGES, type Goal, type Language, type Mode, type Settings } from "@/lib/settings";
+import { DEFAULT_SETTINGS, LANGUAGES, languageLabel, RANGES, type Goal, type Language, type Mode, type Settings } from "@/lib/settings";
 import { TypographyControls } from "./TypographyControls";
 import { TypographyPreview } from "./TypographyPreview";
 
@@ -56,8 +56,11 @@ export function OnboardingWizard({ initial = DEFAULT_SETTINGS }: { initial?: Set
           <div className="field">
             <label htmlFor="language">I want to read in</label>
             <select id="language" value={value.language_preference} onChange={(e) => patch({ language_preference: e.target.value as Language })}>
-              <option value="en">English</option>
-              <option value="ta">தமிழ் (Tamil)</option>
+              {LANGUAGES.map((l) => (
+                <option key={l.code} value={l.code}>
+                  {languageLabel(l)}
+                </option>
+              ))}
             </select>
           </div>
           <div className="field">

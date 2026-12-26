@@ -10,7 +10,9 @@ Status: Proposed. Date: 2026-12-26. Implemented in `backend/app/languages/`, `ba
 - The language tables for translation (11 and 23 languages), transliteration, document and speech APIs are for those APIs. They are not evidence for chat and are not used as evidence here.
 - Real evidence: ADR-001 records English and Tamil replies from `sarvam-105b` on this endpoint (2026-12-25, greeting level).
 
-Result: English and Tamil are verified. The other nine target languages are **unverified**: the count matches the target list (ten Indian languages), but that is an inference, not a fact from the docs.
+Result at first: English and Tamil verified, the other nine unverified.
+
+**Update 2026-12-26: all 11 verified.** The owner ran `scripts/verify_sarvam_languages.py` with a real key. Every language passed: the reply was 100% in the expected script for en, hi, ta, te, kn, ml, bn, mr, gu, pa and or. 11 requests, 568 tokens, about ₹0.0077 at list price. The registry now marks all 11 `verified` with `verified_on` 2026-12-26. This is a one-sentence script check. It does not show question quality, grammar or meaning. The owner accepted the languages without a separate native-speaker review.
 
 ## Decision
 
@@ -26,7 +28,7 @@ Result: English and Tamil are verified. The other nine target languages are **un
 
 ## Consequences
 
-- Right now only English and Tamil can generate. The other nine return `language_not_verified` until their probe passes. This is intended: enabling them on an inference could produce wrong-language questions for readers.
+- All 11 languages can generate since the probe on 2026-12-26. A language whose status is set back to `unverified` or `unsupported` returns `language_not_verified` or `language_not_supported`.
 - Questions have an `explanation`, but the `questions` table has no such column and `QuestionIn` forbids extra fields. Storing generated questions needs a migration and is not part of this change.
 - `content.PassageIn.language` still accepts only `en` and `ta`, and ADR-002 defines word counting for those two only. Passages in the other languages cannot be loaded until content exists and ADR-002 is extended. No passage text was invented.
 - The multilingual test fixtures are short synthetic sentences, not reviewed by native speakers.

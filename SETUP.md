@@ -1,4 +1,4 @@
-# Setup
+﻿# Setup
 
 > Status (2026-12-25, Phase 3): backend 145 of 145 tests pass. Frontend 54 of 54 pass, `tsc --noEmit` is clean and `next build` succeeds.
 
@@ -29,7 +29,7 @@ python scripts/verify_sarvam.py
 ```powershell
 python -m venv .venv
 .venv\Scripts\Activate.ps1            # macOS/Linux: source .venv/bin/activate
-pip install python-dotenv pytest pytest-asyncio respx fastapi uvicorn "pydantic[email]" sqlalchemy alembic httpx argon2-cffi sarvamai==0.1.52
+pip install python-dotenv pytest pytest-asyncio respx fastapi uvicorn "pydantic[email]" sqlalchemy alembic httpx argon2-cffi regex sarvamai==0.1.52
 cd backend
 alembic upgrade head                  # creates or updates backend/oryva.db; run again after pulling new migrations
 uvicorn app.main:get_app --factory --reload --port 8000

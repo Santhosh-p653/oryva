@@ -30,3 +30,9 @@ WPM is only meaningful if "word" and "minute" are defined the same way every tim
 - Tamil WPM numbers will look lower than English ones for the same reading effort. This is expected and is why there is no cross-language comparison.
 - Paragraph WPM rewards skimming; comprehension questions (Phase 3 and 4) are needed before Effective WPM is reported.
 - If Tamil readers or reviewers find the whitespace unit misleading, a later ADR can switch the primary unit to letters, using the stored `letter_count`.
+
+## Addendum (2026-12-26): all 11 languages
+- **Words.** The whitespace-token rule above applies unchanged to Hindi, Marathi, Bengali, Telugu, Kannada, Malayalam, Gujarati, Punjabi and Odia. The danda (U+0964, U+0965) is punctuation, so a standalone danda is not a word. Indic digits (category Nd) count as word characters.
+- **Letters.** passages.letter_count is the Tamil base-character count for 	a (unchanged), NULL for en, and for the other nine languages the number of extended grapheme clusters that contain a letter (	ext_metrics.grapheme_count). Conjuncts such as क्ष form one cluster. It is a secondary figure, not used for WPM, and is not comparable across languages.
+- **Dependency.** Grapheme segmentation uses the egex package (approved by the user, 2026-12-26) because the standard library has no \X.
+- **Baselines.** Still per user per language. No cross-language comparison.

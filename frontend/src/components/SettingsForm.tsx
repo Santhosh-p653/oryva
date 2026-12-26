@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { api, ApiError } from "@/lib/api";
-import { RANGES, type Language, type Mode, type Settings } from "@/lib/settings";
+import { LANGUAGES, languageLabel, RANGES, type Language, type Mode, type Settings } from "@/lib/settings";
 import { TypographyControls } from "./TypographyControls";
 import { TypographyPreview } from "./TypographyPreview";
 
@@ -43,8 +43,11 @@ export function SettingsForm({ initial, onSaved }: { initial: Settings; onSaved?
         <div className="field">
           <label htmlFor="language">Language</label>
           <select id="language" value={value.language_preference} onChange={(e) => patch({ language_preference: e.target.value as Language })}>
-            <option value="en">English</option>
-            <option value="ta">தமிழ் (Tamil)</option>
+            {LANGUAGES.map((l) => (
+              <option key={l.code} value={l.code}>
+                {languageLabel(l)}
+              </option>
+            ))}
           </select>
         </div>
         <div className="split">

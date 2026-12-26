@@ -3,9 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { api, type Baseline } from "@/lib/api";
-import type { Language } from "@/lib/settings";
-
-const NAMES: Record<Language, string> = { en: "English", ta: "Tamil" };
+import { LANGUAGE_NAMES as NAMES, LANGUAGES } from "@/lib/settings";
 
 /** Baselines per language for the dashboard. Languages are never combined (ADR-002). */
 export function BaselineSummary() {
@@ -26,7 +24,7 @@ export function BaselineSummary() {
     <section aria-labelledby="baselines-title">
       <h2 id="baselines-title">Your baselines</h2>
       <ul className="baseline-list">
-        {(["en", "ta"] as Language[]).map((lang) => {
+        {LANGUAGES.map(({ code: lang }) => {
           const b = items.find((x) => x.language === lang);
           return (
             <li key={lang} className="metric">

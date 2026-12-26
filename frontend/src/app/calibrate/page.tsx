@@ -4,7 +4,7 @@ import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 import { CalibrationStart } from "@/components/CalibrationStart";
 import { RequireAuth } from "@/components/RequireAuth";
-import type { Language } from "@/lib/settings";
+import { isLanguage, type Language } from "@/lib/settings";
 
 function Calibrate() {
   const requested = useSearchParams().get("language");
@@ -12,7 +12,7 @@ function Calibrate() {
     <RequireAuth>
       {({ settings }) => {
         const language: Language =
-          requested === "en" || requested === "ta" ? requested : settings.language_preference;
+          isLanguage(requested) ? requested : settings.language_preference;
         return <CalibrationStart language={language} />;
       }}
     </RequireAuth>

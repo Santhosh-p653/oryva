@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { BaselineSummary } from "@/components/BaselineSummary";
 import { RequireAuth } from "@/components/RequireAuth";
 import { api } from "@/lib/api";
+import { LANGUAGE_NAMES } from "@/lib/settings";
 
 export default function DashboardPage() {
   const router = useRouter();
@@ -15,7 +16,7 @@ export default function DashboardPage() {
           <h1>Hello, Reader</h1>
           <p className="muted">Signed in as {user.email}.</p>
           <p>
-            Language: {settings.language_preference === "ta" ? "Tamil" : "English"}. Target speed: {settings.target_wpm} WPM.
+            Language: {LANGUAGE_NAMES[settings.language_preference]}. Target speed: {settings.target_wpm} WPM.
           </p>
           <BaselineSummary />
           <div className="actions">

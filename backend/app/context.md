@@ -1,11 +1,11 @@
-# backend/app
+﻿# backend/app
 Purpose: Application code.
 Contents:
 - `config.py`: key loading (`SecretStr`, `Settings`, `AINotConfiguredError`, log redaction) and `AppConfig`.
 - `main.py`: `create_app()`; routes `/health`, `/api/auth/*`, `/api/settings`, `/api/passages` (and `/questions`), `/api/reading-sessions` (and `/finish`, `/quiz`), `/api/baselines`, `/api/calibration/{language}`; CORS and Origin check. Syncs curated passages and questions on startup.
 - `db.py`: engine and session factory.
 - `models.py`: `User`, `UserSettings`, `AuthSession`, `Passage`, `ReadingSession`, `Question`, `QuizAttempt`, `Baseline`.
-- `text_metrics.py`: ADR-002 word count, Tamil letter count, WPM.
+- `text_metrics.py`: ADR-002 word count, Tamil letter count, grapheme count for other Indic scripts (`regex`), WPM.
 - `quiz.py`: ADR-005 scoring, Effective WPM, baseline (pure functions).
 - `content.py`: loads and validates `content/curated/passages.json` and `questions.json`.
 - `repository.py`: data access.

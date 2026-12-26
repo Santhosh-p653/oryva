@@ -1,13 +1,15 @@
 """Word counting and WPM, as decided in docs/adr/ADR-002-word-counting-and-wpm.md.
 
-Standard library only (unicodedata). No language-specific dependency is needed for the
-rules below; see the ADR for the reasoning.
+Words use the standard library only. Grapheme counting uses the `regex` package (ADR-002 addendum).
 """
 
 from __future__ import annotations
 
 import unicodedata
 
+import regex
+
+_GRAPHEME = regex.compile(r"\X")
 TAMIL_BLOCK = range(0x0B80, 0x0C00)
 # Zero-width characters that OCR and some editors insert. They are not part of any word.
 _ZERO_WIDTH = {"\u200b", "\u200c", "\u200d", "\u2060", "\ufeff"}
@@ -47,6 +49,19 @@ def tamil_letter_count(text: str) -> int:
         1
         for ch in normalize(text)
         if ord(ch) in TAMIL_BLOCK and unicodedata.category(ch) == "Lo"
+    )
+
+
+def grapheme_count(text: str) -> int:
+    """User-perceived characters (extended grapheme clusters) that contain a letter.
+
+    Used for Indic scripts other than Tamil, where a base letter plus its vowel signs, virama
+    and conjuncts form one visible unit. Spaces, punctuation and digits are not counted.
+    """
+    return sum(
+        1
+        for cluster in _GRAPHEME.findall(normalize(text))
+        if any(unicodedata.category(ch)[0] == "L" for ch in cluster)
     )
 
 

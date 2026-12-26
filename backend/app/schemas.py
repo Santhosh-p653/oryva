@@ -12,7 +12,8 @@ MIN_PASSWORD = 10
 MAX_PASSWORD = 128
 
 FontFamily = Literal["system", "serif", "sans", "mono", "dyslexia"]
-Language = Literal["en", "ta"]
+# Same codes as backend/app/languages/registry.py (a test keeps them in sync).
+Language = Literal["en", "hi", "ta", "te", "kn", "ml", "bn", "mr", "gu", "pa", "or"]
 Goal = Literal["general", "study", "work", "research"]
 Orientation = Literal["auto", "portrait", "landscape"]
 Theme = Literal["system", "light", "dark"]

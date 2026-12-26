@@ -6,12 +6,12 @@
 
 | Phase | Scope | Status |
 |---|---|---|
-| 0 | Foundation: key config, `/health`, `check_env.py`, Sarvam integration layer, `verify_sarvam.py`, eval skeleton, schema and ADRs | Done for v1.0. Open: eval skeleton (before Phase 4) |
+| 0 | Foundation: key config, `/health`, `check_env.py`, Sarvam integration layer, `verify_sarvam.py`, eval skeleton, schema and ADRs | Done (eval skeleton added 2026-12-26) |
 | 1 | Auth, onboarding and typography settings. No AI calls. Voice-ready UI | Done (v1.0) |
 | 2 | Reading engine (paragraph and RSVP modes, timing, WPM) | Done (v1.0) |
 | 3 | Curated comprehension questions and multi-passage baseline calibration. No AI calls | Done (v1.0) |
-| 4 | Sarvam question generation with **Token Factory** (`sarvam-105b` on `/v2/chat/completions`) | Not started |
-| 5 | Reverse outlining and analogy, with spoken answers through **Dictate** (`/v2/dictate`) and grading by `sarvam-105b` | Not started |
+| 4 | Sarvam question generation with **Token Factory** (`sarvam-105b` on `/v2/chat/completions`) | Done (owner, 2026-12-26). See Phase 0 checklist and [ADR-006](adr/ADR-006-multilingual-generation.md) |
+| 5 | Reverse outlining and analogy, with spoken answers through **Dictate** (`/v2/dictate`) and grading by `sarvam-105b` | In progress. See [Phase 5 checklist](#phase-5-checklist) |
 | 6 | Guided pace and controlled comparisons | Not started |
 | 7 | Analytics and personalization | Not started |
 | 8 | Hardening and deployment | Not started |
@@ -26,8 +26,8 @@ Post-MVP: delayed recall, Magnetic Memory, Zeigarnik features. Voice commands an
 - [x] `GET /health` returning `ai_configured` only
 - [x] Sarvam client in `backend/app/ai/sarvam/` (timeouts, retry with backoff, rate limiter, response validation, usage and cost records). Mock-tested, and confirmed once against the real API through `verify_sarvam.py`. Retry and rate-limit behaviour against the real API is still untested
 - [x] `scripts/verify_sarvam.py` written, mock-tested and run by the owner with a real key: English and Tamil checks passed (`sarvam-105b`, 1076 tokens in total, 0.9 to 1.8 s per call). The first run failed because the 300-token cap was too low; the cap is now 1000
-- [x] Multilingual question generation (registry, validators, generator, per-language stats) in `backend/app/languages/` and `backend/app/ai/sarvam/question_generation.py`, mock-tested ([ADR-006](adr/ADR-006-multilingual-generation.md)). English and Tamil enabled. Open: run `scripts/verify_sarvam_languages.py` and mark the other nine languages verified; native-speaker review of each language; store generated questions (needs an `explanation` column); extend `content.py` and ADR-002 beyond `en` and `ta`
-- [ ] `eval/dataset/v1/` and `eval/run_eval.py`
+- [x] Multilingual question generation (registry, validators, generator, per-language stats) in `backend/app/languages/` and `backend/app/ai/sarvam/question_generation.py`, mock-tested ([ADR-006](adr/ADR-006-multilingual-generation.md)). All 11 languages verified by the owner's probe on 2026-12-26; the owner accepted them without a separate native-speaker review. `questions.explanation` added (migration `0004`). Open: extend `content.py` and ADR-002 beyond `en` and `ta`
+- [x] `eval/dataset/v1/` and `eval/run_eval.py`: offline, checks the reviewed curated questions and scores candidate files. Gold set 30/30 (2026-12-26). Thresholds are proposals awaiting owner confirmation
 - [x] `docs/schema.md` (Phase 1 tables; later tables listed as planned)
 - [x] ADR-001 Sarvam integration (Proposed; confirm its TODOs: plan rate limit and prices)
 - [x] ADR-002 word counting and WPM (rules from your brief; see `docs/adr/ADR-002-word-counting-and-wpm.md`)
@@ -71,7 +71,7 @@ Post-MVP: delayed recall, Magnetic Memory, Zeigarnik features. Voice commands an
 | Effective WPM = WPM × accuracy (ADR-005) | Confirmed by the owner |
 | Prices and rate limit (ADR-001) | Sarvam list prices for `sarvam-105b` (₹10 / ₹25 per 1M tokens) in `SARVAM_105B_PRICING`; client limiter 50 per minute, under the Pay-as-you-go limit of 60 |
 
-Still open, not part of v1.0: `eval/dataset/v1/` and `eval/run_eval.py` (agent, before Phase 4).
+The eval skeleton, open at v1.0, was added on 2026-12-26.
 
 ## Phase 3 checklist
 

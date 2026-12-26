@@ -3,9 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { api, ApiError, type CalibrationProgress } from "@/lib/api";
-import type { Language } from "@/lib/settings";
-
-const NAMES: Record<Language, string> = { en: "English", ta: "Tamil" };
+import { LANGUAGE_NAMES as NAMES, type Language } from "@/lib/settings";
 
 export function CalibrationStart({ language }: { language: Language }) {
   const [progress, setProgress] = useState<CalibrationProgress | null>(null);

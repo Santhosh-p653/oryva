@@ -84,6 +84,14 @@ def all_verified() -> LanguageRegistry:
     return reg
 
 
+def with_unverified(*codes: str) -> LanguageRegistry:
+    """A registry where the given languages are unverified, to test the refusal path."""
+    reg = LanguageRegistry()
+    for code in codes:
+        reg.register(replace(reg.get(code), sarvam_support=SarvamSupport.UNVERIFIED, verified_on=None))
+    return reg
+
+
 def question(code: str) -> GeneratedQuestion:
     _, prompt, options, index, explanation = FIXTURES[code]
     return GeneratedQuestion(prompt, tuple(options), index, explanation)
@@ -100,12 +108,12 @@ def test_registry_holds_all_target_languages():
         assert s.support_evidence
 
 
-def test_only_live_checked_languages_are_available_by_default():
-    assert sorted(s.code for s in REGISTRY.available()) == ["en", "ta"]
+def test_all_probed_languages_are_available_by_default():
+    # Every language passed scripts/verify_sarvam_languages.py on 2026-12-26 (ADR-006).
+    assert sorted(s.code for s in REGISTRY.available()) == sorted(TARGETS)
     for s in REGISTRY.all():
-        if s.code not in ("en", "ta"):
-            assert s.sarvam_support is SarvamSupport.UNVERIFIED
-            assert not s.generation_available
+        assert s.sarvam_support is SarvamSupport.VERIFIED
+        assert s.verified_on
 
 
 def test_odia_uses_od_in_for_chat_metadata():
@@ -114,14 +122,16 @@ def test_odia_uses_od_in_for_chat_metadata():
 
 @pytest.mark.parametrize("code", ["hi", "te", "kn", "ml", "bn", "mr", "gu", "pa", "or"])
 def test_unverified_language_returns_structured_error(code):
+    reg = with_unverified(code)
     with pytest.raises(LanguageError) as info:
-        REGISTRY.require_available(code)
+        reg.require_available(code)
     body = info.value.to_dict()["error"]
     assert body["code"] == "language_not_verified"
     assert body["language"] == code
     assert body["details"]["model"] == "sarvam-105b"
     assert body["details"]["endpoint"] == "/v2/chat/completions"
-    assert body["details"]["available_languages"] == ["en", "ta"]
+    assert code not in body["details"]["available_languages"]
+    assert len(body["details"]["available_languages"]) == len(TARGETS) - 1
     assert body["message"]
 
 
@@ -139,8 +149,8 @@ def test_unknown_and_unsupported_languages_have_distinct_codes():
 
 def test_registries_do_not_share_state():
     other = LanguageRegistry()
-    other.register(replace(other.get("hi"), sarvam_support=SarvamSupport.VERIFIED))
-    assert not REGISTRY.get("hi").generation_available
+    other.register(replace(other.get("hi"), sarvam_support=SarvamSupport.UNVERIFIED))
+    assert REGISTRY.get("hi").generation_available
 
 
 # ---- validation -----------------------------------------------------------------------------
@@ -279,7 +289,7 @@ def test_generates_in_the_passage_language_for_every_target_language(code):
 
 
 def test_unverified_language_makes_no_request_and_is_counted_as_rejected():
-    gen = QuestionGenerator(make_client())
+    gen = QuestionGenerator(make_client(), registry=with_unverified("hi"))
     with respx.mock(assert_all_called=False) as router:
         route = router.post(URL)
         with pytest.raises(LanguageError) as info:
@@ -396,7 +406,7 @@ def test_language_comes_from_the_database_row(db):
 
 def test_database_passage_in_unverified_language_is_refused(db):
     add_passage(db, "p-te", "te", passage("te"))
-    gen = QuestionGenerator(make_client())
+    gen = QuestionGenerator(make_client(), registry=with_unverified("te"))
     with pytest.raises(LanguageError) as info:
         gen.generate_for_passage(db, "p-te")
     assert info.value.code == "language_not_verified"

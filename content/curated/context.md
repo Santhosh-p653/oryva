@@ -1,8 +1,8 @@
-# content/curated
+﻿# content/curated
 Purpose: Curated reading passages and comprehension questions, loaded into the database when the backend starts.
 Contents:
-- `passages.json`: 3 English and 3 Tamil passages.
-- `questions.json`: 4 multiple-choice questions per passage (24). Written for Oryva from the passage text; every answer is stated in the passage. All reviewed (2026-12-25).
+- `passages.json`: 3 passages in each of 11 languages (33): English, Tamil, and Hindi, Bengali, Marathi, Gujarati, Punjabi, Telugu, Kannada, Malayalam, Odia.
+- `questions.json`: 4 multiple-choice questions per passage (132). Written for Oryva from the passage text; every answer is stated in the passage. English and Tamil reviewed 2026-12-25. The other nine languages: see below.
 
 ## Sources (all from Internet Archive)
 
@@ -22,6 +22,11 @@ The Internet Archive item has the Project Madurai PDF, and its text file is OCR 
 
 All three Tamil passages and their questions were reviewed against the Project Madurai original on 2026-12-25 and are marked `reviewed`. New Tamil content starts as `UNREVIEWED` until a Tamil reader checks it.
 
+## Other nine languages (`<code>-original-tree|river|water`)
+- Original text written for Oryva on 2026-12-26 by the coding agent: a village banyan tree, a trip across a river to a market, and the water cycle. Same three topics in each language. Not copied or translated from any published source.
+- `review_status` is `reviewed` because the owner asked for it on 2026-12-26. **No native-speaker review has been done.** The `license` field of each passage says so. TODO: have a native reader of each language check passages and questions.
+- Five passages (te/kn/ml water, kn/ml river) got extra sentences to reach the 50-word minimum. The added sentences do not change any answer.
+
 A 1931 Tamil story collection (`kvc-0064-navathathirak-kathaigal-1931`) was also checked and rejected: its OCR has too many character errors to clean reliably.
 
 ## Rules
@@ -35,4 +40,4 @@ A 1931 Tamil story collection (`kvc-0064-navathathirak-kathaigal-1931`) was also
 
 Depends on: nothing. Used by: `backend/app/content.py`.
 Status: Done for v1.0. More passages, and AI-drafted questions (Phase 4, saved as `UNREVIEWED`), come later.
-Last updated: 2026-12-25, v1.0.
+Last updated: 2026-12-26.

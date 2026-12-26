@@ -8,7 +8,8 @@ Support status is per endpoint and model. A language listed for translation, spe
 document APIs says nothing about chat, so those lists are not evidence here.
 
 Generation is available only for languages whose status is VERIFIED. To verify a language,
-the user runs `scripts/verify_sarvam_languages.py`, then edits its entry below.
+the user runs `scripts/verify_sarvam_languages.py`, then edits its entry below. All 11 languages
+passed that probe on 2026-12-26.
 """
 
 from __future__ import annotations
@@ -89,14 +90,15 @@ class LanguageError(Exception):
 
 
 _LATIN = ((0x41, 0x5A), (0x61, 0x7A), (0xC0, 0x24F))
-_PENDING = (
-    "Sarvam's docs say sarvam-105b covers '10 Indian languages + English' but do not name them "
-    "(checked 2026-12-26). Not probed on /v2/chat/completions yet."
+_PROBED = (
+    "scripts/verify_sarvam_languages.py, run by the owner on 2026-12-26: a real sarvam-105b request on "
+    "/v2/chat/completions returned a sentence that was 100% {script} script. Sentence-level script check only."
 )
 _LIVE_EN_TA = (
     "ADR-001: a real sarvam-105b request on /v2/chat/completions returned a {name} greeting "
     "(2026-12-25, scripts/verify_sarvam.py). Greeting-level check only."
 )
+PROBE_DATE = "2026-12-26"
 
 _HINDI_WORDS = frozenset({"है", "हैं", "और", "में", "के", "नहीं", "था", "थी", "यह"})
 _MARATHI_WORDS = frozenset({"आहे", "आणि", "मध्ये", "च्या", "नाही", "होता", "होती", "हा", "ही"})
@@ -108,8 +110,9 @@ def _indic(name, code, native, bcp47, script, lo, hi, **extra) -> LanguageSpec:
         name=name,
         native_name=native,
         sarvam_code=bcp47,
-        sarvam_support=SarvamSupport.UNVERIFIED,
-        support_evidence=_PENDING,
+        sarvam_support=SarvamSupport.VERIFIED,
+        support_evidence=_PROBED.format(script=script),
+        verified_on=PROBE_DATE,
         validation=ValidationConfig(script_name=script, script_ranges=((lo, hi),), **extra),
     )
 
