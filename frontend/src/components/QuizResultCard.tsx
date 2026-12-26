@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { QuizQuestion, QuizResult } from "@/lib/api";
+import { LANGUAGE_NAMES } from "@/lib/settings";
 
 function percent(value: number): string {
   return `${Math.round(value * 100)}%`;
@@ -62,7 +63,7 @@ export function QuizResultCard({ result, questions, title, onAgain }: Props) {
         <div className="calibration-status" role="status">
           {cal.baseline ? (
             <p>
-              Your {cal.language === "ta" ? "Tamil" : "English"} baseline is set:{" "}
+              Your {LANGUAGE_NAMES[cal.language]} baseline is set:{" "}
               <strong>{Math.round(cal.baseline.effective_wpm)} Effective WPM</strong> ({Math.round(cal.baseline.wpm)}{" "}
               WPM, {percent(cal.baseline.accuracy)} comprehension).
             </p>
@@ -115,6 +116,9 @@ export function QuizResultCard({ result, questions, title, onAgain }: Props) {
             </Link>
             <Link href="/read" className="btn">
               Choose another passage
+            </Link>
+            <Link href={`/activities/${encodeURIComponent(result.reading_session_id)}`} className="btn">
+              Go deeper: outline, analogy, recall
             </Link>
             {!cal ? (
               <button type="button" className="btn primary" onClick={onAgain}>

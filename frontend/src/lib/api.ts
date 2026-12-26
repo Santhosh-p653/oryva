@@ -78,7 +78,8 @@ export interface QuizResult {
 }
 
 export class ApiError extends Error {
-  constructor(public status: number, message: string) {
+  // `code` is the machine-readable code from `{"error": {"code"}}` when the server sends one (Phase 5 routes).
+  constructor(public status: number, message: string, public code?: string) {
     super(message);
   }
 }
@@ -89,7 +90,7 @@ export interface User {
 }
 
 // The session lives in an HttpOnly cookie. Nothing secret is kept in JavaScript or local storage.
-async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+export async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers: Record<string, string> = { ...(init.headers as Record<string, string>) };
   if (init.body) headers["Content-Type"] = "application/json";
   const res = await fetch(path, { ...init, headers, credentials: "same-origin" });
@@ -100,11 +101,16 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   } catch {
     /* no JSON body */
   }
-  if (!res.ok) throw new ApiError(res.status, messageFrom(body, res.status));
+  if (!res.ok) throw new ApiError(res.status, messageFrom(body, res.status), codeFrom(body));
   return body as T;
 }
 
-function messageFrom(body: unknown, status: number): string {
+export function codeFrom(body: unknown): string | undefined {
+  const code = (body as { error?: { code?: unknown } } | null)?.error?.code;
+  return typeof code === "string" ? code : undefined;
+}
+
+export function messageFrom(body: unknown, status: number): string {
   const detail = (body as { detail?: unknown } | null)?.detail;
   if (typeof detail === "string") return detail;
   if (Array.isArray(detail) && detail.length > 0) {

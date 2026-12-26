@@ -116,6 +116,67 @@ def map_api_error(err: Any) -> SarvamError:
     return SarvamBadRequestError(text, **fields)
 
 
+def backoff_delay(
+    policy: RetryPolicy, attempt: int, retry_after: float | None, random_fn: Callable[[], float]
+) -> float | None:
+    """Backoff for the next try. None means the provider asked for too long a wait."""
+    backoff = min(policy.base_delay * (2 ** (attempt - 1)), policy.max_delay)
+    backoff += backoff * policy.jitter * random_fn()
+    if retry_after is None:
+        return backoff
+    if retry_after > MAX_RETRY_AFTER_SECONDS:
+        return None
+    return max(backoff, retry_after)
+
+
+def call_with_retry(
+    call: Callable[[], Any],
+    *,
+    retry: RetryPolicy,
+    limiter: CallRateLimiter,
+    sleep: Callable[[float], None],
+    random_fn: Callable[[], float],
+    label: str,
+) -> tuple[Any, int]:
+    """Run one Sarvam SDK call under the limiter with retries. Returns (response, attempts).
+
+    Shared by the chat and Dictate clients. 429, 408, 5xx, timeouts and connection errors are retried
+    with backoff; 401, 402, 403 and other 4xx are not. Logs carry status, code and request id only.
+    """
+    failure: SarvamError | None = None
+    for attempt in range(1, retry.max_attempts + 1):
+        limiter.acquire()
+        try:
+            return call(), attempt
+        except httpx.TimeoutException:
+            failure = SarvamTransientError("Sarvam request timed out")
+        except httpx.TransportError:
+            failure = SarvamTransientError("Sarvam connection failed")
+        except Exception as err:  # SDK ApiError and subclasses carry status_code
+            if getattr(err, "status_code", None) is None:
+                raise
+            failure = map_api_error(err)
+
+        logger.warning(
+            "sarvam call failed %s attempt=%d/%d status=%s code=%s request_id=%s",
+            label,
+            attempt,
+            retry.max_attempts,
+            failure.status_code,
+            failure.error_code,
+            failure.request_id,
+        )
+        if not failure.retryable or attempt == retry.max_attempts:
+            break
+        delay = backoff_delay(retry, attempt, failure.retry_after, random_fn)
+        if delay is None:
+            break
+        sleep(delay)
+
+    assert failure is not None
+    raise failure from None
+
+
 def _validate_messages(messages: Sequence[dict[str, Any]]) -> None:
     if not messages:
         raise ValueError("messages must not be empty")
@@ -193,51 +254,15 @@ class SarvamChatClient:
             params["reasoning_effort"] = reasoning_effort
 
         started = self._clock()
-        failure: SarvamError | None = None
-        for attempt in range(1, self._retry.max_attempts + 1):
-            self._limiter.acquire()
-            try:
-                response = sdk.chat.completions_v2(**params)
-            except httpx.TimeoutException:
-                failure = SarvamTransientError("Sarvam request timed out")
-            except httpx.TransportError:
-                failure = SarvamTransientError("Sarvam connection failed")
-            except Exception as err:  # SDK ApiError and subclasses carry status_code
-                if getattr(err, "status_code", None) is None:
-                    raise
-                failure = map_api_error(err)
-            else:
-                return self._finish(response, used_model, attempt, self._clock() - started)
-
-            logger.warning(
-                "sarvam call failed model=%s attempt=%d/%d status=%s code=%s request_id=%s",
-                used_model,
-                attempt,
-                self._retry.max_attempts,
-                failure.status_code,
-                failure.error_code,
-                failure.request_id,
-            )
-            if not failure.retryable or attempt == self._retry.max_attempts:
-                break
-            delay = self._delay(attempt, failure.retry_after)
-            if delay is None:
-                break
-            self._sleep(delay)
-
-        assert failure is not None
-        raise failure from None
-
-    def _delay(self, attempt: int, retry_after: float | None) -> float | None:
-        """Backoff for the next try. None means the provider asked for too long a wait."""
-        policy = self._retry
-        backoff = min(policy.base_delay * (2 ** (attempt - 1)), policy.max_delay)
-        backoff += backoff * policy.jitter * self._random()
-        if retry_after is None:
-            return backoff
-        if retry_after > MAX_RETRY_AFTER_SECONDS:
-            return None
-        return max(backoff, retry_after)
+        response, attempts = call_with_retry(
+            lambda: sdk.chat.completions_v2(**params),
+            retry=self._retry,
+            limiter=self._limiter,
+            sleep=self._sleep,
+            random_fn=self._random,
+            label=f"model={used_model}",
+        )
+        return self._finish(response, used_model, attempts, self._clock() - started)
 
     def _finish(self, response: Any, model: str, attempts: int, latency: float) -> ChatResult:
         usage = getattr(response, "usage", None)

@@ -138,6 +138,55 @@ class QuizAttempt(Base):
     reading_session: Mapped[ReadingSession] = relationship()
 
 
+class PassageKeyIdea(Base):
+    """A key idea of a passage, used as the reference for evaluating outlines, analogies and recall.
+
+    Drafted by the model from the passage text and stored as UNREVIEWED until a person checks it (ADR-007).
+    """
+
+    __tablename__ = "passage_key_ideas"
+    __table_args__ = (UniqueConstraint("passage_id", "position", name="uq_key_idea_passage_position"),)
+
+    id: Mapped[str] = mapped_column(String(80), primary_key=True)  # "{passage_id}-k{position}"
+    passage_id: Mapped[str] = mapped_column(ForeignKey("passages.id"), index=True)
+    position: Mapped[int] = mapped_column(Integer)
+    kind: Mapped[str] = mapped_column(String(16))  # central | supporting | evidence | concept
+    text: Mapped[str] = mapped_column(Text)
+    review_status: Mapped[str] = mapped_column(String(16))  # UNREVIEWED | reviewed
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class ActivityAttempt(Base):
+    """One reader response to an active-learning activity, with its evaluation.
+
+    `response_text` is written once and never updated. A revision is a new row pointing at the original.
+    No audio is stored.
+    """
+
+    __tablename__ = "activity_attempts"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    reading_session_id: Mapped[str] = mapped_column(
+        ForeignKey("reading_sessions.id", ondelete="CASCADE"), index=True
+    )
+    kind: Mapped[str] = mapped_column(String(16))  # outline | analogy | recall
+    question_id: Mapped[str | None] = mapped_column(ForeignKey("questions.id"), nullable=True)
+    concept_id: Mapped[str | None] = mapped_column(ForeignKey("passage_key_ideas.id"), nullable=True)
+    concept_text: Mapped[str | None] = mapped_column(Text, nullable=True)  # the concept the reader chose or typed
+    language: Mapped[str] = mapped_column(String(8))
+    response_text: Mapped[str] = mapped_column(Text)
+    input_method: Mapped[str] = mapped_column(String(8))  # text | voice
+    raw_transcript: Mapped[str | None] = mapped_column(Text, nullable=True)
+    dictate_degraded: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    revision_of: Mapped[str | None] = mapped_column(ForeignKey("activity_attempts.id"), nullable=True)
+    evaluation: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    evaluation_status: Mapped[str] = mapped_column(String(8), default="pending")  # pending | ok | failed
+    evaluation_error: Mapped[str | None] = mapped_column(String(64), nullable=True)  # error code only
+    model: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
 class Baseline(Base):
     """A reader's calibrated starting point for one language (ADR-005)."""
 

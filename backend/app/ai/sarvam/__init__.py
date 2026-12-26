@@ -1,6 +1,7 @@
 """Public interface of the Sarvam layer. Only this package calls Sarvam."""
 
 from .client import DEFAULT_MODEL, ChatResult, RetryPolicy, SarvamChatClient
+from .dictate_client import DictateResult, SarvamDictateClient
 from .errors import (
     SarvamAuthError,
     SarvamBadRequestError,
@@ -18,6 +19,7 @@ __all__ = [
     "DEFAULT_MODEL",
     "CallRateLimiter",
     "ChatResult",
+    "DictateResult",
     "GenerationResult",
     "GenerationStats",
     "Pricing",
@@ -26,6 +28,7 @@ __all__ = [
     "SarvamAuthError",
     "SarvamBadRequestError",
     "SarvamChatClient",
+    "SarvamDictateClient",
     "SarvamError",
     "SarvamInsufficientCreditsError",
     "SarvamRateLimitedError",

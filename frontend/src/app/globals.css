@@ -17,7 +17,7 @@
   --color-danger: #b91c1c;
   --on-primary: #ffffff;
 
-  --font-ui: Inter, system-ui, -apple-system, "Segoe UI", "Noto Sans Tamil", "Nirmala UI", Latha, sans-serif;
+  --font-ui: Inter, system-ui, -apple-system, "Segoe UI", "Noto Sans Tamil", "Noto Sans Devanagari", "Noto Sans Bengali", "Noto Sans Telugu", "Noto Sans Kannada", "Noto Sans Malayalam", "Noto Sans Gujarati", "Noto Sans Gurmukhi", "Noto Sans Oriya", "Nirmala UI", Latha, sans-serif;
 
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
@@ -109,8 +109,8 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Tamil needs more line height than Latin text (docs/design-guide.md). Inline user settings still win. */
-:lang(ta) {
+/* Indic scripts need more line height than Latin text (docs/design-guide.md). Inline user settings still win. */
+:is(:lang(ta), :lang(hi), :lang(bn), :lang(te), :lang(kn), :lang(ml), :lang(mr), :lang(gu), :lang(pa), :lang(or)) {
   line-height: 1.8;
 }
 
@@ -426,7 +426,7 @@ input[aria-invalid="true"] {
 .passage p {
   margin: 0 0 1em;
 }
-.passage:lang(ta) {
+.passage:is(:lang(ta), :lang(hi), :lang(bn), :lang(te), :lang(kn), :lang(ml), :lang(mr), :lang(gu), :lang(pa), :lang(or)) {
   line-height: max(1.8, var(--lh, 1.8));
 }
 .passage.paused {
@@ -599,4 +599,144 @@ progress {
 }
 .baseline-lang {
   font-weight: 700;
+}
+
+/* --- active learning (Phase 5) --- */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.activity-choice,
+.activities fieldset {
+  border: 0;
+  padding: 0;
+  margin: var(--space-4) 0;
+  display: grid;
+  gap: var(--space-3);
+}
+.activities legend {
+  font-weight: 600;
+  margin-bottom: var(--space-2);
+  padding: 0;
+}
+.activity-choice .option {
+  flex-wrap: wrap;
+}
+
+.voice-input {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-4) 0;
+}
+.voice-input label {
+  font-weight: 600;
+}
+.voice-input textarea {
+  width: 100%;
+  font: inherit;
+  padding: var(--space-3);
+  color: var(--color-text);
+  background: var(--color-bg);
+  border: 1px solid var(--color-text-muted);
+  border-radius: var(--radius-md);
+  resize: vertical;
+}
+.voice-input textarea:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+.voice-input textarea:is(:lang(ta), :lang(hi), :lang(bn), :lang(te), :lang(kn), :lang(ml), :lang(mr), :lang(gu), :lang(pa), :lang(or)) {
+  line-height: 1.8;
+}
+.voice-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.voice-status:empty {
+  display: none;
+}
+
+.feedback {
+  margin-top: var(--space-5);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+.feedback-original {
+  padding: var(--space-3) var(--space-4);
+  border-left: 4px solid var(--color-secondary);
+  background: var(--color-bg);
+  margin: var(--space-3) 0;
+}
+.original-text {
+  white-space: pre-wrap;
+  margin: 0;
+}
+.feedback-failed {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-danger);
+  border-inline-start-width: 4px;
+  border-radius: var(--radius-md);
+}
+.feedback blockquote {
+  margin: var(--space-1) 0 var(--space-2);
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--color-border);
+  color: var(--color-text-muted);
+}
+.level {
+  font-size: 1.25rem;
+}
+.coverage {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+.tag {
+  display: inline-block;
+  padding: 0 var(--space-2);
+  border: 1px solid currentColor;
+  border-radius: var(--radius-md);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.tag.covered {
+  color: var(--color-success);
+}
+.tag.missing {
+  color: var(--color-danger);
+}
+.mapping {
+  width: 100%;
+  border-collapse: collapse;
+  margin: var(--space-3) 0;
+}
+.mapping th,
+.mapping td {
+  text-align: left;
+  vertical-align: top;
+  padding: var(--space-2);
+  border-bottom: 1px solid var(--color-border);
+}
+.activity-history ul {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+.activity-history summary {
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
 }

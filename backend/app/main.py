@@ -12,6 +12,7 @@ from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session
 
 from . import repository as repo
+from .active_learning import register_active_learning
 from .config import AppConfig, get_settings, install_log_redaction, load_app_config
 from . import quiz as quiz_rules
 from .content import PassageIn, QuestionIn, load_passages, load_questions, sync_passages, sync_questions
@@ -390,6 +391,10 @@ def create_app(
             change_vs_baseline_percent=change,
             calibration=calibration,
         )
+
+    # --- active learning (Phase 5, ADR-007) ---------------------------------------------
+    # The lambda reads get_settings at call time, so the key is loaded only when an AI feature is used.
+    register_active_learning(app, get_db=get_db, current_user=current_user, settings_provider=lambda: get_settings())
 
     @app.get("/api/baselines", response_model=list[BaselineOut])
     def baselines(user: User = Depends(current_user), db: Session = Depends(get_db)):
