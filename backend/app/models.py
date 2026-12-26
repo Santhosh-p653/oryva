@@ -113,6 +113,8 @@ class Question(Base):
     options: Mapped[list[str]] = mapped_column(JSON)
     answer_index: Mapped[int] = mapped_column(Integer)  # never sent to the browser before answering
     review_status: Mapped[str] = mapped_column(String(16))
+    # Why the answer is right. Set for generated questions; curated questions have none.
+    explanation: Mapped[str | None] = mapped_column(Text, nullable=True)
 
 
 class QuizAttempt(Base):

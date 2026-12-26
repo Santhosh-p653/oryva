@@ -1,6 +1,6 @@
 # Schema
 
-> Expected, subject to change per phase. Phase 1 to 3 tables are implemented in `backend/app/models.py` and migrations `0001_initial`, `0002_reading` and `0003_quiz_baseline`. Later tables are planned.
+> Expected, subject to change per phase. Phase 1 to 3 tables are implemented in `backend/app/models.py` and migrations `0001_initial`, `0002_reading`, `0003_quiz_baseline` and `0004_question_explanation`. Later tables are planned.
 
 ## Implemented (Phase 1 and 2)
 
@@ -83,6 +83,7 @@ erDiagram
         json options "list of strings"
         int answer_index "never sent before answering"
         string review_status "reviewed | draft | UNREVIEWED"
+        text explanation "nullable; set for generated questions (0004)"
     }
     quiz_attempts {
         string id PK "UUID"
@@ -109,6 +110,8 @@ erDiagram
 ```
 
 `reading_sessions` gained `purpose` (`practice` or `calibration`, default `practice`). `quiz_attempts` is unique on (`reading_session_id`, `kind`).
+
+Migration `0004_question_explanation` adds the nullable `questions.explanation` column. Curated questions leave it empty.
 
 ## Planned (later phases)
 

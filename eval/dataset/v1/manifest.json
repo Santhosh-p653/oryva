@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "description": "Offline evaluation set v1 for question generation. The gold set is the reviewed curated content; nothing is copied here.",
+  "gold": {
+    "passages": "content/curated/passages.json",
+    "questions": "content/curated/questions.json",
+    "review_status": "reviewed"
+  },
+  "thresholds": {
+    "gold_min_pass_rate": 1.0,
+    "candidate_min_pass_rate": 0.9
+  },
+  "thresholds_note": "TODO: the owner has not confirmed these two values. They are proposals."
+}

@@ -11,6 +11,7 @@ Contents:
 - `test_quiz.py`: ADR-005 rules (scoring, Effective WPM, baseline median and selection), questions file checks, quiz API (hidden answers, finished-only, once only, invalid answers, per user, CSRF), calibration (paragraph only, 3 passages, per language, per user), comparison with the baseline.
 - `multilingual_fixtures.py`: synthetic passage and question per target language (not native-reviewed).
 - `test_multilingual.py`: registry, structured errors, validators, generator for all 11 languages (mocked), per-language stats, database language metadata, and `scripts/verify_sarvam_languages.py` against mocks.
+- `test_eval.py`: `eval/run_eval.py` against the curated gold set and temporary candidate files.
 Depends on: `app/`, `content/curated/passages.json`, `content/curated/questions.json`.
 Used by: developers and CI.
 Rules: No network calls. Fake keys only (`test-key-do-not-use`). Time comes from `app.state.clock`, replaced in tests.

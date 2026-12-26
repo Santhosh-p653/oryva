@@ -35,7 +35,7 @@ alembic upgrade head                  # creates or updates backend/oryva.db; run
 uvicorn app.main:get_app --factory --reload --port 8000
 ```
 
-Migrations so far: `0001_initial` (users, settings, sessions), `0002_reading` (passages, reading sessions), `0003_quiz_baseline` (questions, quiz attempts, baselines). If you skip `alembic upgrade head` after pulling, the backend fails on startup because the new tables are missing.
+Migrations so far: `0001_initial` (users, settings, sessions), `0002_reading` (passages, reading sessions), `0003_quiz_baseline` (questions, quiz attempts, baselines), `0004_question_explanation` (nullable `questions.explanation`). If you skip `alembic upgrade head` after pulling, the backend fails on startup because the new tables are missing.
 
 On startup the backend loads `content/curated/passages.json` and `content/curated/questions.json` into the database. It stops with an error if a question refers to an unknown passage or has an invalid answer.
 
