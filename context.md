@@ -16,7 +16,7 @@ Last updated: 2026-12-25, Phase 3.
 - `docs/`: problem, idea, architecture, designs, schema, design and UI guides, plan, ADRs.
 - `backend/`: FastAPI app, tests, migrations.
 - `frontend/`: Next.js app.
-- `scripts/`: `check_env.py`, `verify_sarvam.py`.
+- `scripts/`: `check_env.py`, `verify_sarvam.py`, `verify_sarvam_languages.py`.
 - `content/curated/`: public-domain reading passages from Internet Archive, with sources, and their comprehension questions.
 - Planned, not implemented: `eval/`, `backend/app/modules/`.
 

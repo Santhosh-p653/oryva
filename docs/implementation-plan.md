@@ -26,6 +26,7 @@ Post-MVP: delayed recall, Magnetic Memory, Zeigarnik features. Voice commands an
 - [x] `GET /health` returning `ai_configured` only
 - [x] Sarvam client in `backend/app/ai/sarvam/` (timeouts, retry with backoff, rate limiter, response validation, usage and cost records). Mock-tested, and confirmed once against the real API through `verify_sarvam.py`. Retry and rate-limit behaviour against the real API is still untested
 - [x] `scripts/verify_sarvam.py` written, mock-tested and run by the owner with a real key: English and Tamil checks passed (`sarvam-105b`, 1076 tokens in total, 0.9 to 1.8 s per call). The first run failed because the 300-token cap was too low; the cap is now 1000
+- [x] Multilingual question generation (registry, validators, generator, per-language stats) in `backend/app/languages/` and `backend/app/ai/sarvam/question_generation.py`, mock-tested ([ADR-006](adr/ADR-006-multilingual-generation.md)). English and Tamil enabled. Open: run `scripts/verify_sarvam_languages.py` and mark the other nine languages verified; native-speaker review of each language; store generated questions (needs an `explanation` column); extend `content.py` and ADR-002 beyond `en` and `ta`
 - [ ] `eval/dataset/v1/` and `eval/run_eval.py`
 - [x] `docs/schema.md` (Phase 1 tables; later tables listed as planned)
 - [x] ADR-001 Sarvam integration (Proposed; confirm its TODOs: plan rate limit and prices)

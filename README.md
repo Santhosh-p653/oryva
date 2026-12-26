@@ -55,7 +55,8 @@
 | Curated passages | Done. 3 English (Aesop, 1919) and 3 Tamil (Ponniyin Selvan), public domain, from Internet Archive | [`content/curated`](content/curated/context.md) |
 | Comprehension quiz | Done. 24 multiple-choice questions, one at a time, scored on the server, answers shown after submitting | [`questions.json`](content/curated/questions.json), [ADR-005](docs/adr/ADR-005-effective-wpm-and-baseline.md) |
 | Effective WPM and baseline | Done. Effective WPM = WPM × accuracy. 3-passage calibration per language; results compared with the baseline | [ADR-005](docs/adr/ADR-005-effective-wpm-and-baseline.md), [`quiz.py`](backend/app/quiz.py) |
-| Automated tests | Backend 145 passed. Frontend 54 passed, `tsc --noEmit` clean, `next build` passes | [`backend/tests`](backend/tests/context.md) |
+| Multilingual question generation | Built and mock-tested. Registry of 11 languages; generation is on only for English and Tamil. The other nine stay off until `verify_sarvam_languages.py` passes for them, because Sarvam's docs do not name the languages `sarvam-105b` supports. Not wired to an API route or the database yet | [`languages`](backend/app/languages/context.md), [ADR-006](docs/adr/ADR-006-multilingual-generation.md) |
+| Automated tests | Backend 215 passed. Frontend 54 passed, `tsc --noEmit` clean, `next build` passes | [`backend/tests`](backend/tests/context.md) |
 
 **Next:** Phase 4, question generation with `sarvam-105b` through Sarvam Token Factory.
 

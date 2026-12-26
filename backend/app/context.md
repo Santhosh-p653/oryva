@@ -11,10 +11,11 @@ Contents:
 - `repository.py`: data access.
 - `schemas.py`: Pydantic request and response models.
 - `security.py`: argon2 hashing, session tokens, `RateLimiter`.
+- `languages/`: language registry and output validation. See its `context.md`.
 - `ai/`: AI integrations. See its `context.md`.
 Planned, not implemented: `modules/` (Phases 2 to 7).
 Depends on: packages in `AGENTS.md` rule 5, plus `sarvamai` (approved by the user; not yet in the rule 5 list).
-Used by: `backend/tests`, `scripts/check_env.py`, `scripts/verify_sarvam.py`, `migrations/`.
+Used by: `backend/tests`, `scripts/check_env.py`, `scripts/verify_sarvam.py`, `scripts/verify_sarvam_languages.py`, `migrations/`.
 Rules: No secrets in responses or logs.
 Status: In progress (Phase 3).
 Last updated: 2026-12-25, Phase 3.

@@ -11,13 +11,17 @@ from .errors import (
     SarvamTransientError,
 )
 from .limiter import CallRateLimiter
+from .question_generation import GenerationResult, GenerationStats, QuestionGenerator
 from .usage import Pricing, UsageLog, UsageRecord
 
 __all__ = [
     "DEFAULT_MODEL",
     "CallRateLimiter",
     "ChatResult",
+    "GenerationResult",
+    "GenerationStats",
     "Pricing",
+    "QuestionGenerator",
     "RetryPolicy",
     "SarvamAuthError",
     "SarvamBadRequestError",

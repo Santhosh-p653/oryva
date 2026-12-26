@@ -17,7 +17,7 @@ Status: Accepted (v1.0). Date: 2026-12-25. Prices and rate limit confirmed by th
 - Dictate (Phase 5) is billed per audio minute: ₹0.50 on Pay as you go.
 - Logs carry model, attempt, status, error code, request id and token counts. Never prompts, responses or the key.
 - Errors carry only status, code and request id. Users see `public_message`, never the provider text.
-- `scripts/verify_sarvam.py` is the only script that calls Sarvam, and only when the user runs it. Budget: 2 requests, 1000 output tokens each, 3000 tokens in total.
+- `scripts/verify_sarvam.py` calls Sarvam only when the user runs it. (`scripts/verify_sarvam_languages.py` was added later under the same rule; see [ADR-006](ADR-006-multilingual-generation.md).) Budget: 2 requests, 1000 output tokens each, 3000 tokens in total.
 - `sarvam-105b` reasons before it answers, even at `reasoning_effort="low"`. A first real run with a 300-token cap used 299 tokens on reasoning and returned no text. Callers must set `max_tokens` well above the expected answer length. Reasoning can be turned off with `reasoning_effort="none"` on `sarvam-105b` ([models](https://docs.sarvam.ai/api/token-factory/models#reasoning)); `None` does not turn it off. Reasoning stays on with `response_format`, so Phase 4 chooses per call between `"none"` and a large `max_tokens`. The docs cap `max_tokens` at 4096 on Starter, 16384 on Pro and 128000 on Business.
 
 ## Consequences
