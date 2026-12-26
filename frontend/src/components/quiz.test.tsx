@@ -182,8 +182,9 @@ describe("BaselineSummary", () => {
     fetchMock.mockReturnValueOnce(json([BASELINE]));
     const { container } = render(<BaselineSummary />);
     expect((await screen.findByTestId("baseline-en")).textContent).toMatch(/180 Effective WPM/);
-    expect(screen.getByText("Not calibrated yet")).toBeTruthy();
+    expect(screen.getAllByText("Not calibrated yet")).toHaveLength(10); // 11 languages, English calibrated
     expect(screen.getByRole("link", { name: "Calibrate Tamil" }).getAttribute("href")).toBe("/calibrate?language=ta");
+    expect(screen.getByRole("link", { name: "Calibrate Odia" }).getAttribute("href")).toBe("/calibrate?language=or");
     await expectNoAxeViolations(container);
   });
 });

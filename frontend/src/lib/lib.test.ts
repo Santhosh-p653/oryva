@@ -1,6 +1,6 @@
-import { describe, expect, it } from "vitest";
+﻿import { describe, expect, it } from "vitest";
 import { contrastRatio, TEXT_PAIRS } from "./contrast";
-import { DEFAULT_SETTINGS, FONT_STACKS, previewStyle } from "./settings";
+import { DEFAULT_SETTINGS, FONT_STACKS, isLanguage, LANGUAGES, previewStyle, SAMPLE_TEXT } from "./settings";
 import { validateEmail, validatePassword } from "./validation";
 
 describe("validation", () => {
@@ -36,5 +36,18 @@ describe("typography preview style", () => {
       expect(stack).toMatch(/(sans-serif|serif|monospace)$/);
     }
     expect(FONT_STACKS.system).toContain("Noto Sans Tamil");
+    for (const font of ["Devanagari", "Bengali", "Telugu", "Kannada", "Malayalam", "Gujarati", "Gurmukhi", "Oriya"]) {
+      expect(FONT_STACKS.system).toContain(`Noto Sans ${font}`);
+    }
+  });
+});
+
+describe("languages", () => {
+  it("lists the same 11 codes as the backend, each with sample text", () => {
+    expect(LANGUAGES.map((l) => l.code).sort()).toEqual(["bn", "en", "gu", "hi", "kn", "ml", "mr", "or", "pa", "ta", "te"]);
+    for (const l of LANGUAGES) expect(SAMPLE_TEXT[l.code].length).toBeGreaterThan(20);
+    expect(isLanguage("or")).toBe(true);
+    expect(isLanguage("od")).toBe(false);
+    expect(isLanguage(null)).toBe(false);
   });
 });

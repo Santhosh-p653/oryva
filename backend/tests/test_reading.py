@@ -55,9 +55,12 @@ def test_words_per_minute():
 
 def test_content_file_is_valid():
     passages = load_passages()
-    assert {p.language for p in passages} == {"en", "ta"}
+    assert {p.language for p in passages} == {"en", "hi", "ta", "te", "kn", "ml", "bn", "mr", "gu", "pa", "or"}
     for p in passages:
-        assert p.source_url.startswith("https://archive.org/")
+        if p.language in {"en", "ta"}:
+            assert p.source_url.startswith("https://archive.org/")
+        else:  # original text written for Oryva (content/curated/context.md)
+            assert p.id.startswith(f"{p.language}-original-") and p.source_author == "Oryva"
         assert word_count(p.text) >= 50, p.id
         assert "\u200c" not in p.text
     assert all(p.review_status in {"reviewed", "UNREVIEWED"} for p in passages)
