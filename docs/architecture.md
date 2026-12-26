@@ -6,7 +6,7 @@
 
 Legend: indigo = frontend, teal = backend, dark teal = data store, dashed = planned or external, amber = secrets.
 
-The module boxes are the target design. As built (Phases 2 and 3), reading and comprehension live in `text_metrics.py` and `quiz.py` with routes in `main.py`; `cognitive_training`, `analytics` and `personalization` are not built yet. See [high-level-design.md](high-level-design.md).
+The module boxes are the target design. As built: reading and comprehension live in `text_metrics.py` and `quiz.py` with routes in `main.py` (Phases 2 and 3); the language registry is `languages/` (Phase 4); active learning is `active_learning/` with its own router (Phase 5). `cognitive_training`, `analytics` and `personalization` are not built yet. See [high-level-design.md](high-level-design.md) and the [as-built module map](#as-built-module-map-phase-5).
 
 ```mermaid
 %%{init: {'theme':'base','themeVariables':{'lineColor':'#475569','fontFamily':'Inter, sans-serif','clusterBkg':'#F8FAFC','clusterBorder':'#E2E8F0'}}}%%
@@ -53,6 +53,66 @@ flowchart LR
     classDef ai fill:#0F766E,stroke:#134E4A,color:#FFFFFF,stroke-width:2px
 ```
 
+## As-built module map (Phase 5)
+
+Solid boxes exist. Arrows are imports. Only `ai/sarvam` reaches Sarvam; only `config.py` reads the key.
+
+```mermaid
+%%{init: {'theme':'base','themeVariables':{'lineColor':'#475569','fontFamily':'Inter, sans-serif'}}}%%
+flowchart LR
+    main[⚡ main.py routes]:::be --> tm[📄 text_metrics.py]:::mod
+    main --> quiz[❓ quiz.py]:::mod
+    main --> al[🧠 active_learning/ router, service, schemas]:::mod
+    al --> eval[🤖 ai/sarvam/evaluation.py]:::ai
+    al --> dict[🎙️ ai/sarvam/dictate_client.py]:::ai
+    al --> langs[🌐 languages/ registry, validation, dictate codes]:::mod
+    gen[🤖 ai/sarvam/question_generation.py]:::ai --> langs
+    eval --> chat[🤖 ai/sarvam/client.py: chat + call_with_retry]:::ai
+    gen --> chat
+    dict --> chat
+    chat --> cfg[⚙️ config.py]:::secret
+    dict --> cfg
+    chat -.-> CC[(☁️ /v2/chat/completions)]:::ext
+    dict -.-> DD[(☁️ /v2/dictate)]:::ext
+
+    classDef be fill:#4F46E5,stroke:#312E81,color:#FFFFFF,stroke-width:2px
+    classDef mod fill:#EEF2FF,stroke:#4F46E5,color:#0F172A,stroke-width:1.5px
+    classDef ai fill:#F0FDFA,stroke:#0F766E,color:#0F172A,stroke-width:2px
+    classDef ext fill:#FFFFFF,stroke:#475569,color:#0F172A,stroke-dasharray:4 3
+    classDef secret fill:#FFFBEB,stroke:#B45309,color:#0F172A,stroke-width:2px
+```
+
+`active_learning` reads `Passage`, `Question` and `ReadingSession` but never writes them, and never touches `quiz_attempts` or `baselines`. Frontend: `ActivityHub`, `VoiceInput` and `EvaluationView` under `/activities/[sessionId]`, linked from the quiz result.
+
+## Voice and evaluation flow (Phase 5)
+
+Voice processing and evaluation are separate requests. The transcribe route returns text only; the activity route takes text only. Rules: [ADR-007](adr/ADR-007-active-learning-evaluation.md).
+
+```mermaid
+%%{init: {'theme':'base','themeVariables':{'actorBkg':'#EEF2FF','actorBorder':'#4F46E5','actorTextColor':'#0F172A','signalColor':'#475569','signalTextColor':'#0F172A','noteBkgColor':'#F0FDFA','noteBorderColor':'#0F766E','fontFamily':'Inter, sans-serif'}}}%%
+sequenceDiagram
+    autonumber
+    participant B as ▲ Browser
+    participant A as ⚡ active_learning
+    participant D as 🎙️ Dictate client
+    participant E as 🤖 evaluation
+    participant X as ☁️ Sarvam
+    B->>A: POST /transcribe (raw audio, 30 s or less)
+    A->>D: clip + language from the passage
+    D->>X: /v2/dictate (style none)
+    X-->>D: text, transcript, degraded
+    D-->>A: result (audio not stored)
+    A-->>B: text for the reader to check and edit
+    B->>A: POST /activities (reader's final text)
+    A->>A: save attempt first (original kept)
+    A->>E: passage, references, reader text
+    E->>X: /v2/chat/completions (sarvam-105b)
+    X-->>E: JSON reply
+    E->>E: validate, check quotes, cap level, check language
+    E-->>A: grounded feedback or error code
+    A-->>B: attempt with feedback, or saved + retry
+```
+
 ## AI call flow
 
 ```mermaid
@@ -76,7 +136,9 @@ sequenceDiagram
 
 ## Module boundaries
 
-- Only `ai/sarvam/` calls Sarvam. Other modules call it through its interface. The chat client exists (see [ADR-001](adr/ADR-001-sarvam-integration.md)); no module uses it yet.
+- Only `ai/sarvam/` calls Sarvam. Other modules call it through its interface. The chat client ([ADR-001](adr/ADR-001-sarvam-integration.md)) and the Dictate client share one retry and limiter helper; `active_learning` uses both ([ADR-007](adr/ADR-007-active-learning-evaluation.md)).
+- AI evaluation is separate from the reading engine, and voice processing is separate from evaluation.
+- Passages are never translated (ADR-006, ADR-007).
 - Only `config.py` reads `SARVAM_API_KEY`.
 - Modules do not import each other's internals; shared data goes through `analytics` and the schema.
 - The frontend never receives the key.
@@ -97,4 +159,5 @@ Implemented in Phases 2 and 3. Full rules in [ADR-002](adr/ADR-002-word-counting
 - The key is wrapped so `repr`, `str` and formatting give `***`; `.reveal()` is for the Sarvam client only.
 - A logging filter redacts the key.
 - Reading text and results are personal data. Send Sarvam only what the feature needs. (TODO: retention policy.)
+- Audio clips go through our server to Dictate and are never stored. Activity answers and transcripts are stored per user; logs never hold them.
 - Sarvam calls use timeouts, retries and response validation.

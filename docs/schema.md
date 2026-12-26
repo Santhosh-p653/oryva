@@ -1,6 +1,6 @@
 # Schema
 
-> Expected, subject to change per phase. Phase 1 to 3 tables are implemented in `backend/app/models.py` and migrations `0001_initial`, `0002_reading`, `0003_quiz_baseline` and `0004_question_explanation`. Later tables are planned.
+> Expected, subject to change per phase. Phase 1 to 5 tables are implemented in `backend/app/models.py` and migrations `0001_initial`, `0002_reading`, `0003_quiz_baseline`, `0004_question_explanation` and `0005_active_learning`. Later tables are planned.
 
 ## Implemented (Phase 1 and 2)
 
@@ -113,12 +113,57 @@ erDiagram
 
 Migration `0004_question_explanation` adds the nullable `questions.explanation` column. Curated questions leave it empty.
 
+## Implemented (Phase 5, migration `0005_active_learning`)
+
+Rules in [ADR-007](adr/ADR-007-active-learning-evaluation.md).
+
+```mermaid
+%%{init: {'theme':'base','themeVariables':{'primaryColor':'#EEF2FF','primaryBorderColor':'#4F46E5','primaryTextColor':'#0F172A','secondaryColor':'#F0FDFA','tertiaryColor':'#FFFFFF','lineColor':'#0F766E','fontFamily':'Inter, sans-serif'}}}%%
+erDiagram
+    passages ||--o{ passage_key_ideas : has
+    users ||--o{ activity_attempts : writes
+    reading_sessions ||--o{ activity_attempts : "followed by"
+    questions ||--o{ activity_attempts : "recalled in"
+    passage_key_ideas ||--o{ activity_attempts : "explained in"
+    activity_attempts ||--o{ activity_attempts : "revised as"
+    passage_key_ideas {
+        string id PK "{passage_id}-k{position}"
+        string passage_id FK
+        int position "unique with passage_id"
+        string kind "central | supporting | evidence | concept"
+        text text "in the passage language"
+        string review_status "UNREVIEWED | reviewed"
+        datetime created_at
+    }
+    activity_attempts {
+        string id PK "UUID"
+        string user_id FK "cascade"
+        string reading_session_id FK "cascade, must be finished"
+        string kind "outline | analogy | recall"
+        string question_id FK "recall only"
+        string concept_id FK "analogy, model concept"
+        text concept_text "analogy, chosen or typed"
+        string language "copied from the passage"
+        text response_text "original, never updated"
+        string input_method "text | voice"
+        text raw_transcript "Dictate transcript, voice only"
+        string dictate_degraded "Dictate reason, if any"
+        string revision_of FK "self"
+        json evaluation "validated, grounded; no score"
+        string evaluation_status "pending | ok | failed"
+        string evaluation_error "error code only"
+        string model
+        datetime created_at
+    }
+```
+
+No audio is stored. Activity attempts do not touch `quiz_attempts` or `baselines`.
+
 ## Planned (later phases)
 
 | Table | Purpose | Phase |
 |---|---|---|
 | `passages.difficulty` | Difficulty level for controlled comparisons | Before more content is added |
-| `AIUsage` | Tokens, latency and cost estimate per Sarvam call | 4 |
-| Spoken answers | Dictate `text` and raw `transcript` for reverse outlines and analogies, with grading | 5 |
+| `AIUsage` | Tokens, latency and cost estimate per Sarvam call (usage is in memory today) | Later |
 
 Fields for planned tables are defined when the phase starts.

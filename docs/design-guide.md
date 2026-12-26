@@ -72,6 +72,19 @@ Tamil text needs more line height than Latin text. Use at least 1.8 for Tamil pa
 
 Honor `prefers-reduced-motion`: replace animation with instant changes.
 
+## Active learning and voice (Phase 5)
+
+Uses the tokens above; no new colors. Rules in [ADR-007](adr/ADR-007-active-learning-evaluation.md).
+
+- **Text first, voice optional.** Every answer has a labelled text box that always works. The Record button sits under it, says what it records ("Speak your answer for Central idea"), and is disabled with a written reason when there is no microphone, no recording support or no voice for the language.
+- **Recording state in words.** While recording, the button reads "Stop recording (N s left)". It stops by itself at 28 s. Start, stop, transcription done and errors are announced in a live region; the countdown is not announced every second.
+- **Reader stays in control.** Transcribed text is added to the box with the message "Check and correct it before you submit". Nothing is submitted until the reader presses Submit. If Dictate could not tidy the text, the message says so.
+- **Errors keep the work.** Microphone blocked, no microphone, failed recording, unusable format, no speech heard, and transcription failure each have a plain message and leave the typed text untouched. A failed evaluation says the answer is saved and offers "Try getting feedback again".
+- **Feedback without a score.** Show a level in words (Strong understanding, Good understanding with gaps, Partial understanding, Needs another look), never a number or percentage. Order: the reader's original answer, level and summary, what you understood (with passage quotes as `blockquote`), key ideas covered, partly covered or missing (text tag plus color, never color alone), missing ideas, missing connections, misunderstandings, not in the passage, analogy mapping table, where the analogy breaks down, what to try next.
+- **Honesty notes.** Say that key ideas were drafted by AI and not reviewed yet, that feedback is AI feedback checked against the passage, when points were removed for bad quotes, and when the level was lowered.
+- **Language.** Passages, answers, quotes and AI feedback carry the passage's `lang`; UI labels stay in the UI language. Tamil answer boxes use line height 1.8.
+- **Focus.** Choosing an activity moves focus to its heading; submitting moves focus to the feedback heading. Earlier answers are listed in closed `details` elements with smaller headings, and the answer on screen is not repeated there.
+
 ## Open decisions
 
 - Final brand colors and logo: the user to confirm.

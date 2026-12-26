@@ -11,12 +11,12 @@
 | 2 | Reading engine (paragraph and RSVP modes, timing, WPM) | Done (v1.0) |
 | 3 | Curated comprehension questions and multi-passage baseline calibration. No AI calls | Done (v1.0) |
 | 4 | Sarvam question generation with **Token Factory** (`sarvam-105b` on `/v2/chat/completions`) | Done (owner, 2026-12-26). See Phase 0 checklist and [ADR-006](adr/ADR-006-multilingual-generation.md) |
-| 5 | Reverse outlining and analogy, with spoken answers through **Dictate** (`/v2/dictate`) and grading by `sarvam-105b` | In progress. See [Phase 5 checklist](#phase-5-checklist) |
+| 5 | Reverse outlining, analogy and recall, with spoken answers through **Dictate** (`/v2/dictate`) and grading by `sarvam-105b` | In progress: built and tested against mocks; golden set, live Dictate check and review open. See [Phase 5 checklist](#phase-5-checklist) |
 | 6 | Guided pace and controlled comparisons | Not started |
 | 7 | Analytics and personalization | Not started |
 | 8 | Hardening and deployment | Not started |
 
-Post-MVP: delayed recall, Magnetic Memory, Zeigarnik features. Voice commands and text-to-speech (Sarvam STT/TTS) come after the Sarvam layer is verified.
+Post-MVP: delayed recall, Magnetic Memory, Zeigarnik features. Voice commands and text-to-speech (Sarvam STT/TTS) are not built; Phase 5 uses Dictate for spoken answers only.
 
 ## Phase 0 checklist
 
@@ -90,18 +90,38 @@ The eval skeleton, open at v1.0, was added on 2026-12-26.
 - Phase 4: draft multiple-choice questions for a passage. Use `client.chat.completions_v2`, `response_format` `json_schema` with `strict: true`, then validate with Pydantic (the docs say to validate even with a schema).
 - `sarvam-105b` reasons by default (`low`). Reasoning counts against `max_tokens`, and on Sarvam it stays on with `json_schema`. Our live check needed about 500 to 600 tokens for a one-line reply. Decide per call between `reasoning_effort: "none"` and a large `max_tokens`, and record the choice in ADR-001.
 - Generated questions are saved as `UNREVIEWED` and never replace reviewed ones without a person checking them.
-- Phase 5: grade a reader's reverse outline or analogy against the passage's key facts (structured output: score and short feedback).
+- Phase 5: grade a reader's reverse outline, analogy or recall answer against the passage. Superseded in detail by [ADR-007](adr/ADR-007-active-learning-evaluation.md): structured feedback, no numeric score.
 
 **Dictate** ([overview](https://docs.sarvam.ai/api/api-guides-tutorials/dictate/overview))
-- Phase 5: the reader says the outline or analogy aloud. The browser records a clip of 30 s or less and sends it to our backend, which calls `POST /v2/dictate` with `language_code` `en-IN` or `ta-IN`. Dictate returns cleaned text (`text`) and the raw `transcript`; we keep both and grade `text`.
+- Phase 5: the reader says the answer aloud. The browser records a clip of 30 s or less and sends it to our backend, which calls `POST /v2/dictate` with the passage's language code (any of the 23 Dictate languages) and `style.preset="none"`. Both `text` and `transcript` are kept; the reader edits the text, and the edited text is graded (ADR-007).
 - Dictate has no browser tokens, so audio always goes through our server; the key never reaches the browser.
 - Check `degraded` in every response. Price: ₹0.50 per audio minute on Pay as you go. A `429` comes with `Retry-After`.
-- The docs show pre-release SDK `sarvamai 0.1.49a1`. We have `0.1.52` installed; confirm `client.dictate` exists before building on it.
+- The docs show pre-release SDK `sarvamai 0.1.49a1`. Confirmed: `client.dictate.transcribe` exists in the installed `0.1.52` (2026-12-26).
 - Later: voice commands ("pause", "next") through the live socket `WSS /v2/dictate/ws`, opened from the server.
+
+## Phase 5 checklist
+
+Spec: `.kiro/specs/phase-5-active-learning/` (owner approved D1 to D6, 2026-12-26). Rules: [ADR-007](adr/ADR-007-active-learning-evaluation.md). Pushed in commit `040b772`.
+
+- [x] Dictate client (`ai/sarvam/dictate_client.py`): clip route, language from the passage, `style.preset="none"`, `degraded` handled, errors without provider text. The chat client's retry loop moved into the shared `call_with_retry`, with no change in behaviour
+- [x] Dictate language codes for all 23 documented languages (`languages/dictate.py`; Odia `or-IN`)
+- [x] Tables `passage_key_ideas` and `activity_attempts`, migration `0005_active_learning` (renumbered after the owner's `0004`)
+- [x] Grounded evaluation (`ai/sarvam/evaluation.py`): strict schema, no score, quote checks, level caps, language check, injection-safe prompts. Key ideas drafted once per passage as `UNREVIEWED`
+- [x] API (`active_learning/`): activity options, transcribe (raw audio body, no new dependency), submit, retry evaluation, history. Login, Origin check, per-user access, rate limits
+- [x] Frontend `/activities/[sessionId]`: reverse outline (3 parts), analogy (model concept or the reader's own), recall, `VoiceInput` with microphone and error handling, `EvaluationView`, revisions, history. Linked from the quiz result
+- [x] Tests (2026-12-26): backend full suite 308 passed; new frontend tests 22 passed; `tsc --noEmit` clean; `next build` passed
+- [ ] Frontend full suite: 75 of 76 passed at the last run. The failure was `BaselineSummary` expecting 2 languages after the 11-language change; the owner's commit `6f7a0d4` updated those tests. Re-run pending
+- [ ] Golden set of hand-written answers (strong, partial, wrong, invented, injection) run through the pipeline against mocks
+- [ ] `scripts/verify_sarvam_dictate.py` for the owner to run with a WAV file. Needs the AGENTS.md rule 6 exception
+- [ ] Review pass for regressions and security
+- [ ] `context.md` for `backend/app/active_learning/` and the new frontend files in `components/` and `lib/` context files
+- [ ] Not verifiable by the agent: real Sarvam calls for evaluation and Dictate, a real microphone, screen-reader behaviour
 
 ## Known technical debt
 
 - Rate limiting is in memory and per process. Register is limited per client address; behind the Next.js proxy every user may share one address, so the proxy must forward the real address before deployment.
 - The Sarvam usage log is in memory only. Prices and the plan's rate limit are not configured (see ADR-001).
+- Phase 5 evaluation and generation stats, and the Dictate cost total, are in memory only and reset on restart.
+- Passage key ideas are AI-drafted and unreviewed; there is no review screen yet.
 - Tamil uses system fonts only (Noto Sans Tamil, Nirmala UI, Latha). Devices without them fall back to the default font.
 - The client-side route guard is for usability; the server checks the session on every API call.

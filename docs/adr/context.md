@@ -5,6 +5,7 @@ Contents:
 - `ADR-004-database-layer.md`: SQLite via SQLAlchemy and Alembic, PostgreSQL-compatible.
 - `ADR-001-sarvam-integration.md`: SDK, timeouts, retry, limits, validation, usage records (Proposed).
 - `ADR-002-word-counting-and-wpm.md`: Word counting for English, Tamil and (addendum) nine more Indic languages, active time, paragraph vs RSVP WPM (Accepted).
+- `ADR-007-active-learning-evaluation.md`: Phase 5 activities, key-idea drafting, grounded evaluation with `sarvam-105b`, Dictate voice input (Proposed).
 - `ADR-006-multilingual-generation.md`: Sarvam chat language audit, language registry, verification gate, output-language rules, per-language stats (Proposed).
 - `ADR-005-effective-wpm-and-baseline.md`: quiz scoring, Effective WPM = WPM × accuracy, 3-passage calibration per language, comparison rules (Accepted; formula to be confirmed by the owner).
 Depends on: nothing.
