@@ -7,7 +7,9 @@ WORKDIR /app
 COPY frontend/package.json frontend/package-lock.json ./
 # Playwright is a dev dependency used only for local demos. Skip its browser download.
 ENV PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1
-RUN npm ci
+# @sarvam/voice-agents-sdk@0.0.42 mistakenly lists "node": ">=18.0.0" in peerDependencies, pulling node@26
+# into node_modules/.bin/node and breaking scripts in node:22-slim (missing libatomic.so.1).
+RUN npm ci --ignore-scripts && rm -rf node_modules/node node_modules/.bin/node
 
 COPY frontend/next.config.mjs frontend/tsconfig.json ./
 COPY frontend/src ./src
@@ -28,7 +30,7 @@ ENV NODE_ENV=production \
 WORKDIR /app
 
 COPY --from=build /app/package.json /app/package-lock.json ./
-RUN npm ci --omit=dev --ignore-scripts && npm cache clean --force
+RUN npm ci --omit=dev --ignore-scripts && rm -rf node_modules/node node_modules/.bin/node && npm cache clean --force
 COPY --from=build /app/next.config.mjs ./
 COPY --from=build /app/.next ./.next
 
