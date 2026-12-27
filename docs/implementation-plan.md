@@ -13,11 +13,12 @@
 | 4 | Sarvam question generation with **Token Factory** (`sarvam-105b` on `/v2/chat/completions`) | Done (owner, 2026-12-26). See Phase 0 checklist and [ADR-006](adr/ADR-006-multilingual-generation.md) |
 | 5 | Reverse outlining, analogy and recall, with spoken answers through **Dictate** (`/v2/dictate`) and grading by `sarvam-105b` | Built and tested against mocks. Open: golden set, live Dictate check, review. See [Phase 5 checklist](#phase-5-checklist) |
 | ADR-008 | Bulbul (listen), Mayura (translate), Saaras v4 batch (oral reading), Prism and open-weight models (checked question drafts), `ai_usage` and daily budget. Migrations `0006`, `0007` | Built and tested against mocks. Not verified live (no report in `eval/results/`). Open-weight models off for every language. See [ADR-008](adr/ADR-008-sarvam-products.md) |
+| v3.0 | Stateless **Document AI Parse** (`/doc-ai/v1/job/parse`), **Transliterate** (`/transliterate`), and official **Sarvam Voice Agents (Samvaad)** (`@sarvam/voice-agents-sdk` via server-side signed-URL proxy) on `/tools/scan`; family-feedback case study and full doc sync | Built & released (`v3.0`, 2026-12-27); tested against mocks, live Sarvam checks pending. See [v3.0 checklist](#v30-checklist) |
 | 6 | Guided pace and controlled comparisons | Not started |
 | 7 | Analytics and personalization | Not started |
-| 8 | Hardening and deployment | Partly written: CI, Dockerfiles and compose file exist but have not run ([deployment.md](deployment.md)) |
+| 8 | Hardening and deployment | CI & Docker workflows active on GitHub Actions (backend/frontend CI passed; `frontend/Dockerfile` fixed in `196d235` for the `node@26` peer shim). See [deployment.md](deployment.md) |
 
-Post-MVP: delayed recall, Magnetic Memory, Zeigarnik features, voice commands. Read-aloud (Bulbul) and whole-passage speech-to-text (Saaras batch) are built under ADR-008; Phase 5 uses Dictate for spoken answers.
+Post-MVP: delayed recall, Magnetic Memory, Zeigarnik features, saving uploaded documents as personal passages, RAG/knowledge-base retrieval, and voice commands. Read-aloud (Bulbul), whole-passage speech-to-text (Saaras batch), Document AI parse, Transliterate, and live Sarvam Voice Agents (Samvaad) are built.
 
 ## Phase 0 checklist
 
@@ -133,6 +134,24 @@ Branch `feat/frontend-ux` (2026-12-27). Tokens in [design-guide.md](design-guide
 - [ ] Hero screenshot: the hero shows example tiles built in HTML, labelled as example numbers, until real screens are captured
 - [ ] Lighthouse scores and Playwright screenshots (light and dark, 360 and 1280 px): not run yet
 - [ ] Privacy contact address and in-app account deletion (needs a backend route)
+
+## v3.0 checklist
+
+Released on `master` (tag `v3.0`, commit `196d235`; docs synced in `5791fdd`, 2026-12-27). Feedback context: [case-study.md](case-study.md).
+
+- [x] Document AI Parse client (`backend/app/ai/sarvam/doc_ai_client.py`) and `POST /api/tools/doc-parse` (stateless, PDF/PNG/JPEG/TIFF, max 5 MB, temp files deleted in `finally`, NFC-normalized ordered block text)
+- [x] Transliterate client (`backend/app/ai/sarvam/transliterate_client.py`) and `POST /api/tools/transliterate` (≤1,000 chars, 11 languages, `od-IN` for Odia)
+- [x] Sarvam Voice Agents (Samvaad) integration using official `@sarvam/voice-agents-sdk` (`ConversationAgent` + `BrowserAudioInterface`) in `frontend/src/components/SamvaadVoiceAssistant.tsx`
+- [x] Server-side FastAPI signed-URL proxy (`samvaad_client.py`, `GET /api/sarvam/config`, `GET /api/sarvam/orgs/{org_id}/workspaces/{workspace_id}/apps/{app_id}/url`) with strict `(org_id, workspace_id, app_id)` allowlist; `SARVAM_API_KEY` never leaves the server
+- [x] Unified `/tools/scan` UI (`ScanTransliterateTool.tsx`) with `Scan` nav link, `noindex` metadata, middleware guard, Tamil-first + Tanglish + English modes, live transcripts, listening/speaking indicators, mute, stop, reconnect, HTTPS/mic-permission checks, and Document AI context handoff
+- [x] Removed unused duplicate Option-B Voice Coach draft files so only one voice assistant exists
+- [x] Offline tests: `test_doc_transliterate.py`, `test_samvaad.py`, `ScanTransliterateTool.test.tsx`, `SamvaadVoiceAssistant.test.tsx`; fixed CI failures in `aiProducts.test.tsx` (`ListenControl`), `ScanTransliterateTool.test.tsx`, and `seo.test.ts`
+- [x] Fixed `@sarvam/voice-agents-sdk@0.0.42`'s bogus `node@26` peer shim in `.github/workflows/ci.yml` and `frontend/Dockerfile`
+- [x] Merged feature branches into `master`, removed merged branches/worktrees, tagged and published GitHub Release `v3.0`
+- [x] Rewrote `README.md` with SEO & index, added `docs/case-study.md` (grandma, mom, girlfriend feedbacks), and synced `problem.md`, `idea.md`, `architecture.md`, `high-level-design.md`, `low-level-design.md`, and `context.md` files
+- [ ] Owner live verification of Document AI, Transliterate, and Samvaad (`Conversatio-d666aaff-42b8`) with real credentials in local `.env`
+- [ ] Verify final `v3.0` / `196d235` Docker GHCR build finished green on GitHub Actions
+- [ ] Future: save parsed documents as personal passages, add comprehension quizzes on uploaded docs, and add RAG/knowledge-base retrieval
 
 ## Known technical debt
 
