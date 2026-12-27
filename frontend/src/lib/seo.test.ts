@@ -62,7 +62,7 @@ describe("robots and sitemap", () => {
     const r = robotsConfig(BASE);
     const rule = Array.isArray(r.rules) ? r.rules[0] : r.rules;
     expect(rule.allow).toEqual(["/", "/library", "/privacy"]);
-    expect(rule.disallow).toEqual(["/dashboard", "/read", "/calibrate", "/activities", "/settings", "/onboarding", "/api/"]);
+    expect(rule.disallow).toEqual(["/dashboard", "/read", "/calibrate", "/activities", "/tools", "/settings", "/onboarding", "/api/"]);
     expect(r.sitemap).toBe("https://oryva.example/sitemap.xml");
   });
 

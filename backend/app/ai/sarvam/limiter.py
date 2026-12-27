@@ -17,15 +17,19 @@ from collections.abc import Callable
 #   open_weight glm5.3-flash, deepseek...   limit 50   -> 45 (a separate pool from sarvam-105b)
 #   prism       sarvam-prism                limit 120  -> 100
 #   tts         Bulbul REST                 limit 150  -> 120
-#   translate   /translate                  limit 60   -> 50
-#   stt_batch   batch STT jobs (incl. poll) limit 20   -> 15
-#   dictate     Dictate clip                limit 150  -> 120
+#   translate     /translate                  limit 60   -> 50
+#   transliterate /transliterate              limit 50   -> 45 (shared with Language ID)
+#   doc_ai        /doc-ai/v1 (incl. poll)     dashboard  -> 15 (conservative until confirmed)
+#   stt_batch     batch STT jobs (incl. poll) limit 20   -> 15
+#   dictate       Dictate clip                limit 150  -> 120
 FAMILY_LIMITS: dict[str, int] = {
     "chat": 50,
     "open_weight": 45,
     "prism": 100,
     "tts": 120,
     "translate": 50,
+    "transliterate": 45,
+    "doc_ai": 15,
     "stt_batch": 15,
     "dictate": 120,
 }

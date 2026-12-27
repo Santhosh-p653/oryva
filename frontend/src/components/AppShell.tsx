@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, ChartLine, LogOut, Settings as SettingsIcon, Target, UserRound } from "lucide-react";
+import { BookOpen, ChartLine, LogOut, ScanText, Settings as SettingsIcon, Target, UserRound } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useRef, useState, type ReactNode } from "react";
@@ -11,6 +11,7 @@ import { Logo } from "./Logo";
 export const NAV_ITEMS = [
   { href: "/read", label: "Read", icon: BookOpen, match: ["/read"] },
   { href: "/calibrate", label: "Practice", icon: Target, match: ["/calibrate", "/activities"] },
+  { href: "/tools/scan", label: "Scan", icon: ScanText, match: ["/tools"] },
   { href: "/dashboard", label: "Progress", icon: ChartLine, match: ["/dashboard"] },
   { href: "/settings", label: "Settings", icon: SettingsIcon, match: ["/settings"] },
 ] as const;

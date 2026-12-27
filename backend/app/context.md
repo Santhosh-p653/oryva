@@ -3,7 +3,7 @@ Purpose: Application code.
 Contents:
 - `config.py`: key loading (`SecretStr`, `Settings`, `AINotConfiguredError`, log redaction) and `AppConfig` (database, origins, cookies, daily AI budget `ORYVA_AI_DAILY_BUDGET_INR`, audio cache dir `ORYVA_AUDIO_CACHE_DIR`).
 - `main.py`: `create_app()`; routes `/health`, `/api/auth/*`, `/api/settings`, `/api/passages` (and `/questions`), `/api/reading-sessions` (and `/finish`, `/quiz`), `/api/baselines`, `/api/calibration/{language}`; CORS and Origin check. Syncs curated passages and questions on startup. Sets up the `ai_usage` recorder and registers the active-learning and AI-feature routes.
-- `ai_features.py`: ADR-008 routes: listening sessions and cached audio (Bulbul), sentence and feedback translation (Mayura, marks readings assisted), oral reading (Saaras batch, background job), AI-drafted questions (sarvam-105b plus open-weight models, Prism), `/api/ai/usage`.
+- `ai_features.py`: ADR-008 routes: listening sessions and cached audio (Bulbul), sentence and feedback translation (Mayura, marks readings assisted), oral reading (Saaras batch, background job), AI-drafted questions (sarvam-105b plus open-weight models, Prism), stateless Document AI parse (`/api/tools/doc-parse`) and Transliterate (`/api/tools/transliterate`), `/api/ai/usage`.
 - `ai_usage.py`: `UsageRecorder` (writes `ai_usage`), `bind_user`, `require_budget`, `spent_today`, `usage_summary`.
 - `oral_reading.py`: word-level alignment of a transcript to its passage; oral WPM. Pure code.
 - `db.py`: engine and session factory.

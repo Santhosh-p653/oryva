@@ -36,6 +36,8 @@ _BCP47: dict[str, str] = {
 API_CODES: dict[str, dict[str, str]] = {
     "tts": dict(_BCP47),
     "translate": dict(_BCP47),
+    "transliterate": dict(_BCP47),
+    "doc_ai": dict(_BCP47),
     "stt_batch": dict(_BCP47),
     "dictate": {k: DICTATE_CODES[k] for k in _BCP47},
 }

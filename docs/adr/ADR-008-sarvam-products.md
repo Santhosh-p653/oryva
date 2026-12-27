@@ -54,3 +54,16 @@ Sources and the dates they were checked are in each client's docstring. Model ID
 - In Indian languages, Prism's 0.9 threshold drops more drafted questions than in English (about 38% of answers reach 0.9, against 68% in English, per the Prism docs cited in `decisions_client.py`). The code treats this as expected.
 - Open-weight models stay off for every language until an eval run passes, so question drafting costs only `sarvam-105b` (plus the Prism checks) for now.
 - The ₹5 daily budget per user also limits how much a single user can use Oryva's AI features in a day.
+
+## Addendum (2026-12-27): Stateless Document AI Parse and Transliterate
+
+Added on branch `feat/transliterate` as a minimal utility module (`/tools/scan`) using `sarvamai` 0.1.52 with no new dependencies and no database migrations:
+
+| Feature | Endpoint | Client | Route | Limit / Price (Pay-as-you-go) |
+|---|---|---|---|---|
+| Document AI parse (PDF/PNG/JPEG/TIFF, max 5 MB) | `POST /doc-ai/v1/job/parse` (sync internal poll ≥5 s, 90 s timeout) | `doc_ai_client.py` | `POST /api/tools/doc-parse` | 15 RPM limiter (conservative) / ₹0.50 per page |
+| Transliterate (≤1,000 chars) | `POST /transliterate` | `transliterate_client.py` | `POST /api/tools/transliterate` | 45 RPM limiter (limit 50) / ₹2.00 per 1,000 chars |
+
+- Both use Oryva's 11 BCP-47 language codes (`od-IN` for Odia) in `backend/app/languages/codes.py`, `require_budget()`, and `ai_usage` logging (never text, filenames, or document bytes).
+- Uploaded files are written to a temp file and deleted in a `finally` block. Parsed text and transliterations are not persisted and never touch silent-reading WPM, Effective WPM, quizzes, or baselines.
+- Not yet confirmed against the live Sarvam API.

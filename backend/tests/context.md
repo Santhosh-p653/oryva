@@ -18,9 +18,10 @@ Contents:
 - `test_active_learning_api.py`: Phase 5 API: options, transcription, outline, analogy, recall, retry, revisions, isolation, limits.
 - `test_active_learning_db.py`: migration `0005` and the Phase 5 tables.
 - `test_ai_products.py`: Sarvam products, offline: language codes, limiters, prices, usage table and budget, Prism, the checked question pipeline, Bulbul, Mayura, Saaras batch, oral-reading alignment and their API routes.
+- `test_doc_transliterate.py`: stateless Document AI parse and Transliterate clients and `/api/tools/*` routes, against fakes.
 - `test_verify_products.py`: `scripts/verify_sarvam.py` product flags, `scripts/verify_sarvam_dictate.py` and `eval/run_eval.py --model`, against fakes only.
 Depends on: `app/`, `content/curated/passages.json`, `content/curated/questions.json`.
 Used by: developers and CI.
 Rules: No network calls. Fake keys only (`test-key-do-not-use`). Time comes from `app.state.clock`, replaced in tests.
-Status: 2026-12-26 full suite: 351 passed, 1 failed (`test_reading.py::test_content_file_is_valid`, since fixed; that file then passed alone, 21 tests). 2026-12-27: `test_ai_products.py` and `test_verify_products.py` 29 passed, 1 failed (`test_open_weight_lists_models_and_writes_a_run_file_for_run_eval`: recorded tokens 600, test expects 500; not yet investigated). The full suite has not been re-run since.
+Status: 2026-12-26 full suite: 351 passed, 1 failed (`test_reading.py::test_content_file_is_valid`, since fixed; that file then passed alone, 21 tests). 2026-12-27: `test_ai_products.py` and `test_verify_products.py` 29 passed, 1 failed (`test_open_weight_lists_models_and_writes_a_run_file_for_run_eval`: recorded tokens 600, test expects 500; not yet investigated). 2026-12-27 (`feat/transliterate`): `test_doc_transliterate.py` + `test_ai_products.py` had 23 passed and 8 `tmp_path` setup errors (`WinError 5` on system temp dir). The full suite has not been re-run since.
 Last updated: 2026-12-27.

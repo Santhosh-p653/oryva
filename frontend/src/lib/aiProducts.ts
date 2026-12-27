@@ -52,6 +52,28 @@ export interface GeneratedQuestion {
   prompt_version: string;
 }
 
+export interface ParsedDocumentResult {
+  text: string;
+  language: Language;
+  language_code: string;
+  pages: number;
+  cost_inr: number;
+  truncated_for_transliterate: boolean;
+}
+
+export interface TransliterateResult {
+  text: string;
+  source_language: Language;
+  target_language: Language;
+  source_code: string;
+  target_code: string;
+  characters: number;
+  cost_inr: number;
+}
+
+export const DOC_MAX_BYTES = 5_000_000;
+export const TRANSLITERATE_MAX_CHARS = 1000;
+
 /** Sarvam batch jobs are polled every 5 seconds or slower (rate-limit guidance). */
 export const ORAL_POLL_MS = 5000;
 
@@ -103,4 +125,26 @@ export const aiApi = {
       `/api/passages/${id(passageId)}/generated-questions`,
       { method: "POST", body: JSON.stringify({ count: 3 }) },
     ),
+  async parseDocument(file: Blob, language: Language): Promise<ParsedDocumentResult> {
+    const contentType = file.type.split(";")[0].trim() || "application/pdf";
+    const res = await fetch(`/api/tools/doc-parse?language=${encodeURIComponent(language)}`, {
+      method: "POST",
+      body: file,
+      credentials: "same-origin",
+      headers: { "Content-Type": contentType },
+    });
+    let body: unknown = null;
+    try {
+      body = await res.json();
+    } catch {
+      /* no JSON */
+    }
+    if (!res.ok) throw new ApiError(res.status, messageFrom(body, res.status), codeFrom(body));
+    return body as ParsedDocumentResult;
+  },
+  transliterate: (text: string, source_language: Language, target_language: Language) =>
+    request<TransliterateResult>("/api/tools/transliterate", {
+      method: "POST",
+      body: JSON.stringify({ text, source_language, target_language }),
+    }),
 };

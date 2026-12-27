@@ -12,10 +12,12 @@ from .errors import (
     SarvamTransientError,
 )
 from .decisions_client import Decision, SarvamDecisionsClient
+from .doc_ai_client import ParsedDocument, SarvamDocAIClient
 from .limiter import FAMILY_LIMITS, CallRateLimiter, family_limiter
 from .question_generation import GenerationResult, GenerationStats, QuestionGenerator
 from .stt_client import BatchTranscript, SarvamBatchSTTClient
 from .translate_client import SarvamTranslateClient, Translation
+from .transliterate_client import SarvamTransliterateClient, Transliteration
 from .tts_client import SarvamTTSClient, SpeechResult
 from .usage import Pricing, UsageEvent, UsageLog, UsageRecord
 
@@ -23,12 +25,16 @@ __all__ = [
     "FAMILY_LIMITS",
     "BatchTranscript",
     "Decision",
+    "ParsedDocument",
     "SarvamBatchSTTClient",
     "SarvamDecisionsClient",
+    "SarvamDocAIClient",
     "SarvamTTSClient",
     "SarvamTranslateClient",
+    "SarvamTransliterateClient",
     "SpeechResult",
     "Translation",
+    "Transliteration",
     "UsageEvent",
     "family_limiter",
     "DEFAULT_MODEL",
