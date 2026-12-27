@@ -28,20 +28,21 @@ test("Oryva release walkthrough", async ({ page }) => {
   await page.getByRole("button", { name: "Finish setup" }).click();
 
   // 4. Dashboard
-  await expect(page.getByRole("heading", { name: "Hello, Reader" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Welcome back" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Set your Tamil baseline/i })).toBeVisible();
   await page.waitForTimeout(2000);
 
   // 5. Passage picker across Hindi, English, and Tamil
-  await page.getByRole("link", { name: "Start reading" }).click();
+  await page.getByRole("link", { name: "Choose your first passage" }).click();
   await expect(page.getByRole("heading", { name: "Choose a passage" })).toBeVisible();
   for (const code of ["hi", "en", "ta"]) {
     await page.getByLabel("Language").selectOption(code);
-    await expect(page.locator(`a.passage-link[lang="${code}"]`).first()).toBeVisible();
+    await expect(page.locator(`a.passage-card[lang="${code}"]`).first()).toBeVisible();
     await page.waitForTimeout(1200);
   }
 
   // 6. Tamil paragraph reading mode
-  await page.locator('a.passage-link[lang="ta"]').first().click();
+  await page.locator('a.passage-card[lang="ta"]').first().click();
   await page.getByRole("button", { name: "Start" }).click();
   await expect(page.getByTestId("passage-text")).toHaveAttribute("lang", "ta");
   await page.waitForTimeout(3500);
