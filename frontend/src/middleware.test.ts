@@ -10,7 +10,7 @@ function run(path: string, cookie?: string) {
 }
 
 describe("middleware", () => {
-  it.each(["/dashboard", "/read", "/read/en-aesop-lion-and-mouse", "/calibrate", "/activities/s1", "/settings", "/onboarding"])(
+  it.each(["/dashboard", "/read", "/read/en-aesop-lion-and-mouse", "/calibrate", "/activities/s1", "/tools/scan", "/settings", "/onboarding"])(
     "sends a visitor without a session cookie from %s to /login?next=",
     (path) => {
       const res = run(path);
@@ -44,6 +44,7 @@ describe("middleware", () => {
       "/read/:path*",
       "/calibrate/:path*",
       "/activities/:path*",
+      "/tools/:path*",
       "/settings/:path*",
       "/onboarding/:path*",
     ]);

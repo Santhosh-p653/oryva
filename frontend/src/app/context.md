@@ -9,7 +9,7 @@ Contents:
 - `robots.ts`, `sitemap.ts`: from `lib/crawl.ts`.
 - `opengraph-image.tsx`: share image (`next/og`). `icon.svg`: site icon.
 - `login/`, `register/`: sign-in pages in the public frame, noindex. Login returns to `?next=` when it is a safe path.
-- `dashboard/`, `read/` (with `[id]/`), `calibrate/`, `activities/[sessionId]/`, `settings/`, `onboarding/`: private routes. Each folder has a `layout.tsx` with its title and `noindex, nofollow`.
+- `dashboard/`, `read/` (with `[id]/`), `calibrate/`, `activities/[sessionId]/`, `tools/scan/`, `settings/`, `onboarding/`: private routes. Each folder has a `layout.tsx` with its title and `noindex, nofollow`.
 Depends on: `src/components`, `src/lib`, `content/curated/passages.json` (library, at build time).
 Used by: Next.js router.
 Rules: Pages stay thin; logic lives in components. SEO details: `docs/seo.md`.

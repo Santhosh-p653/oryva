@@ -21,6 +21,7 @@ export const config = {
     "/read/:path*",
     "/calibrate/:path*",
     "/activities/:path*",
+    "/tools/:path*",
     "/settings/:path*",
     "/onboarding/:path*",
   ],

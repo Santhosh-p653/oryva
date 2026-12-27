@@ -60,7 +60,7 @@ class ApiError(Exception):
 
 
 def test_odia_is_od_in_everywhere_except_dictate():
-    for api in ("tts", "translate", "stt_batch"):
+    for api in ("tts", "translate", "transliterate", "doc_ai", "stt_batch"):
         assert api_code(api, "or") == "od-IN"
         assert set(API_CODES[api]) == set(LANGS)
     assert api_code("dictate", "or") == "or-IN"
@@ -72,9 +72,10 @@ def test_odia_is_od_in_everywhere_except_dictate():
 
 
 def test_each_family_is_under_the_pay_as_you_go_limit():
-    payg = {"chat": 60, "open_weight": 50, "prism": 120, "tts": 150, "translate": 60, "stt_batch": 20, "dictate": 150}
+    payg = {"chat": 60, "open_weight": 50, "prism": 120, "tts": 150, "translate": 60,
+            "transliterate": 50, "stt_batch": 20, "dictate": 150}
     assert FAMILY_LIMITS == {"chat": 50, "open_weight": 45, "prism": 100, "tts": 120, "translate": 50,
-                             "stt_batch": 15, "dictate": 120}
+                             "transliterate": 45, "doc_ai": 15, "stt_batch": 15, "dictate": 120}
     assert all(FAMILY_LIMITS[f] < payg[f] for f in payg)
 
 
@@ -84,6 +85,8 @@ def test_prices_for_every_product():
     assert TOKEN_PRICING["deepseekv4.1-flash-1214"].input_per_million == 14.0
     assert product_cost_inr("tts", "bulbul:v4-flash", 1000) == pytest.approx(2.0)
     assert product_cost_inr("translate", "mayura:v1", 500) == pytest.approx(1.0)
+    assert product_cost_inr("transliterate", "transliterate", 500) == pytest.approx(1.0)
+    assert product_cost_inr("doc_ai", "doc-ai-parse", 3) == pytest.approx(1.5)
     assert product_cost_inr("stt_batch", "saaras:v4", 60) == pytest.approx(0.49)
     assert product_cost_inr("dictate", "dictate", 120) == pytest.approx(1.0)
 

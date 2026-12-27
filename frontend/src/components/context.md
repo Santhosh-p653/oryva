@@ -26,9 +26,11 @@ Contents:
 - `TranslatePanel.tsx`: translates one selected sentence into the support language (Mayura); any use marks the session assisted, which keeps it out of baselines.
 - `OralReading.tsx`: the reader reads the whole passage aloud; Saaras transcribes it in a batch job. Oral WPM is its own number and never changes silent-reading WPM or the baseline.
 - `GeneratedQuestions.tsx`: AI-drafted questions, each labelled with its model. UNREVIEWED; never part of the quiz, accuracy, Effective WPM or the baseline.
+- `ScanTransliterateTool.tsx`: stateless upload/parse (Document AI) and snippet transliteration (Transliterate) tool. Files are not saved; metrics and baselines are untouched.
+- `ScanTransliterateTool.test.tsx`: mock tests and axe check for `ScanTransliterateTool`.
 - `activities.test.tsx`: voice input, evaluation view and activity hub tests.
 - `aiProducts.test.tsx`: translate panel, listen control and generated-question tests, with axe checks.
-- `AppShell.tsx`: signed-in frame: header with logo, nav (Read `/read`, Practice `/calibrate` and activities, Progress `/dashboard`, Settings) with `aria-current`, account menu with log out, footer. Hidden in focus mode.
+- `AppShell.tsx`: signed-in frame: header with logo, nav (Read `/read`, Practice `/calibrate` and activities, Scan `/tools/scan`, Progress `/dashboard`, Settings) with `aria-current`, account menu with log out, footer. Hidden in focus mode.
 - `FocusMode.tsx`: context and `useFocusMode(on)` that hide the frame while a passage is read.
 - `FocusBar.tsx`: thin bar during reading: title, progress (words shown in RSVP, page position in paragraph), shortcut hint, Exit reading.
 - `PublicShell.tsx`: header and footer for the public and sign-in pages.

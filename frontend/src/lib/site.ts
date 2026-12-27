@@ -26,7 +26,7 @@ export function absoluteUrl(path: string, base: URL = siteUrl()): string {
 export const PUBLIC_PATHS = ["/", "/library", "/privacy"] as const;
 
 /** Signed-in app routes. Middleware sends visitors without a session cookie to /login. */
-export const PRIVATE_PATHS = ["/dashboard", "/read", "/calibrate", "/activities", "/settings", "/onboarding"] as const;
+export const PRIVATE_PATHS = ["/dashboard", "/read", "/calibrate", "/activities", "/tools", "/settings", "/onboarding"] as const;
 
 /** Mirrors COOKIE_NAME in backend/app/main.py. */
 export const SESSION_COOKIE = "oryva_session";

@@ -39,16 +39,22 @@ TOKEN_PRICING: dict[str, Pricing] = {
 }
 TTS_INR_PER_1000_CHARS = {"bulbul:v4-flash": 2.00}
 TRANSLATE_INR_PER_1000_CHARS = {"mayura:v1": 2.00}
+TRANSLITERATE_INR_PER_1000_CHARS = 2.00
+DOC_AI_PARSE_INR_PER_PAGE = 0.50
 STT_INR_PER_MINUTE = {"saaras:v4": 0.49}  # batch, billed per second
 DICTATE_INR_PER_MINUTE = 0.50
 
 
 def product_cost_inr(product: str, model: str, units: float) -> float | None:
-    """Cost of `units` of a non-token product: characters for tts/translate, seconds for stt/dictate."""
+    """Cost of `units` of a non-token product: characters for tts/translate/transliterate, pages for doc_ai, seconds for stt/dictate."""
     if product == "tts" and model in TTS_INR_PER_1000_CHARS:
         return units / 1000 * TTS_INR_PER_1000_CHARS[model]
     if product == "translate" and model in TRANSLATE_INR_PER_1000_CHARS:
         return units / 1000 * TRANSLATE_INR_PER_1000_CHARS[model]
+    if product == "transliterate":
+        return units / 1000 * TRANSLITERATE_INR_PER_1000_CHARS
+    if product == "doc_ai":
+        return units * DOC_AI_PARSE_INR_PER_PAGE
     if product == "stt_batch" and model in STT_INR_PER_MINUTE:
         return units / 60 * STT_INR_PER_MINUTE[model]
     if product == "dictate":

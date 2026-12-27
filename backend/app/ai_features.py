@@ -30,10 +30,13 @@ from starlette.concurrency import run_in_threadpool
 from . import repository as repo
 from .active_learning.service import ActivityError
 from .ai.sarvam import SarvamError, SarvamRateLimitedError
+from .ai.sarvam.doc_ai_client import DOC_AI_MODEL, SarvamDocAIClient
 from .ai.sarvam.generation_pipeline import CheckedQuestionPipeline
 from .ai.sarvam.stt_client import SarvamBatchSTTClient
 from .ai.sarvam.translate_client import MAX_CHARS as TRANSLATE_MAX_CHARS
 from .ai.sarvam.translate_client import TRANSLATE_MODEL, SarvamTranslateClient
+from .ai.sarvam.transliterate_client import MAX_CHARS as TRANSLITERATE_MAX_CHARS
+from .ai.sarvam.transliterate_client import SarvamTransliterateClient
 from .ai.sarvam.tts_client import MAX_PACE, MIN_PACE, SPEAKERS, TTS_MODEL, SarvamTTSClient
 from .ai.sarvam.usage import product_cost_inr
 from .ai_usage import BudgetExceededError, bind_user, require_budget, usage_summary
@@ -51,6 +54,13 @@ ORAL_MAX_BYTES = 20_000_000
 ORAL_MIN_MS, ORAL_MAX_MS = 5_000, 15 * 60 * 1000
 ORAL_AUDIO_TYPES = {"audio/webm": ".webm", "audio/ogg": ".ogg", "audio/wav": ".wav", "audio/x-wav": ".wav",
                     "audio/mpeg": ".mp3", "audio/mp4": ".m4a"}
+DOC_MAX_BYTES = 5_000_000
+DOC_TYPES = {
+    "application/pdf": ".pdf",
+    "image/png": ".png",
+    "image/jpeg": ".jpg",
+    "image/tiff": ".tiff",
+}
 
 
 class ListenIn(BaseModel):
@@ -67,6 +77,13 @@ class ListenFinishIn(BaseModel):
 class TranslateIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
     text: str = Field(min_length=1, max_length=TRANSLATE_MAX_CHARS)
+
+
+class TransliterateIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    text: str = Field(min_length=1, max_length=TRANSLITERATE_MAX_CHARS)
+    source_language: str = Field(min_length=2, max_length=8)
+    target_language: str = Field(min_length=2, max_length=8)
 
 
 class GenerateIn(BaseModel):
@@ -105,6 +122,8 @@ def register_ai_features(
     """Attach the routes. Tests replace the clients on `app.state` with fakes."""
     app.state.tts_client = None
     app.state.translate_client = None
+    app.state.transliterate_client = None
+    app.state.doc_ai_client = None
     app.state.stt_client = None
     app.state.limiter_ai_features = RateLimiter(limit=20, window=60)
     sink = getattr(app.state, "usage_recorder", None)
@@ -119,6 +138,16 @@ def register_ai_features(
         if app.state.translate_client is None:
             app.state.translate_client = SarvamTranslateClient(settings=settings_provider(), on_usage=sink)
         return app.state.translate_client
+
+    def transliterator() -> SarvamTransliterateClient:
+        if app.state.transliterate_client is None:
+            app.state.transliterate_client = SarvamTransliterateClient(settings=settings_provider(), on_usage=sink)
+        return app.state.transliterate_client
+
+    def doc_ai() -> SarvamDocAIClient:
+        if app.state.doc_ai_client is None:
+            app.state.doc_ai_client = SarvamDocAIClient(settings=settings_provider(), on_usage=sink)
+        return app.state.doc_ai_client
 
     def stt() -> SarvamBatchSTTClient:
         if app.state.stt_client is None:
@@ -394,6 +423,78 @@ def register_ai_features(
                 "used_fallback": result.used_fallback,
                 "reports": {m: {"valid": r.valid, "grounded": r.grounded, "prism_passed": r.prism_passed,
                                 "kept": r.kept, "error": r.error} for m, r in result.reports.items()}}
+
+    # --- stateless tools: Document AI parse + Transliterate -----------------------------------
+
+    @router.post("/api/tools/doc-parse")
+    async def parse_document(request: Request, language: str = "en",
+                             user: User = Depends(current_user), db: Session = Depends(get_db)):
+        content_type = (request.headers.get("content-type") or "").split(";")[0].strip().lower()
+        if content_type not in DOC_TYPES:
+            raise _err(415, "doc_type_unsupported", "Upload a PDF, PNG, JPEG or TIFF file.")
+        if language not in API_CODES["doc_ai"]:
+            raise _err(422, "doc_ai_language_unsupported", "Document AI is not available for this language.")
+        declared = request.headers.get("content-length")
+        if declared and declared.isdigit() and int(declared) > DOC_MAX_BYTES:
+            raise _err(413, "doc_too_large", "The file is larger than 5 MB.")
+        await run_in_threadpool(guard, db, user, product_cost_inr("doc_ai", DOC_AI_MODEL, 1) or 0.0)
+        raw = await request.body()
+        if not raw:
+            raise _err(422, "doc_empty", "The uploaded file is empty.")
+        if len(raw) > DOC_MAX_BYTES:
+            raise _err(413, "doc_too_large", "The file is larger than 5 MB.")
+        fd, path = tempfile.mkstemp(suffix=DOC_TYPES[content_type], prefix="oryva-doc-")
+        try:
+            with os.fdopen(fd, "wb") as f:
+                f.write(raw)
+            result = await run_in_threadpool(
+                lambda: doc_ai().parse_file(Path(path), language=language, content_type=content_type),
+            )
+        except (SarvamError, AINotConfiguredError, LanguageError) as err:
+            raise _sarvam_error(err) from None
+        finally:
+            try:
+                os.remove(path)  # uploaded documents are never kept
+            except OSError:
+                pass
+        return {
+            "text": result.text,
+            "language": language,
+            "language_code": result.language_code,
+            "pages": result.pages,
+            "cost_inr": result.cost_inr,
+            "truncated_for_transliterate": len(result.text) > TRANSLITERATE_MAX_CHARS,
+        }
+
+    @router.post("/api/tools/transliterate")
+    def transliterate_text(body: TransliterateIn, user: User = Depends(current_user),
+                           db: Session = Depends(get_db)):
+        src, tgt = body.source_language.strip(), body.target_language.strip()
+        if src == tgt:
+            raise _err(422, "same_language", "Choose two different languages for transliteration.")
+        if src not in API_CODES["transliterate"] or tgt not in API_CODES["transliterate"]:
+            raise _err(422, "transliterate_language_unsupported", "Transliteration is not available for this language.")
+        text = normalize(body.text).strip()
+        if not text:
+            raise _err(422, "text_empty", "Enter some text to transliterate.")
+        if len(text) > TRANSLITERATE_MAX_CHARS:
+            raise _err(422, "text_too_long", "Enter 1,000 characters or fewer.")
+        guard(db, user, product_cost_inr("transliterate", "transliterate", len(text)) or 0.0)
+        try:
+            result = transliterator().transliterate(text, source=src, target=tgt)
+        except (SarvamError, AINotConfiguredError, LanguageError) as err:
+            raise _sarvam_error(err) from None
+        except ValueError as err:
+            raise _err(422, "transliterate_invalid", str(err)) from None
+        return {
+            "text": result.text,
+            "source_language": src,
+            "target_language": tgt,
+            "source_code": result.source_code,
+            "target_code": result.target_code,
+            "characters": result.characters,
+            "cost_inr": result.cost_inr,
+        }
 
     app.include_router(router)
 
