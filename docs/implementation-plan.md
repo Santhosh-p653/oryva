@@ -14,7 +14,7 @@
 | 5 | Reverse outlining, analogy and recall, with spoken answers through **Dictate** (`/v2/dictate`) and grading by `sarvam-105b` | Built and tested against mocks. Open: golden set, live Dictate check, review. See [Phase 5 checklist](#phase-5-checklist) |
 | ADR-008 | Bulbul (listen), Mayura (translate), Saaras v4 batch (oral reading), Prism and open-weight models (checked question drafts), `ai_usage` and daily budget. Migrations `0006`, `0007` | Built and tested against mocks. Not verified live (no report in `eval/results/`). Open-weight models off for every language. See [ADR-008](adr/ADR-008-sarvam-products.md) |
 | v3.0 | Stateless **Document AI Parse** (`/doc-ai/v1/job/parse`), **Transliterate** (`/transliterate`), and official **Sarvam Voice Agents (Samvaad)** (`@sarvam/voice-agents-sdk` via server-side signed-URL proxy) on `/tools/scan`; family-feedback case study and full doc sync | Built & released (`v3.0` / `v3`, 2026-12-27); tested against mocks, live Sarvam checks pending. See [v3.0 checklist](#v30-checklist) |
-| Release Video & Dubbing | **Content Studio / Dubbing** client (`dubbing_client.py`, 12 target languages, Odia `or-IN`), `scripts/dub_demo_video.py`, `docs/demo/v3-recording-script.md`, automated 1080p Playwright + ffmpeg pipeline (`.github/workflows/release-video.yml`, `npm run video:generate`, `docs/release-video.md`) | Built in working tree (uncommitted); offline mock tests & dry-run passed, recording & live dubbing pending. See [Release video & Dubbing checklist](#release-video-and-dubbing-checklist) |
+| Release Video & Dubbing | **Content Studio / Dubbing** client (`dubbing_client.py`, 12 target languages, Odia `or-IN`), `scripts/dub_demo_video.py`, `docs/demo/v3-recording-script.md`, automated 1080p Playwright + ffmpeg pipeline (`.github/workflows/release-video.yml`, `npm run video:generate`, `docs/release-video.md`), and **Bulbul TTS English + Tamil narration** (`scripts/narrate_release_video.py`) | **Implemented & verified live on `v4`** (run `52148212961`, 2026-12-27): 1080p MP4s with real English & Tamil Bulbul audio + `.srt` captions uploaded to GitHub Release `v4`. Content Studio Dubbing API remains mock-tested. See [Release video & Dubbing checklist](#release-video-and-dubbing-checklist) |
 | 6 | Guided pace and controlled comparisons | Not started |
 | 7 | Analytics and personalization | Not started |
 | 8 | Hardening and deployment | CI & Docker workflows active on GitHub Actions (backend/frontend CI passed; `frontend/Dockerfile` fixed in `196d235` for the `node@26` peer shim). See [deployment.md](deployment.md) |
@@ -156,18 +156,27 @@ Released on `master` (tag `v3.0`, commit `196d235`; docs synced in `5791fdd`, 20
 
 ## Release video and Dubbing checklist
 
-Prepared 2026-12-27 (in working tree, not yet committed). Guides: [docs/release-video.md](release-video.md), [docs/demo/v3-recording-script.md](demo/v3-recording-script.md).
+Shipped on `master` and tagged **`v4`** (2026-12-27). Guides: [docs/release-video.md](release-video.md), [docs/demo/v3-recording-script.md](demo/v3-recording-script.md).
 
-- [x] `backend/app/ai/sarvam/dubbing_client.py`: official `sarvamai` 0.1.52 `client.dubbing` wrapper (`create`, `upload`, `start`, `get_live_status`, `get_export_status`), 12 target languages (Odia `or-IN`, Assamese `as-IN`), `video`/`audio`/`srt` exports, limiter (`dubbing: 10`), pricing (`₹40/min/lang`)
-- [x] `scripts/dub_demo_video.py`: English (`en-IN`) + Tamil (`ta-IN`) dubbing, `--all-subtitles` SRT export for all 12 languages, `--dry-run`, `--max-inr`, interactive prompt, and `--yes` for explicit CI opt-in
+### Implemented & verified
+- [x] `backend/app/ai/sarvam/dubbing_client.py`: official `sarvamai` 0.1.52 `client.dubbing` wrapper (`create`, `upload`, `start`, `get_live_status`, `get_export_status`), 12 target languages (Odia `or-IN`, Assamese `as-IN`), `video`/`audio`/`srt` exports, limiter (`dubbing: 10`), pricing (`₹40/min/lang`) — mock-tested
+- [x] `scripts/dub_demo_video.py`: English (`en-IN`) + Tamil (`ta-IN`) dubbing, `--all-subtitles` SRT export for all 12 languages, `--dry-run`, `--max-inr`, interactive prompt, and `--yes` — mock-tested
 - [x] `docs/demo/v3-recording-script.md` & `docs/demo/subtitles/context.md`: ~90 s script, English narration, Tamil reference narration, all-12 subtitle checklist, Windows commands
-- [x] `frontend/playwright.release.config.ts` & `frontend/e2e/release.spec.ts`: deterministic 1920×1080 walkthrough (no secrets, no real user data, no live AI calls)
-- [x] `scripts/generate_release_video.mjs` & `npm --prefix frontend run video:generate`: encodes 1080p MP4 (`libx264`, `yuv420p`, `+faststart`, embedded English `.srt`), optional `--dub-tamil` stage
-- [x] `.github/workflows/release-video.yml`: `v*` tags + `workflow_dispatch`, concurrency protection, backend + production frontend startup, artifact upload (`videos/output/`), Release asset attachment, optional Tamil dubbing via `secrets.SARVAM_API_KEY`
-- [x] Offline mock tests: `backend/tests/test_dubbing.py` (3/3 passed), `node scripts/generate_release_video.mjs --tag v3.0 --dry-run` (exit 0), `frontend tsc --noEmit` (exit 0)
-- [ ] Record tomorrow's `v3.0` demo video with voiceover, review English + Tamil dubs & all 12 `.srt` files
-- [ ] Validate `.github/workflows/release-video.yml` on GitHub Actions on the next `v*` tag or `workflow_dispatch`
-- [ ] Commit and push these working-tree changes to `origin/master`
+- [x] `frontend/playwright.release.config.ts` & `frontend/e2e/release.spec.ts`: deterministic 1920×1080 walkthrough (no secrets, no real user data, no live AI calls) — verified live in GH Actions
+- [x] `scripts/generate_release_video.mjs` & `npm --prefix frontend run video:generate`: encodes 1080p MP4 (`libx264`, `yuv420p`, `+faststart`, embedded English `.srt`) — verified live in GH Actions
+- [x] `scripts/narrate_release_video.py` & `.github/workflows/release-video.yml`: generates **English (`aparna_en_edtech`) and Tamil (`gokul_ta_narration`) Bulbul TTS (`bulbul:v4-flash`) voiceovers**, muxes AAC audio + embedded `.srt` captions, uploads artifacts, and attaches all 4 assets to GitHub Release `v4` — **verified live** (run `52148212961`, 2026-12-27)
+- [x] Offline mock tests: `backend/tests/test_dubbing.py` (3/3 passed) and `backend/tests/test_narrate_release.py` (1/1 passed)
+- [x] Committed and pushed to `origin/master` and tagged `v4`
+
+### Not implemented yet (next implementation)
+- [ ] **Longer, deeper release video:** extend `frontend/e2e/release.spec.ts` and `scripts/narrate_release_video.py` so **each major feature gets at least 10 seconds** of walkthrough and detailed narration (currently ~26 s total, which ends quickly)
+- [ ] **English male voice for release video:** look up the exact male English `bulbul:v4-flash` persona ID in Sarvam docs / SDK and switch the `en` narration speaker from `aparna_en_edtech`
+- [ ] **More narrated video languages:** add narration scripts and `.srt` cues for additional Indian languages (`hi`, `te`, `kn`, `ml`, `bn`, `mr`, `gu`, `pa`, `or`) using the existing `--languages` flag and `SPEAKERS` map
+- [ ] Owner live verification of remaining Sarvam products (Document AI, Transliterate, Samvaad `Conversatio-d666aaff-42b8`, Mayura, Saaras batch, Prism, Dictate, and Content Studio Dubbing API)
+- [ ] Optional manual voiceover recording + Content Studio dubbing for all 12 `.srt` subtitle tracks
+- [ ] Phases 6 (guided pace & controlled comparisons) and 7 (analytics & personalization)
+- [ ] Save parsed Document AI text as personal passages with quizzes, and add RAG/knowledge-base retrieval
+- [ ] Native-speaker review of the 27 passages in the 9 newer Indian languages
 
 ## Known technical debt
 

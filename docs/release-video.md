@@ -6,8 +6,14 @@ Oryva includes an automated, deterministic **1080p MP4** release-video pipeline 
 - [frontend/playwright.release.config.ts](../frontend/playwright.release.config.ts) — 1920×1080 Playwright config (Chromium in CI, installed Edge locally).
 - [frontend/e2e/release.spec.ts](../frontend/e2e/release.spec.ts) — deterministic walkthrough (home → register fake user → Tamil onboarding → dashboard → HI/EN/TA picker → Tamil paragraph reading → `/tools/scan` Document AI, Transliterate & Samvaad UI → library).
 - [scripts/generate_release_video.mjs](../scripts/generate_release_video.mjs) — encodes `videos/output/oryva-release-<tag>.mp4` (`libx264`, `yuv420p`, `+faststart`, embedded English `.srt`), and optionally triggers Tamil dubbing.
-- [scripts/dub_demo_video.py](../scripts/dub_demo_video.py) — official `sarvamai` Dubbing API wrapper (supports `--dry-run`, `--max-inr`, interactive confirmation, `--yes` for CI, EN/TA dubbing, and all 12 SRT subtitle languages).
-- [.github/workflows/release-video.yml](../.github/workflows/release-video.yml) — tag-triggered GitHub Actions workflow with concurrency protection, artifact upload, and Release asset attachment.
+- [scripts/narrate_release_video.py](../scripts/narrate_release_video.py) — synthesizes **English (`en-IN`) and Tamil (`ta-IN`) Bulbul TTS (`bulbul:v4-flash`) voiceovers**, muxes AAC audio + embedded captions, and outputs `oryva-release-<tag>.mp4` and `oryva-release-<tag>.ta-IN.mp4` (verified live on **`v4`**, run `52148212961`).
+- [scripts/dub_demo_video.py](../scripts/dub_demo_video.py) — official `sarvamai` Dubbing API wrapper for voice-cloned dubbing of recorded narration (supports `--dry-run`, `--max-inr`, interactive confirmation, `--yes` for CI, EN/TA dubbing, and all 12 SRT subtitle languages).
+- [.github/workflows/release-video.yml](../.github/workflows/release-video.yml) — tag-triggered GitHub Actions workflow with concurrency protection, Bulbul EN+TA narration, artifact upload, and Release asset attachment.
+
+## Next planned video improvements
+- Extend `release.spec.ts` and narration so **each feature gets ≥10 seconds** of deeper explanation (current `v4` video is ~26 s).
+- Switch the **English** narration voice to a male `bulbul:v4-flash` persona on the next tag.
+- Add narration scripts and `.srt` cues for additional Indian languages (`--languages` already supports Oryva's 11-language `SPEAKERS` map).
 
 ## Local execution
 Prerequisites: running backend (`scripts/demo_server.py` or `uvicorn`), running frontend (`npm run build && npm run start`), and `ffmpeg` on `PATH`.
