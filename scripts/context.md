@@ -6,6 +6,8 @@ Contents:
 - `verify_sarvam_languages.py`: the user runs it to probe `sarvam-105b` chat support per language (one request each, asks first, changes no files, prints which registry entries to mark verified). Tested against mocks, and run once by the owner with a real key on 2026-12-26: all 11 languages passed (568 tokens).
 - `verify_sarvam.py` product flags: `--open-weight`, `--prism`, `--tts`, `--stt WAV`, `--translate`. Each has its own call and rupee cap and asks first. Tested against mocks; no owner run recorded here yet.
 - `verify_sarvam_dictate.py`: the user runs it to check Dictate with one short WAV clip. Tested against mocks.
+- `dub_demo_video.py`: owner-run Content Studio / Dubbing script to dub the demo video into English (`en-IN`) and Tamil (`ta-IN`) and export `.srt` subtitles for all 12 supported languages. Asks before sending (or `--yes` for explicit CI opt-in), enforces `--max-inr`, supports `--dry-run`, never prints the key or signed URLs.
+- `generate_release_video.mjs`: encodes raw Playwright `.webm` recordings into 1080p MP4 with soft English `.srt` captions under `videos/output/` and optionally invokes `dub_demo_video.py --yes` for Tamil dubbing (`npm --prefix frontend run video:generate`).
 - `demo_server.py`: starts the backend for recording the demo video: fresh SQLite database, migrations, at most 10 Sarvam calls, no retries, stops after any 402 or 429, logs only status and token counts. See [`docs/demo/context.md`](../docs/demo/context.md).
 Depends on: `backend/app/config.py`, `backend/app/ai/sarvam/`, `backend/app/languages/`.
 Used by: the user.

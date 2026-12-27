@@ -21,6 +21,7 @@ from collections.abc import Callable
 #   transliterate /transliterate              limit 50   -> 45 (shared with Language ID)
 #   doc_ai        /doc-ai/v1 (incl. poll)     dashboard  -> 15 (conservative until confirmed)
 #   samvaad       signed URL proxy            dashboard  -> 30 (conservative until confirmed)
+#   dubbing       /dubbing/jobs (incl. poll)  dashboard  -> 10 (conservative until confirmed)
 #   stt_batch     batch STT jobs (incl. poll) limit 20   -> 15
 #   dictate       Dictate clip                limit 150  -> 120
 FAMILY_LIMITS: dict[str, int] = {
@@ -32,6 +33,7 @@ FAMILY_LIMITS: dict[str, int] = {
     "transliterate": 45,
     "doc_ai": 15,
     "samvaad": 30,
+    "dubbing": 10,
     "stt_batch": 15,
     "dictate": 120,
 }

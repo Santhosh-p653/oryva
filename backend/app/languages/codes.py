@@ -33,6 +33,23 @@ _BCP47: dict[str, str] = {
     "or": "od-IN",  # Odia: od-IN here, or-IN on Dictate
 }
 
+# Sarvam Content Studio / Dubbing supports 12 target languages. Note: Odia uses `or-IN` (same as Dictate,
+# NOT `od-IN`) and Assamese (`as-IN`) is supported in Dubbing even though Oryva stores 11 reading languages.
+DUBBING_CODES: dict[str, str] = {
+    "en": "en-IN",
+    "hi": "hi-IN",
+    "bn": "bn-IN",
+    "ta": "ta-IN",
+    "te": "te-IN",
+    "kn": "kn-IN",
+    "ml": "ml-IN",
+    "mr": "mr-IN",
+    "gu": "gu-IN",
+    "pa": "pa-IN",
+    "or": "or-IN",
+    "as": "as-IN",
+}
+
 API_CODES: dict[str, dict[str, str]] = {
     "tts": dict(_BCP47),
     "translate": dict(_BCP47),
@@ -40,6 +57,7 @@ API_CODES: dict[str, dict[str, str]] = {
     "doc_ai": dict(_BCP47),
     "stt_batch": dict(_BCP47),
     "dictate": {k: DICTATE_CODES[k] for k in _BCP47},
+    "dubbing": dict(DUBBING_CODES),
 }
 
 NO_CODE_APIS = frozenset({"chat", "prism"})

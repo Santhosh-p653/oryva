@@ -2,7 +2,9 @@
 Purpose: The demo video linked from the README, and how to record it again.
 Contents:
 - `oryva-demo.webm`: 20-second demo, 1280×720, no audio. Fake user. Register, onboarding (Tamil, serif, larger text), dashboard with a baseline row for all 11 languages, passage picker switching Hindi, English and Tamil, a Tamil passage page. Page loading trimmed; plays at about 1.8× speed. No AI step.
-- `output/`: raw Playwright recordings and the trimmed copy. Ignored by git; not committed.
+- `v3-recording-script.md`: shot-by-shot `v3.0` recording script (~90 s), English narration, Tamil reference narration, all-12 subtitle checklist, and tomorrow's step-by-step commands.
+- `subtitles/`: planned destination for exported `.srt` subtitle files in all 12 Sarvam Dubbing languages (see its `context.md`).
+- `output/`: raw Playwright recordings, dubbed videos, and the trimmed copy. Ignored by git; not committed.
 Recorded: 2026-12-26 with `frontend/e2e/short.spec.ts`, Microsoft Edge 159.0.4402.78 (Playwright channel `msedge`), `@playwright/test` 1.66.1. That run made no Sarvam calls. One earlier failed full-flow run made 1 call (489 prompt and 4000 completion tokens).
 
 ## Re-record (Windows, cmd)

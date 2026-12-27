@@ -6,6 +6,7 @@ Contents:
 - `decisions_client.py`: Sarvam Prism (`sarvam-prism`), calibrated yes/no answers through `POST /v2/systemone`.
 - `dictate_client.py`: Dictate, a short audio clip to text (`POST /v2/dictate`), for voice answers.
 - `doc_ai_client.py`: Document AI parse (`POST /doc-ai/v1/job/parse`, poll status, ordered block text), stateless document extraction.
+- `dubbing_client.py`: Sarvam Content Studio / Dubbing client (`client.dubbing`: create, upload, start, poll `get_live_status`, `get_export_status`), 12 target languages (Odia `or-IN`), video/audio/SRT exports.
 - `errors.py`: `SarvamError` and its subclasses. Messages hold only status, code and request id.
 - `evaluation.py`: grounded feedback on active-learning answers and key-idea drafting, on `sarvam-105b` (ADR-007).
 - `generation_pipeline.py`: checked quiz-question drafting with `sarvam-105b` and open-weight models; evidence must be in the passage, then a Prism check (P(yes) >= 0.9).

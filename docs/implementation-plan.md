@@ -13,7 +13,8 @@
 | 4 | Sarvam question generation with **Token Factory** (`sarvam-105b` on `/v2/chat/completions`) | Done (owner, 2026-12-26). See Phase 0 checklist and [ADR-006](adr/ADR-006-multilingual-generation.md) |
 | 5 | Reverse outlining, analogy and recall, with spoken answers through **Dictate** (`/v2/dictate`) and grading by `sarvam-105b` | Built and tested against mocks. Open: golden set, live Dictate check, review. See [Phase 5 checklist](#phase-5-checklist) |
 | ADR-008 | Bulbul (listen), Mayura (translate), Saaras v4 batch (oral reading), Prism and open-weight models (checked question drafts), `ai_usage` and daily budget. Migrations `0006`, `0007` | Built and tested against mocks. Not verified live (no report in `eval/results/`). Open-weight models off for every language. See [ADR-008](adr/ADR-008-sarvam-products.md) |
-| v3.0 | Stateless **Document AI Parse** (`/doc-ai/v1/job/parse`), **Transliterate** (`/transliterate`), and official **Sarvam Voice Agents (Samvaad)** (`@sarvam/voice-agents-sdk` via server-side signed-URL proxy) on `/tools/scan`; family-feedback case study and full doc sync | Built & released (`v3.0`, 2026-12-27); tested against mocks, live Sarvam checks pending. See [v3.0 checklist](#v30-checklist) |
+| v3.0 | Stateless **Document AI Parse** (`/doc-ai/v1/job/parse`), **Transliterate** (`/transliterate`), and official **Sarvam Voice Agents (Samvaad)** (`@sarvam/voice-agents-sdk` via server-side signed-URL proxy) on `/tools/scan`; family-feedback case study and full doc sync | Built & released (`v3.0` / `v3`, 2026-12-27); tested against mocks, live Sarvam checks pending. See [v3.0 checklist](#v30-checklist) |
+| Release Video & Dubbing | **Content Studio / Dubbing** client (`dubbing_client.py`, 12 target languages, Odia `or-IN`), `scripts/dub_demo_video.py`, `docs/demo/v3-recording-script.md`, automated 1080p Playwright + ffmpeg pipeline (`.github/workflows/release-video.yml`, `npm run video:generate`, `docs/release-video.md`) | Built in working tree (uncommitted); offline mock tests & dry-run passed, recording & live dubbing pending. See [Release video & Dubbing checklist](#release-video-and-dubbing-checklist) |
 | 6 | Guided pace and controlled comparisons | Not started |
 | 7 | Analytics and personalization | Not started |
 | 8 | Hardening and deployment | CI & Docker workflows active on GitHub Actions (backend/frontend CI passed; `frontend/Dockerfile` fixed in `196d235` for the `node@26` peer shim). See [deployment.md](deployment.md) |
@@ -152,6 +153,21 @@ Released on `master` (tag `v3.0`, commit `196d235`; docs synced in `5791fdd`, 20
 - [ ] Owner live verification of Document AI, Transliterate, and Samvaad (`Conversatio-d666aaff-42b8`) with real credentials in local `.env`
 - [ ] Verify final `v3.0` / `196d235` Docker GHCR build finished green on GitHub Actions
 - [ ] Future: save parsed documents as personal passages, add comprehension quizzes on uploaded docs, and add RAG/knowledge-base retrieval
+
+## Release video and Dubbing checklist
+
+Prepared 2026-12-27 (in working tree, not yet committed). Guides: [docs/release-video.md](release-video.md), [docs/demo/v3-recording-script.md](demo/v3-recording-script.md).
+
+- [x] `backend/app/ai/sarvam/dubbing_client.py`: official `sarvamai` 0.1.52 `client.dubbing` wrapper (`create`, `upload`, `start`, `get_live_status`, `get_export_status`), 12 target languages (Odia `or-IN`, Assamese `as-IN`), `video`/`audio`/`srt` exports, limiter (`dubbing: 10`), pricing (`₹40/min/lang`)
+- [x] `scripts/dub_demo_video.py`: English (`en-IN`) + Tamil (`ta-IN`) dubbing, `--all-subtitles` SRT export for all 12 languages, `--dry-run`, `--max-inr`, interactive prompt, and `--yes` for explicit CI opt-in
+- [x] `docs/demo/v3-recording-script.md` & `docs/demo/subtitles/context.md`: ~90 s script, English narration, Tamil reference narration, all-12 subtitle checklist, Windows commands
+- [x] `frontend/playwright.release.config.ts` & `frontend/e2e/release.spec.ts`: deterministic 1920×1080 walkthrough (no secrets, no real user data, no live AI calls)
+- [x] `scripts/generate_release_video.mjs` & `npm --prefix frontend run video:generate`: encodes 1080p MP4 (`libx264`, `yuv420p`, `+faststart`, embedded English `.srt`), optional `--dub-tamil` stage
+- [x] `.github/workflows/release-video.yml`: `v*` tags + `workflow_dispatch`, concurrency protection, backend + production frontend startup, artifact upload (`videos/output/`), Release asset attachment, optional Tamil dubbing via `secrets.SARVAM_API_KEY`
+- [x] Offline mock tests: `backend/tests/test_dubbing.py` (3/3 passed), `node scripts/generate_release_video.mjs --tag v3.0 --dry-run` (exit 0), `frontend tsc --noEmit` (exit 0)
+- [ ] Record tomorrow's `v3.0` demo video with voiceover, review English + Tamil dubs & all 12 `.srt` files
+- [ ] Validate `.github/workflows/release-video.yml` on GitHub Actions on the next `v*` tag or `workflow_dispatch`
+- [ ] Commit and push these working-tree changes to `origin/master`
 
 ## Known technical debt
 

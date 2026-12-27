@@ -39,4 +39,5 @@ Thumbs.db
 
 # Demo recordings (docs/demo/context.md). Not committed.
 docs/demo/output/
+videos/output/
 frontend/test-results/

@@ -10,6 +10,7 @@ Contents:
 - `ui-style-guide.md`: components, layout, accessibility.
 - `implementation-plan.md`: phases and checklists.
 - `deployment.md`: CI, GHCR images, how to run them.
+- `release-video.md`: automated 1080p release-video pipeline, optional Sarvam Tamil dubbing, GitHub Secrets, and tag-trigger guide.
 - `adr/`: decision records (001 to 008).
 - `demo/`: the README demo video and how to re-record it.
 Depends on: nothing.
