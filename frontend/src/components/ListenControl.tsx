@@ -36,6 +36,29 @@ export function ListenControl({ load, label }: Props) {
     }
   }
 
+  // Start playback once <audio> is mounted for the current chunk, and only while playing is true, so a
+  // Pause always wins. Pace is left out of the dependencies: changing it must not restart playback; the
+  // effect above already applies it.
+  useEffect(() => {
+    const el = audio.current;
+    if (!playing || !el) return;
+    el.playbackRate = pace;
+    const failed = () => {
+      stopClock();
+      setPlaying(false);
+      setStatus("Press Play to start the audio.");
+    };
+    let started: Promise<void> | undefined;
+    try {
+      started = el.play();
+    } catch {
+      failed();
+      return;
+    }
+    void started?.catch(failed);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [playing, source, index]);
+
   async function play() {
     setStatus("");
     let current = source;
@@ -55,7 +78,6 @@ export function ListenControl({ load, label }: Props) {
     setPlaying(true);
     startedAt.current = performance.now();
     setStatus("Playing");
-    requestAnimationFrame(() => void audio.current?.play().catch(() => setStatus("Press Play to start the audio.")));
   }
 
   function pause() {
@@ -67,8 +89,7 @@ export function ListenControl({ load, label }: Props) {
 
   function ended() {
     if (source && index + 1 < source.chunks) {
-      setIndex(index + 1);
-      requestAnimationFrame(() => void audio.current?.play());
+      setIndex(index + 1); // playing stays true, so the effect above plays the next chunk
       return;
     }
     stopClock();

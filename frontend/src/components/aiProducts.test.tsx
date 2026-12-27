@@ -84,6 +84,64 @@ describe("ListenControl", () => {
     expect(play).toHaveBeenCalled();
     await expectNoAxeViolations(container);
   });
+
+  // The spies above are not restored by the file's afterEach, so start each new test from fresh counts.
+  afterEach(() => vi.restoreAllMocks());
+
+  it("plays once after the first click, and not again after Pause until Listen is pressed", async () => {
+    const play = vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue(undefined);
+    vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => undefined);
+    const load = vi.fn().mockResolvedValue({ audio_key: "a".repeat(64), chunks: 2 });
+    render(<ListenControl label="Listen to this passage" load={load} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Listen to this passage" }));
+    await screen.findByRole("button", { name: "Pause" });
+    expect(play).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByRole("button", { name: "Pause" }));
+    await screen.findByRole("button", { name: "Listen to this passage" });
+    // Give any queued frame or microtask the chance to run; none may start playback.
+    await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+    expect(play).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByRole("button", { name: "Listen to this passage" }));
+    await screen.findByRole("button", { name: "Pause" });
+    expect(play).toHaveBeenCalledTimes(2);
+    expect(load).toHaveBeenCalledTimes(1);
+  });
+
+  it("goes back to the Listen button when the browser refuses to play", async () => {
+    vi.spyOn(HTMLMediaElement.prototype, "play").mockRejectedValue(new Error("NotAllowedError"));
+    vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => undefined);
+    const load = vi.fn().mockResolvedValue({ audio_key: "a".repeat(64), chunks: 1 });
+    render(<ListenControl label="Listen to this passage" load={load} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Listen to this passage" }));
+    expect(await screen.findByText("Press Play to start the audio.")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Listen to this passage" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Pause" })).toBeNull();
+  });
+
+  it("plays the next chunk when one ends, and reports Finished after the last", async () => {
+    const play = vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue(undefined);
+    vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => undefined);
+    const load = vi.fn().mockResolvedValue({ audio_key: "a".repeat(64), chunks: 2 });
+    const { container } = render(<ListenControl label="Listen to this passage" load={load} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Listen to this passage" }));
+    await screen.findByRole("button", { name: "Pause" });
+    const audio = container.querySelector("audio")!;
+    expect(audio.getAttribute("src")).toBe(`/api/audio/${"a".repeat(64)}/0`);
+    expect(play).toHaveBeenCalledTimes(1);
+
+    fireEvent.ended(audio);
+    await waitFor(() => expect(audio.getAttribute("src")).toBe(`/api/audio/${"a".repeat(64)}/1`));
+    await waitFor(() => expect(play).toHaveBeenCalledTimes(2));
+
+    fireEvent.ended(audio);
+    expect(await screen.findByText("Finished")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Listen to this passage" })).toBeTruthy();
+  });
 });
 
 describe("GeneratedQuestions", () => {
