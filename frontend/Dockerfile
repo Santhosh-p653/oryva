@@ -11,10 +11,15 @@ RUN npm ci
 
 COPY frontend/next.config.mjs frontend/tsconfig.json ./
 COPY frontend/src ./src
+# /library is prerendered from the curated passages (src/lib/libraryData.ts reads ../content at build time).
+COPY content/curated/passages.json /content/curated/passages.json
 
 # next.config.mjs bakes the /api rewrite target into the build, so it must be known here.
 ARG ORYVA_BACKEND_URL=http://backend:8000
 ENV ORYVA_BACKEND_URL=${ORYVA_BACKEND_URL}
+# Canonical URLs, Open Graph and the sitemap use this (docs/seo.md). Empty means http://localhost:3000.
+ARG NEXT_PUBLIC_SITE_URL=
+ENV NEXT_PUBLIC_SITE_URL=${NEXT_PUBLIC_SITE_URL}
 RUN npm run build
 
 FROM node:22-slim

@@ -28,8 +28,18 @@ Contents:
 - `GeneratedQuestions.tsx`: AI-drafted questions, each labelled with its model. UNREVIEWED; never part of the quiz, accuracy, Effective WPM or the baseline.
 - `activities.test.tsx`: voice input, evaluation view and activity hub tests.
 - `aiProducts.test.tsx`: translate panel, listen control and generated-question tests, with axe checks.
-Depends on: `src/lib`.
+- `AppShell.tsx`: signed-in frame: header with logo, nav (Read `/read`, Practice `/calibrate` and activities, Progress `/dashboard`, Settings) with `aria-current`, account menu with log out, footer. Hidden in focus mode.
+- `FocusMode.tsx`: context and `useFocusMode(on)` that hide the frame while a passage is read.
+- `FocusBar.tsx`: thin bar during reading: title, progress (words shown in RSVP, page position in paragraph), shortcut hint, Exit reading.
+- `PublicShell.tsx`: header and footer for the public and sign-in pages.
+- `Logo.tsx`: wordmark with a decorative mark.
+- `Skeleton.tsx`: `PageSkeleton` and `SectionSkeleton` placeholders with a hidden "Loading" status.
+- `DashboardHome.tsx`: next-step card (calibrate or continue), last 5 readings, baselines.
+- `LibraryBrowser.tsx`: library filters (length, source) from the query string and the passage list with anchors.
+- `JsonLd.tsx`: escaped JSON-LD script tag.
+- `ux.test.tsx`: keyboard shortcuts, focus bar, passage cards, dashboard next step, public pages (headings, JSON-LD, axe).
+Depends on: `src/lib`, `lucide-react` (icons).
 Used by: `src/app`.
-Rules: Every control labelled; errors linked with `aria-describedby`.
-Status: Phases 1 to 5 and the Sarvam product UI built.
+Rules: Every control labelled; errors linked with `aria-describedby`. Icons are `aria-hidden` and sit beside a text label.
+Status: Phases 1 to 5, the Sarvam product UI and the frontend UX pass (2026-12-27) built.
 Last updated: 2026-12-27.

@@ -6,7 +6,8 @@ import { DEFAULT_SETTINGS } from "@/lib/settings";
 
 const push = vi.fn();
 const replace = vi.fn();
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push, replace }) }));
+// RequireAuth now renders the app frame (AppShell), which reads the current path.
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push, replace }), usePathname: () => "/dashboard" }));
 vi.mock("next/link", () => ({
   default: ({ href, children, ...rest }: { href: string; children: ReactNode }) => (
     <a href={href} {...rest}>
@@ -86,6 +87,17 @@ describe("AuthForm", () => {
     expect(push).not.toHaveBeenCalled();
   });
 
+  it("returns to the requested page after login", async () => {
+    fetchMock
+      .mockReturnValueOnce(json({ id: "1", email: "a@example.com" }))
+      .mockReturnValueOnce(json({ ...DEFAULT_SETTINGS, onboarding_completed: true }));
+    render(<AuthForm mode="login" nextPath="/read/p1?mode=rsvp" />);
+    fireEvent.change(screen.getByLabelText("Email address"), { target: { value: "a@example.com" } });
+    fireEvent.change(screen.getByLabelText("Password"), { target: { value: "correct-horse-battery" } });
+    fireEvent.click(screen.getByRole("button", { name: "Log in" }));
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/read/p1?mode=rsvp"));
+  });
+
   it("stores nothing in local or session storage", async () => {
     fetchMock.mockReturnValueOnce(json({ id: "1", email: "a@example.com" })).mockReturnValueOnce(json({ ...DEFAULT_SETTINGS, onboarding_completed: true }));
     render(<AuthForm mode="login" />);
@@ -109,6 +121,37 @@ describe("RequireAuth", () => {
     render(<RequireAuth>{() => <p>secret page</p>}</RequireAuth>);
     await waitFor(() => expect(replace).toHaveBeenCalledWith("/login"));
     expect(screen.queryByText("secret page")).toBeNull();
+  });
+
+  it("shows a loading skeleton with a status message instead of a blank screen", () => {
+    fetchMock.mockImplementation(() => new Promise(() => undefined));
+    render(<RequireAuth>{() => <p>secret page</p>}</RequireAuth>);
+    expect(screen.getByRole("status").textContent).toBe("Loading");
+    expect(screen.queryByText("secret page")).toBeNull();
+  });
+
+  it("wraps signed-in pages in the app frame and marks the current page", async () => {
+    fetchMock.mockImplementation((url: string) =>
+      url.endsWith("/me") ? json({ id: "1", email: "a@example.com" }) : json(DEFAULT_SETTINGS),
+    );
+    const { container } = render(
+      <RequireAuth>
+        {() => (
+          <main>
+            <h1>Page</h1>
+          </main>
+        )}
+      </RequireAuth>,
+    );
+    await screen.findByText("Page");
+    const nav = screen.getByRole("navigation", { name: "Main" });
+    const current = nav.querySelector('[aria-current="page"]');
+    expect(current?.textContent).toBe("Progress");
+    for (const label of ["Read", "Practice", "Progress", "Settings"]) {
+      expect(screen.getByRole("link", { name: label })).toBeTruthy();
+    }
+    expect(screen.getByText("Account")).toBeTruthy();
+    await expectNoAxeViolations(container);
   });
 
   it("renders content for a signed-in user and applies the theme", async () => {

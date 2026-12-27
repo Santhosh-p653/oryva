@@ -43,6 +43,11 @@ export function ReadingResultCard({ result, onAgain }: { result: ReadingResult; 
       ) : (
         <p className="hint">Measured from the words shown and the time they were on screen.</p>
       )}
+      {result.assisted ? (
+        <p className="badge" data-testid="reading-assisted">
+          Assisted reading: you used translation, so this result is not compared with or used for your baseline.
+        </p>
+      ) : null}
       <div className="next-action">
         <Link href={`/activities/${encodeURIComponent(result.id)}`} className="btn primary">
           <Lightbulb size={20} strokeWidth={1.75} aria-hidden="true" />

@@ -1,6 +1,6 @@
 # frontend
 Purpose: Next.js (App Router) web app.
-Contents: `Dockerfile` (see `docs/deployment.md`), `package.json`, `package-lock.json`, `tsconfig.json`, `next.config.mjs` (forwards `/api` to the backend; proxy timeout 120 s because AI requests can take over 30 s), `vitest.config.ts`, `playwright.config.ts` (demo recording only, see [`docs/demo/context.md`](../docs/demo/context.md)), `src/`, `e2e/`. Generated and not committed: `next-env.d.ts`, `tsconfig.tsbuildinfo`.
+Contents: `Dockerfile` (see `docs/deployment.md`; copies `content/curated/passages.json` for `/library`), `package.json` (`dev` uses Turbopack; icons from `lucide-react`), `src/middleware.ts` (sends visitors without a session cookie from app routes to `/login?next=`) and `src/middleware.test.ts`, `package-lock.json`, `tsconfig.json`, `next.config.mjs` (forwards `/api` to the backend; proxy timeout 120 s because AI requests can take over 30 s), `vitest.config.ts`, `playwright.config.ts` (demo recording only, see [`docs/demo/context.md`](../docs/demo/context.md)), `src/`, `e2e/`. Generated and not committed: `next-env.d.ts`, `tsconfig.tsbuildinfo`.
 Layout: `src/app/` routes, `src/components/` UI, `src/lib/` API clients, settings, validation, contrast helpers, `e2e/` Playwright demo scripts.
 Run: `npm install`, then `npm run dev` (port 3000).
 Test: `npm test` (vitest, jsdom, Testing Library, axe-core). Last run 2026-12-26: 77 passed. `tsc --noEmit`: clean (2026-12-26). The ADR-008 component tests (`aiProducts.test.tsx`) were added after that run and have not been run by me.

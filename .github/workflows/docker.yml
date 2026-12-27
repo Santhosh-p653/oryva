@@ -78,7 +78,9 @@ jobs:
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           # The frontend bakes the /api proxy target into the build. This is the compose service name.
+          # NEXT_PUBLIC_SITE_URL comes from the repository variable ORYVA_SITE_URL (docs/seo.md); empty is allowed.
           build-args: |
             ORYVA_BACKEND_URL=http://backend:8000
+            NEXT_PUBLIC_SITE_URL=${{ vars.ORYVA_SITE_URL }}
           cache-from: type=gha,scope=${{ matrix.service }}
           cache-to: type=gha,scope=${{ matrix.service }},mode=max

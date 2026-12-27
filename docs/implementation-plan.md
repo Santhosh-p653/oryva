@@ -117,6 +117,22 @@ Spec: `.kiro/specs/phase-5-active-learning/` (owner approved D1 to D6, 2026-12-2
 - [ ] `context.md` for `backend/app/active_learning/` and the new frontend files in `components/` and `lib/` context files
 - [ ] Not verifiable by the agent: real Sarvam calls for evaluation and Dictate, a real microphone, screen-reader behaviour
 
+## Frontend UX and SEO
+
+Branch `feat/frontend-ux` (2026-12-27). Tokens in [design-guide.md](design-guide.md), layout rules in [ui-style-guide.md](ui-style-guide.md), URLs and indexing in [seo.md](seo.md). Frontend only; no backend changes.
+
+- [x] Performance: `next dev --turbopack`; `middleware.ts` redirect to `/login?next=`; skeletons in RequireAuth and the main pages; `next/dynamic` for RsvpReader, OralReading, ListenControl (PassageListen) and the activity hub (VoiceInput); Inter through `next/font` with an adjusted fallback
+- [x] Design tokens: warmer neutrals, larger heading scale, card shadows, one hero gradient, dark mode kept, `lucide-react` icons at 20 and 24px. New colour pairs checked in `lib/contrast.ts`
+- [x] App frame: AppShell with nav (`aria-current`) and account menu, focus mode while reading, left-aligned pages
+- [x] Dashboard: next step (calibrate or continue), last 5 readings, baseline tiles with the speed change, empty states
+- [x] Reading flow: passage cards with estimated time, focus bar with progress and exit, Space and arrow-key shortcuts with a visible hint, three result tiles then one primary next action; Listen, Translate and Oral reading kept in the flow; assisted readings marked on both result cards
+- [x] Public pages `/`, `/library`, `/privacy`; SEO metadata, Open Graph image, icon, robots, sitemap, noindex on app routes, JSON-LD
+- [x] Tests: middleware, next step, estimate, shortcuts, metadata, robots, sitemap, noindex, JSON-LD, axe on the new pages and components
+- [ ] Library topic and level tags: need `topic` and `level` in `content/curated/passages.json` (owner)
+- [ ] Hero screenshot: the hero shows example tiles built in HTML, labelled as example numbers, until real screens are captured
+- [ ] Lighthouse scores and Playwright screenshots (light and dark, 360 and 1280 px): not run yet
+- [ ] Privacy contact address and in-app account deletion (needs a backend route)
+
 ## Known technical debt
 
 - Rate limiting is in memory and per process. Register is limited per client address; behind the Next.js proxy every user may share one address, so the proxy must forward the real address before deployment.

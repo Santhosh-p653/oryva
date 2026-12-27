@@ -58,6 +58,17 @@ States for every interactive element: default, hover, focus-visible, active, dis
 - [ ] Reduced motion respected
 - [ ] Text resizes to 200% without loss of content
 
+## App frame and page layout (2026-12-27)
+
+- **Signed-in pages** sit in `AppShell`: header with the logo (to `/dashboard`), navigation **Read** (`/read`), **Practice** (`/calibrate` and activities), **Progress** (`/dashboard`), **Settings**, and an Account menu with Log out. The current page has `aria-current="page"`, a tinted background, bold text and an underline.
+- **Public pages** (`/`, `/library`, `/privacy`, login, register) use `PublicShell`.
+- **Pages are left-aligned** inside a centred column of `--page-width`; forms stay at most 760px wide. Cards are panels inside a page, not the page itself.
+- **Focus mode:** while a passage is on screen, the header and footer are hidden. A thin focus bar shows the title, progress, the shortcut hint and **Exit reading**.
+- **Shortcuts:** Space starts, pauses and resumes; in one-word mode the arrow keys change the pace by 10 WPM while paused. Shortcuts never fire while a field, button or link has focus.
+- **Loading:** skeleton blocks plus a hidden "Loading" status, never a blank screen.
+- **Results:** three metric tiles (speed, comprehension, Effective WPM), then one primary next action: the quiz, then activities, then another passage. Assisted readings carry a badge saying they are not compared with the baseline.
+- **Empty states** explain what will appear and offer one action.
+
 ## Iconography
 
 One outline icon set (for example Lucide), 20px and 24px sizes, stroke 1.75. Icons accompany text labels except for universally known ones.

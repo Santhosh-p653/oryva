@@ -10,7 +10,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const { next } = await searchParams;
   return (
     <PublicShell>
-      <AuthForm mode="login" next={safeNextPath(Array.isArray(next) ? next[0] : next) ?? undefined} />
+      <AuthForm mode="login" nextPath={safeNextPath(Array.isArray(next) ? next[0] : next) ?? undefined} />
     </PublicShell>
   );
 }

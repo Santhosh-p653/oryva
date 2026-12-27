@@ -14,7 +14,6 @@ import {
   Briefcase,
 } from "lucide-react";
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { JsonLd } from "@/components/JsonLd";
 import { PublicShell } from "@/components/PublicShell";
@@ -51,16 +50,33 @@ export default function HomePage() {
             </div>
             <p className="hint">English and 10 Indian languages. No AI is used to time or score your reading.</p>
           </div>
-          <figure className="hero-shot">
-            <Image
-              src="/screens/result-light.png"
-              alt="ORYVA result screen after a reading: three tiles show 120 WPM, 75% comprehension (3 of 4) and 90 Effective WPM, followed by a button to go deeper with an outline, analogy or recall."
-              width={1280}
-              height={800}
-              priority
-              sizes="(min-width: 1024px) 560px, 100vw"
-            />
-            <figcaption className="hint">A result screen from a test account.</figcaption>
+          {/* TODO(owner): replace with a real screenshot (next/image) once the demo screens are captured. */}
+          <figure className="hero-shot card" aria-labelledby="hero-shot-caption">
+            <p className="eyebrow">Result screen</p>
+            <p className="hero-shot-title">The Lion and the Mouse</p>
+            <dl className="metrics">
+              <div className="metric">
+                <dt>
+                  <Gauge size={24} strokeWidth={1.75} aria-hidden="true" /> Speed
+                </dt>
+                <dd>120 WPM</dd>
+              </div>
+              <div className="metric">
+                <dt>
+                  <Brain size={24} strokeWidth={1.75} aria-hidden="true" /> Comprehension
+                </dt>
+                <dd>75%</dd>
+              </div>
+              <div className="metric">
+                <dt>
+                  <Zap size={24} strokeWidth={1.75} aria-hidden="true" /> Effective WPM
+                </dt>
+                <dd>90</dd>
+              </div>
+            </dl>
+            <figcaption id="hero-shot-caption" className="hint">
+              Example numbers, for illustration only. Your results depend on your own reading.
+            </figcaption>
           </figure>
         </section>
 
