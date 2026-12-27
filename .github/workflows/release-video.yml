@@ -128,28 +128,24 @@ jobs:
       - name: Process recording into 1080p MP4 with captions
         run: node scripts/generate_release_video.mjs --tag "${{ steps.version.outputs.tag }}"
 
-      - name: Optional Tamil dubbing via Sarvam Dubbing API
-        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.dub_tamil == true) || vars.ORYVA_ENABLE_TAMIL_DUB == 'true' }}
+      - name: Narrate release video in English and Tamil with Bulbul TTS
         env:
           SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
         run: |
           if [ -z "${SARVAM_API_KEY}" ]; then
-            echo "::notice::SARVAM_API_KEY secret is not configured; skipping Tamil dubbing."
+            echo "::notice::SARVAM_API_KEY secret is not configured; keeping silent MP4."
             exit 0
           fi
           VIDEO="videos/output/oryva-release-${{ steps.version.outputs.tag }}.mp4"
-          if ! ffprobe -v error -select_streams a -show_entries stream=codec_type -of csv=p=0 "${VIDEO}" | grep -q audio; then
-            echo "::notice::No audio track in ${VIDEO} (silent Playwright capture); skipping Sarvam Dubbing API. Add narration audio before dubbing."
-            exit 0
-          fi
-          python scripts/dub_demo_video.py \
-            --input "${VIDEO}" \
-            --source-lang en-IN \
-            --dub-langs ta-IN \
-            --minutes 1.0 \
-            --video-dir videos/output \
-            --subtitles-dir videos/output \
-            --yes
+          # Keep an untouched silent input copy so both en-IN and ta-IN mux cleanly from the original video stream.
+          SILENT="/tmp/oryva-silent-${{ steps.version.outputs.tag }}.mp4"
+          cp "${VIDEO}" "${SILENT}"
+          python scripts/narrate_release_video.py \
+            --video "${SILENT}" \
+            --tag "${{ steps.version.outputs.tag }}" \
+            --out-dir videos/output \
+            --languages en,ta
+          rm -f "${SILENT}"
 
       - name: List generated release-video assets
         run: ls -lh videos/output/ || true

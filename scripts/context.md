@@ -8,6 +8,7 @@ Contents:
 - `verify_sarvam_dictate.py`: the user runs it to check Dictate with one short WAV clip. Tested against mocks.
 - `dub_demo_video.py`: owner-run Content Studio / Dubbing script to dub the demo video into English (`en-IN`) and Tamil (`ta-IN`) and export `.srt` subtitles for all 12 supported languages. Asks before sending (or `--yes` for explicit CI opt-in), enforces `--max-inr`, supports `--dry-run`, never prints the key or signed URLs.
 - `generate_release_video.mjs`: encodes raw Playwright `.webm` recordings into 1080p MP4 with soft English `.srt` captions under `videos/output/` and optionally invokes `dub_demo_video.py --yes` for Tamil dubbing (`npm --prefix frontend run video:generate`).
+- `narrate_release_video.py`: synthesizes English (`en-IN`) and Tamil (`ta-IN`) voiceovers via Bulbul TTS (`bulbul:v4-flash`) and muxes them with embedded `.srt` captions into `oryva-release-<tag>.mp4` and `oryva-release-<tag>.ta-IN.mp4`.
 - `demo_server.py`: starts the backend for recording the demo video: fresh SQLite database, migrations, at most 10 Sarvam calls, no retries, stops after any 402 or 429, logs only status and token counts. See [`docs/demo/context.md`](../docs/demo/context.md).
 Depends on: `backend/app/config.py`, `backend/app/ai/sarvam/`, `backend/app/languages/`.
 Used by: the user.
