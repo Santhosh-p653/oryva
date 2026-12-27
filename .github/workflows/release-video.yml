@@ -87,7 +87,7 @@ jobs:
           ORYVA_ALLOWED_ORIGINS: http://localhost:3000,http://127.0.0.1:3000
           SARVAM_API_KEY: ""
         run: |
-          (cd backend && alembic upgrade head && uvicorn app.main:app --host 127.0.0.1 --port 8000) > "${{ runner.temp }}/backend.log" 2>&1 &
+          (cd backend && alembic upgrade head && uvicorn app.main:create_app --factory --host 127.0.0.1 --port 8000) > "${{ runner.temp }}/backend.log" 2>&1 &
           echo $! > "${{ runner.temp }}/backend.pid"
           (cd frontend && ORYVA_BACKEND_URL=http://127.0.0.1:8000 npm run start -- -H 127.0.0.1 -p 3000) > "${{ runner.temp }}/frontend.log" 2>&1 &
           echo $! > "${{ runner.temp }}/frontend.pid"
@@ -96,6 +96,11 @@ jobs:
             if curl -sf http://127.0.0.1:8000/health >/dev/null && curl -sf http://127.0.0.1:3000/ >/dev/null; then
               echo "Backend and frontend are healthy."
               exit 0
+            fi
+            if ! kill -0 "$(cat "${{ runner.temp }}/backend.pid")" 2>/dev/null; then
+              echo "::error::Backend exited unexpectedly."
+              tail -n 50 "${{ runner.temp }}/backend.log" || true
+              exit 1
             fi
             sleep 2
           done
