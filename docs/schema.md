@@ -1,6 +1,6 @@
 # Schema
 
-> Expected, subject to change per phase. Phase 1 to 5 tables are implemented in `backend/app/models.py` and migrations `0001_initial`, `0002_reading`, `0003_quiz_baseline`, `0004_question_explanation` and `0005_active_learning`. Later tables are planned.
+> Phase 1 to 5 and ADR-008 tables are implemented in `backend/app/models.py` and migrations `0001_initial` to `0007_support_language`. Language columns hold one of the 11 codes `en`, `hi`, `bn`, `ta`, `te`, `kn`, `ml`, `mr`, `gu`, `pa`, `or` (`frontend/src/lib/settings.ts`). Older diagrams below that say "en | ta" predate the 11-language change. Later tables are planned.
 
 ## Implemented (Phase 1 and 2)
 
@@ -159,11 +159,77 @@ erDiagram
 
 No audio is stored. Activity attempts do not touch `quiz_attempts` or `baselines`.
 
+## Implemented (ADR-008, migrations `0006_ai_products` and `0007_support_language`)
+
+Rules in [ADR-008](adr/ADR-008-sarvam-products.md).
+
+```mermaid
+erDiagram
+    users ||--o{ ai_usage : "spends"
+    users ||--o{ listening_sessions : listens
+    users ||--o{ oral_readings : "reads aloud"
+    passages ||--o{ listening_sessions : "heard in"
+    passages ||--o{ oral_readings : "read in"
+    ai_usage {
+        string id PK "UUID"
+        string user_id FK "nullable, cascade"
+        string product "chat | prism | tts | translate | stt_batch | dictate"
+        string model
+        float units "tokens, characters or audio seconds"
+        string unit "tokens | chars | seconds"
+        float cost_inr
+        int latency_ms
+        string status "ok or a short error code"
+        datetime created_at
+    }
+    listening_sessions {
+        string id PK "UUID"
+        string user_id FK
+        string passage_id FK
+        string speaker
+        float pace
+        datetime started_at
+        datetime finished_at
+        int listened_ms
+    }
+    oral_readings {
+        string id PK "UUID"
+        string user_id FK
+        string passage_id FK
+        string status "processing | done | failed"
+        string error
+        string job_id
+        float audio_seconds
+        int words_total
+        int words_matched
+        int words_skipped
+        int words_substituted
+        int words_inserted
+        float oral_wpm
+        datetime created_at
+        datetime finished_at
+    }
+    translation_cache {
+        string key PK "sha256 of model, source, target, text"
+        string model
+        string source_language
+        string target_language
+        text translated_text
+        datetime created_at
+    }
+```
+
+Columns added to existing tables:
+
+- `0006`: `questions.model` and `questions.prompt_version` (nullable; set only for AI-drafted questions).
+- `0007`: `user_settings.support_language` (default `en`) and `reading_sessions.assisted` (default false).
+
+`ai_usage` never stores text, audio, prompts or the key. No audio is stored, except the text-to-speech cache on disk (`ORYVA_AUDIO_CACHE_DIR`).
+
 ## Planned (later phases)
 
 | Table | Purpose | Phase |
 |---|---|---|
 | `passages.difficulty` | Difficulty level for controlled comparisons | Before more content is added |
-| `AIUsage` | Tokens, latency and cost estimate per Sarvam call (usage is in memory today) | Later |
 
 Fields for planned tables are defined when the phase starts.

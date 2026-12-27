@@ -6,7 +6,7 @@
 
 Legend: indigo = frontend, teal = backend, dark teal = data store, dashed = planned or external, amber = secrets.
 
-The module boxes are the target design. As built: reading and comprehension live in `text_metrics.py` and `quiz.py` with routes in `main.py` (Phases 2 and 3); the language registry is `languages/` (Phase 4); active learning is `active_learning/` with its own router (Phase 5). `cognitive_training`, `analytics` and `personalization` are not built yet. See [high-level-design.md](high-level-design.md) and the [as-built module map](#as-built-module-map-phase-5).
+The module boxes are the target design. As built: reading and comprehension live in `text_metrics.py` and `quiz.py` with routes in `main.py` (Phases 2 and 3); the language registry is `languages/` (Phase 4); active learning is `active_learning/` with its own router (Phase 5); listening, translation, oral reading, AI-drafted questions and usage are in `ai_features.py`, `oral_reading.py` and `ai_usage.py` (ADR-008). `cognitive_training`, `analytics` and `personalization` are not built yet. See [high-level-design.md](high-level-design.md) and the [as-built module map](#as-built-module-map-phase-5).
 
 ```mermaid
 %%{init: {'theme':'base','themeVariables':{'lineColor':'#475569','fontFamily':'Inter, sans-serif','clusterBkg':'#F8FAFC','clusterBorder':'#E2E8F0'}}}%%
@@ -82,6 +82,28 @@ flowchart LR
     classDef secret fill:#FFFBEB,stroke:#B45309,color:#0F172A,stroke-width:2px
 ```
 
+## As-built additions (ADR-008)
+
+```mermaid
+flowchart LR
+    main[main.py] --> af[ai_features.py]
+    main --> al[active_learning/]
+    af --> tts[tts_client.py: bulbul:v4-flash]
+    af --> tr[translate_client.py: mayura:v1]
+    af --> stt[stt_client.py: saaras:v4 batch]
+    af --> orl[oral_reading.py: word alignment, oral WPM]
+    af --> gp[generation_pipeline.py]
+    gp --> chat[client.py: sarvam-105b, open-weight]
+    gp --> prism[decisions_client.py: sarvam-prism]
+    al --> scr[screening.py: Prism screen]
+    scr --> prism
+    af --> usage[ai_usage.py: ai_usage rows, daily budget]
+    al --> usage
+    tts & tr & stt & chat & prism -.-> X[(Sarvam API)]
+```
+
+Translation marks the reading session `assisted`, which keeps it out of baselines. Listening sessions and oral readings have their own tables and never feed silent-reading WPM, Effective WPM or baselines. Rules: [ADR-008](adr/ADR-008-sarvam-products.md).
+
 `active_learning` reads `Passage`, `Question` and `ReadingSession` but never writes them, and never touches `quiz_attempts` or `baselines`. Frontend: `ActivityHub`, `VoiceInput` and `EvaluationView` under `/activities/[sessionId]`, linked from the quiz result.
 
 ## Voice and evaluation flow (Phase 5)
@@ -149,7 +171,9 @@ Implemented in Phases 2 and 3. Full rules in [ADR-002](adr/ADR-002-word-counting
 
 - **WPM** = words read / active minutes (pauses excluded). Paragraph mode counts the whole passage and is labelled an estimate; RSVP counts words shown. Word counting rules per language: ADR-002.
 - **MCQ accuracy** = correct answers / questions. Every question of the passage must be answered.
-- **Effective WPM** = WPM × MCQ accuracy, rounded to 0.1. (Owner to confirm the formula against the brief; see ADR-005.)
+- **Effective WPM** = WPM × MCQ accuracy, rounded to 0.1. Confirmed by the owner for v1.0 ([implementation-plan.md](implementation-plan.md#v10-tagged-2026-12-25-open-items-closed)).
+- **Assisted readings** (any translation used) are excluded from baselines and from the baseline comparison.
+- **Oral WPM** = matched words / audio minutes, from a word-level alignment of the Saaras transcript to the passage. Reported on its own (ADR-008).
 - **Baseline calibration**: per user per language, from 3 different passages read in paragraph mode with a quiz. Median WPM and Effective WPM, mean accuracy.
 - **Controlled comparison**: the change against the baseline is shown only for paragraph practice in the same language. Passage difficulty is not controlled yet (planned `passages.difficulty`).
 

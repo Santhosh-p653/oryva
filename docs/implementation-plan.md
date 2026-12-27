@@ -11,12 +11,13 @@
 | 2 | Reading engine (paragraph and RSVP modes, timing, WPM) | Done (v1.0) |
 | 3 | Curated comprehension questions and multi-passage baseline calibration. No AI calls | Done (v1.0) |
 | 4 | Sarvam question generation with **Token Factory** (`sarvam-105b` on `/v2/chat/completions`) | Done (owner, 2026-12-26). See Phase 0 checklist and [ADR-006](adr/ADR-006-multilingual-generation.md) |
-| 5 | Reverse outlining, analogy and recall, with spoken answers through **Dictate** (`/v2/dictate`) and grading by `sarvam-105b` | In progress: built and tested against mocks; golden set, live Dictate check and review open. See [Phase 5 checklist](#phase-5-checklist) |
+| 5 | Reverse outlining, analogy and recall, with spoken answers through **Dictate** (`/v2/dictate`) and grading by `sarvam-105b` | Built and tested against mocks. Open: golden set, live Dictate check, review. See [Phase 5 checklist](#phase-5-checklist) |
+| ADR-008 | Bulbul (listen), Mayura (translate), Saaras v4 batch (oral reading), Prism and open-weight models (checked question drafts), `ai_usage` and daily budget. Migrations `0006`, `0007` | Built and tested against mocks. Not verified live (no report in `eval/results/`). Open-weight models off for every language. See [ADR-008](adr/ADR-008-sarvam-products.md) |
 | 6 | Guided pace and controlled comparisons | Not started |
 | 7 | Analytics and personalization | Not started |
-| 8 | Hardening and deployment | Not started |
+| 8 | Hardening and deployment | Partly written: CI, Dockerfiles and compose file exist but have not run ([deployment.md](deployment.md)) |
 
-Post-MVP: delayed recall, Magnetic Memory, Zeigarnik features. Voice commands and text-to-speech (Sarvam STT/TTS) are not built; Phase 5 uses Dictate for spoken answers only.
+Post-MVP: delayed recall, Magnetic Memory, Zeigarnik features, voice commands. Read-aloud (Bulbul) and whole-passage speech-to-text (Saaras batch) are built under ADR-008; Phase 5 uses Dictate for spoken answers.
 
 ## Phase 0 checklist
 
@@ -136,7 +137,7 @@ Branch `feat/frontend-ux` (2026-12-27). Tokens in [design-guide.md](design-guide
 ## Known technical debt
 
 - Rate limiting is in memory and per process. Register is limited per client address; behind the Next.js proxy every user may share one address, so the proxy must forward the real address before deployment.
-- The Sarvam usage log is in memory only. Prices and the plan's rate limit are not configured (see ADR-001).
+- Every Sarvam call is written to the `ai_usage` table (ADR-008); `usage.py` still defines the in-memory `UsageLog`. Prices are in `usage.py` (ADR-008).
 - Phase 5 evaluation and generation stats, and the Dictate cost total, are in memory only and reset on restart.
 - Passage key ideas are AI-drafted and unreviewed; there is no review screen yet.
 - Tamil uses system fonts only (Noto Sans Tamil, Nirmala UI, Latha). Devices without them fall back to the default font.
