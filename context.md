@@ -2,7 +2,7 @@
 
 Purpose: Oryva trains readers to read faster while keeping comprehension, using WPM, MCQ accuracy and Effective WPM against a personal baseline per language, in English and 10 Indian languages. AI features use Sarvam.
 Stack: Next.js frontend, FastAPI backend, SQLite via SQLAlchemy.
-Status: Phases 1 to 3 built (no AI). Phase 4 (question generation), Phase 5 (active learning, Dictate) and the ADR-008 products (Bulbul, Mayura, Saaras batch, Prism, open-weight models) built and tested against mocks; none verified live (no report in `eval/results/`). Phases 6 and 7 not started. Test results with dates: `README.md`, "Testing". Phase status: `docs/implementation-plan.md`.
+Status: v3.0 released (2026-12-27): Phases 1 to 3 built (no AI). Phase 4 (question generation), Phase 5 (active learning, Dictate), ADR-008 products (Bulbul, Mayura, Saaras batch, Prism, open-weight models), stateless Document AI parse + Transliterate (`/tools/scan`), and official Sarvam Voice Agents (Samvaad) integration built and tested against mocks. Only `sarvam-105b` chat has owner-reported live runs; no report in `eval/results/`. Phases 6 and 7 not started. Test status: `README.md`, "Testing & CI". Phase status: `docs/implementation-plan.md`. Family-feedback case study: `docs/case-study.md`.
 Last updated: 2026-12-27.
 
 ## Folder map
@@ -27,7 +27,7 @@ Last updated: 2026-12-27.
 
 ## Reading order
 
-`README.md`, `docs/idea.md`, `docs/problem.md`, `docs/architecture.md`, `docs/high-level-design.md`, `docs/low-level-design.md`, `docs/implementation-plan.md`, then `AGENTS.md`.
+`README.md`, `docs/case-study.md`, `docs/idea.md`, `docs/problem.md`, `docs/architecture.md`, `docs/high-level-design.md`, `docs/low-level-design.md`, `docs/implementation-plan.md`, then `AGENTS.md`.
 
 ## Rules
 

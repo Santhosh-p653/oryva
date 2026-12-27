@@ -2,6 +2,7 @@
 Purpose: Project documentation.
 Contents:
 - `problem.md`, `idea.md`: what is broken and the product idea.
+- `case-study.md`: three real family feedbacks (grandma, mom, girlfriend), solutions shipped, and post-feedback `v3.0` hardening.
 - `architecture.md`: diagrams, module boundaries, metric definitions, security rules.
 - `high-level-design.md`, `low-level-design.md`: components and flows; interfaces and algorithms.
 - `schema.md`: database tables (implemented and planned).
@@ -14,5 +15,5 @@ Contents:
 Depends on: nothing.
 Used by: everyone working on Oryva.
 Rules: Each fact lives in one document; others link to it.
-Status: In progress.
+Status: v3.0 released (2026-12-27).
 Last updated: 2026-12-27.
