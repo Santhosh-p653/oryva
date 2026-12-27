@@ -8,8 +8,10 @@ Contents:
 - `ADR-007-active-learning-evaluation.md`: Phase 5 activities, key-idea drafting, grounded evaluation with `sarvam-105b`, Dictate voice input (Proposed).
 - `ADR-006-multilingual-generation.md`: Sarvam chat language audit, language registry, verification gate, output-language rules, per-language stats (Proposed).
 - `ADR-005-effective-wpm-and-baseline.md`: quiz scoring, Effective WPM = WPM × accuracy, 3-passage calibration per language, comparison rules (Accepted; formula to be confirmed by the owner).
+- `ADR-007-active-learning-evaluation.md` also has a 2026-12-27 amendment: reasoning off for evaluation and key ideas (needs the owner's confirmation).
+- `ADR-008-sarvam-products.md`: Bulbul, Mayura, Saaras batch, Prism and open-weight question drafting; language codes, checked-draft pipeline, metric isolation, prices, limits, usage table and daily budget (Proposed; an as-built record, decisions to be confirmed by the owner).
 Depends on: nothing.
 Used by: all code and docs.
 Rules: One decision per file. Supersede, do not rewrite, accepted ADRs.
-Status: In progress (Phases 0 to 3).
-Last updated: 2026-12-25, Phase 3.
+Status: 001 to 008 written.
+Last updated: 2026-12-27.

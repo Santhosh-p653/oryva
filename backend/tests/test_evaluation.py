@@ -292,7 +292,8 @@ def test_evaluator_sends_one_request_with_documented_parameters():
     sent = json.loads(route.calls[0].request.content)
     assert sent["model"] == "sarvam-105b"
     assert sent["max_tokens"] == EVALUATION_MAX_TOKENS
-    assert sent["reasoning_effort"] == "low"
+    # Thinking off, so reasoning cannot use up the 4000-token budget (ADR-007 amendment, 2026-12-27).
+    assert sent["reasoning_effort"] == "none"
     assert PASSAGE in sent["messages"][1]["content"]
     assert outcome.result["model"] == "sarvam-105b"
 
@@ -334,9 +335,11 @@ def key_ideas_reply(**override):
 def test_key_ideas_are_parsed_in_order_and_ungrounded_items_dropped():
     body = key_ideas_reply(evidence=[{"text": "Invented.", "quote": "the mouse called his army"}])
     with respx.mock() as router:
-        router.post(URL).mock(return_value=reply(body))
+        route = router.post(URL).mock(return_value=reply(body))
         drafts, _ = draft_key_ideas(make_client(), EN, PASSAGE)
     assert [d.kind for d in drafts] == ["central", "supporting", "concept", "concept"]
+    sent = json.loads(route.calls[0].request.content)
+    assert sent["reasoning_effort"] == "none" and sent["max_tokens"] == EVALUATION_MAX_TOKENS
 
 
 @pytest.mark.parametrize(

@@ -18,7 +18,7 @@ Phase 5 adds three activities after a finished reading: reverse outline, analogy
 - On first use the model drafts the passage's central idea, supporting points, evidence and concepts. Each must quote the passage; items that do not are dropped. They are stored once in `passage_key_ideas` as `UNREVIEWED` and reused for every attempt. The UI says they are AI-drafted and unreviewed.
 
 **Evaluation**
-- Model `sarvam-105b`, `POST /v2/chat/completions` through the shared `SarvamChatClient`. `reasoning_effort="low"`, `max_tokens=4000` (under the Starter cap of 4096), temperature 0.3 (D6).
+- Model `sarvam-105b`, `POST /v2/chat/completions` through the shared `SarvamChatClient`. `max_tokens=4000` (under the Starter cap of 4096), temperature 0.3 (D6). Reasoning: originally `"low"` (D6); changed to `"none"` on 2026-12-27, see the amendment below.
 - Reply is strict JSON validated by Pydantic (`extra="forbid"`): overall level (`strong`, `adequate`, `partial`, `weak`) with a summary, coverage per reference, strengths, missing concepts, misconceptions, unsupported claims, 1 to 5 suggestions, missing connections (outline), relation mapping and break points (analogy). **No numeric score.**
 - Grounding: every strength quote and misconception quote must occur in the passage, and every reader claim and analogy mapping must occur in the reader's text (NFC, case, quote marks and whitespace normalised; at least 8 characters). Anything that fails is dropped and counted in `checks.dropped_ungrounded`.
 - Guardrails cap the model's level: misconceptions or unsupported claims cap it at `adequate`, most references missing caps it at `partial`, and most analogy relations failing caps it at `weak`. The model's own level and each cap are stored.
@@ -44,5 +44,13 @@ Phase 5 adds three activities after a finished reading: reverse outline, analogy
 
 - Rubric quality depends on the AI-drafted key ideas until a person reviews them.
 - The quote check blocks invented evidence. It cannot catch a wrong judgement about a real quote, so feedback is labelled as AI feedback.
-- English and Tamil are the only languages with curated passages today, so Phase 5 runs on those two, while the code accepts any registry language.
+- All 11 registry languages now have curated passages (3 each), so Phase 5 can run on any of them.
 - Dictate support for each language is from the docs. A live Dictate check (`scripts/verify_sarvam_dictate.py`) is planned and needs the AGENTS.md rule 6 exception.
+
+## Amendment (2026-12-27): reasoning off for evaluation and key ideas
+
+- **Evidence.** In the 2026-12-26 demo recording, one live key-idea call with `reasoning_effort="low"` returned 489 prompt and 4000 completion tokens, 3999 of them reasoning. The reply hit `max_tokens` with no usable JSON, and the activities page showed "Activities are not available".
+- **Docs.** On `sarvam-105b`, reasoning tokens count against `max_tokens`, and `reasoning_effort: "none"` turns thinking off on `/v2` ([models: Reasoning](https://docs.sarvam.ai/api/token-factory/models#reasoning), [sarvam-105b known limitations](https://docs.sarvam.ai/api/token-factory/models/sarvam-105b#known-limitations)).
+- **Change.** `EVALUATION_REASONING = "none"` in `backend/app/ai/sarvam/evaluation.py`, for both `draft_key_ideas` and `Evaluator.evaluate`. `max_tokens` stays 4000 because the Starter cap is 4096. This matches question generation (ADR-006, `model_registry.py`).
+- **Trade-off.** Judgements may be less careful without thinking. The grounding checks and guardrails above still apply, because they do not depend on the model. If the owner moves to a plan with a higher cap, reasoning can go back to `"low"` with a larger `max_tokens`.
+- **Status.** Changes D6 (owner-approved `"low"`). Made by the coding agent; needs the owner's confirmation. Not yet confirmed with a live call.

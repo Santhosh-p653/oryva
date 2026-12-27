@@ -111,7 +111,8 @@ def test_open_weight_lists_models_and_writes_a_run_file_for_run_eval(tmp_path):
     assert code == 0, output
     assert "[PASS] model list: glm5.3-flash" in output and "[PASS] glm5.3-flash en: kept 3" in output
     record = json.loads(run_file.read_text(encoding="utf-8"))["candidates"][0]
-    assert record["model"] == "glm5.3-flash" and record["usage"]["tokens"] == 500
+    assert record["model"] == "glm5.3-flash" and record["usage"]["tokens"] == 500  # the model's own tokens only
+    assert record["usage"]["prism_tokens"] == 100 * prism.calls and record["usage"]["prism_cost_inr"] > 0
     assert all(q["prism_probability"] == 0.97 and q["evidence"] == quote for q in record["questions"])
     assert passage.id == record["passage_id"]
 

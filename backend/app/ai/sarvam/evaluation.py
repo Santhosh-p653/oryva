@@ -33,7 +33,10 @@ from app.text_metrics import normalize
 from .client import ChatResult, SarvamChatClient
 
 EVALUATION_MAX_TOKENS = 4000  # under the Starter cap of 4096; reasoning counts against it
-EVALUATION_REASONING = "low"
+# Thinking off ("none" on /v2, https://docs.sarvam.ai/api/token-factory/models#reasoning). With "low",
+# a live key-idea call on 2026-12-26 spent 3999 of 4000 completion tokens on reasoning and returned no
+# answer. The cap cannot rise on Starter, so the budget goes to the visible JSON, as in generation (ADR-006).
+EVALUATION_REASONING = "none"
 EVALUATION_TEMPERATURE = 0.3
 MAX_READER_CHARS = 4000
 MIN_QUOTE_CHARS = 8  # a quote shorter than this would match by accident

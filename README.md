@@ -68,7 +68,7 @@ Recorded with Playwright in Microsoft Edge at 1280×720, with a fake user. It sh
 | Demo video | Done. 20-second clip, see [Demo](#-demo) | [`docs/demo`](docs/demo/context.md) |
 | Automated tests | Last runs: frontend 77 passed and `tsc --noEmit` clean (2026-12-26). Backend 351 passed, 1 failed (since fixed). Sarvam product tests 29 passed, 1 failed (token count in an owner-script test). Full suite not re-run since | [`backend/tests`](backend/tests/context.md) |
 
-**Next:** confirm the Sarvam products live with the owner-run verify scripts, fix the evaluation token budget, write ADR-008, then Phase 6 (guided pace).
+**Next:** confirm the Sarvam products and the reasoning-off evaluation live with the owner-run verify scripts ([ADR-008](docs/adr/ADR-008-sarvam-products.md)), then Phase 6 (guided pace).
 
 **v1.0:** Phases 0 to 3, with manual accessibility checks, reviewed English and Tamil content, a confirmed Effective WPM formula and Sarvam prices and limits recorded. **Not done yet:** the eval set (before Phase 4). The [implementation plan](docs/implementation-plan.md) tracks each item.
 
@@ -174,7 +174,7 @@ Then follow [SETUP.md](SETUP.md) to run the backend (port 8000) and frontend (po
 | [🎨 Design guide](docs/design-guide.md) | Brand, colors, design tokens |
 | [🖼️ UI style guide](docs/ui-style-guide.md) | Components, layout, accessibility |
 | [🗄️ Schema](docs/schema.md) | Database tables |
-| [📝 ADRs](docs/adr/context.md) | Decision records (001 Sarvam, 002 word counting, 003 sessions, 004 database, 005 Effective WPM, 006 multilingual generation, 007 active learning) |
+| [📝 ADRs](docs/adr/context.md) | Decision records (001 Sarvam, 002 word counting, 003 sessions, 004 database, 005 Effective WPM, 006 multilingual generation, 007 active learning, 008 Sarvam products) |
 | [🎬 Demo](docs/demo/context.md) | Demo video and how to re-record it |
 | [⚙️ Setup](SETUP.md) | Install, run and test commands |
 | [🗺️ Implementation plan](docs/implementation-plan.md) | Phases and status |

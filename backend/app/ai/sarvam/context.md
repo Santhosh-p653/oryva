@@ -1,5 +1,5 @@
 # backend/app/ai/sarvam
-Purpose: The only code that calls Sarvam, on the official `sarvamai` SDK. Decisions: [ADR-001](../../../../docs/adr/ADR-001-sarvam-integration.md), [ADR-006](../../../../docs/adr/ADR-006-multilingual-generation.md), [ADR-007](../../../../docs/adr/ADR-007-active-learning-evaluation.md). ADR-008 (Sarvam products) is cited in the code but the file does not exist yet: TODO.
+Purpose: The only code that calls Sarvam, on the official `sarvamai` SDK. Decisions: [ADR-001](../../../../docs/adr/ADR-001-sarvam-integration.md), [ADR-006](../../../../docs/adr/ADR-006-multilingual-generation.md), [ADR-007](../../../../docs/adr/ADR-007-active-learning-evaluation.md), [ADR-008](../../../../docs/adr/ADR-008-sarvam-products.md).
 Contents:
 - `__init__.py`: public names. Import from the package, not from the modules.
 - `client.py`: `SarvamChatClient.complete()` (`POST /v2/chat/completions`, default `sarvam-105b`), `RetryPolicy`, `call_with_retry`, `ChatResult`. Timeout, retry with backoff, response validation, usage records.
@@ -20,5 +20,5 @@ Contents:
 Depends on: `sarvamai`, `httpx`, `backend/app/config.py`.
 Used by: `backend/app/active_learning/`, `backend/app/ai_features.py`, `scripts/verify_sarvam*.py`, `scripts/demo_server.py`, `backend/tests`.
 Rules: Never log prompts, responses or the key. Never show provider errors to users; use `public_message`.
-Status: All clients tested against mocks. Chat (`sarvam-105b`) confirmed against the real API; in the 2026-12-26 demo one evaluation call used all 4000 completion tokens on reasoning (TODO: check `EVALUATION_MAX_TOKENS` and reasoning effort). Bulbul, Saaras batch, Prism and Mayura: not yet confirmed against the real API in this repository's records.
+Status: All clients tested against mocks. Chat (`sarvam-105b`) confirmed against the real API. Evaluation and key ideas now run with reasoning off (`EVALUATION_REASONING = "none"`), because one live call with `"low"` spent 3999 of 4000 completion tokens on reasoning (ADR-007 amendment, 2026-12-27; not yet confirmed live). Bulbul, Saaras batch, Prism and Mayura: not yet confirmed against the real API in this repository's records.
 Last updated: 2026-12-27.

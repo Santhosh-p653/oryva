@@ -131,12 +131,20 @@ class Meter:
         self.calls = 0
         self.cost = 0.0
         self.tokens = 0
+        self.by_model: dict[str, list[float]] = {}  # model -> [tokens, cost_inr]
 
     def __call__(self, event) -> None:
         self.calls += 1
         self.cost += event.cost_inr
+        entry = self.by_model.setdefault(event.model, [0, 0.0])
+        entry[1] += event.cost_inr
         if event.unit == "tokens":
             self.tokens += int(event.units)
+            entry[0] += int(event.units)
+
+    def model_usage(self, model: str) -> tuple[int, float]:
+        tokens, cost = self.by_model.get(model, [0, 0.0])
+        return int(tokens), cost
 
     def before_call(self, estimate_inr: float = 0.0) -> None:
         if self.calls >= self.max_calls or self.cost + estimate_inr > self.max_inr:
@@ -187,7 +195,8 @@ def check_open_weight(settings, out, meter, *, models, languages, write_to, fact
             passage = passages[OPEN_WEIGHT_PASSAGES.get(lang) or next(p.id for p in passages.values() if p.language == lang)]
             try:
                 meter.before_call(0.5)
-                before_tokens, before_cost = meter.tokens, meter.cost
+                before_model = meter.model_usage(model)
+                before_prism = meter.model_usage("sarvam-prism")
                 result = CheckedQuestionPipeline(chat, prism).generate(lang, passage.text, count=3, only_model=model)
             except CapReached as err:
                 out(f"[SKIP] {err}")
@@ -201,9 +210,14 @@ def check_open_weight(settings, out, meter, *, models, languages, write_to, fact
                 f"(valid {rep.valid}, grounded {rep.grounded}, Prism passed {rep.prism_passed}, "
                 f"Prism reached={result.prism_checked})")
             failures += 0 if result.candidates else 1
+            # The model's own usage, so run_eval compares models fairly; the Prism checks are listed apart.
+            after_model, after_prism = meter.model_usage(model), meter.model_usage("sarvam-prism")
             records.append({
                 "passage_id": passage.id, "model": model,
-                "usage": {"tokens": meter.tokens - before_tokens, "cost_inr": round(meter.cost - before_cost, 6)},
+                "usage": {"tokens": after_model[0] - before_model[0],
+                          "cost_inr": round(after_model[1] - before_model[1], 6),
+                          "prism_tokens": after_prism[0] - before_prism[0],
+                          "prism_cost_inr": round(after_prism[1] - before_prism[1], 6)},
                 "questions": [{"prompt": c.question.prompt, "options": list(c.question.options),
                                "answer_index": c.question.answer_index, "explanation": c.question.explanation,
                                "evidence": c.evidence, "prism_probability": c.prism_probability}
