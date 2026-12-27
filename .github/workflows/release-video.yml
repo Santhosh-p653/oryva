@@ -132,17 +132,24 @@ jobs:
         if: ${{ (github.event_name == 'workflow_dispatch' && inputs.dub_tamil == true) || vars.ORYVA_ENABLE_TAMIL_DUB == 'true' }}
         env:
           SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
-          PYTHON_BIN: python
         run: |
           if [ -z "${SARVAM_API_KEY}" ]; then
             echo "::notice::SARVAM_API_KEY secret is not configured; skipping Tamil dubbing."
             exit 0
           fi
-          node scripts/generate_release_video.mjs \
-            --tag "${{ steps.version.outputs.tag }}" \
-            --input "videos/output/oryva-release-${{ steps.version.outputs.tag }}.mp4" \
-            --dub-tamil \
-            --minutes 1.0
+          VIDEO="videos/output/oryva-release-${{ steps.version.outputs.tag }}.mp4"
+          if ! ffprobe -v error -select_streams a -show_entries stream=codec_type -of csv=p=0 "${VIDEO}" | grep -q audio; then
+            echo "::notice::No audio track in ${VIDEO} (silent Playwright capture); skipping Sarvam Dubbing API. Add narration audio before dubbing."
+            exit 0
+          fi
+          python scripts/dub_demo_video.py \
+            --input "${VIDEO}" \
+            --source-lang en-IN \
+            --dub-langs ta-IN \
+            --minutes 1.0 \
+            --video-dir videos/output \
+            --subtitles-dir videos/output \
+            --yes
 
       - name: List generated release-video assets
         run: ls -lh videos/output/ || true
