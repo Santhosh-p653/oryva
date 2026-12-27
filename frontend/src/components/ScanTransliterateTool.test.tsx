@@ -51,7 +51,7 @@ describe("ScanTransliterateTool", () => {
     fireEvent.click(screen.getByRole("button", { name: "Extract text" }));
 
     expect(await screen.findByRole("heading", { name: /Extracted text \(Tamil\)/ })).toBeTruthy();
-    const extracted = screen.getByText("வணக்கம் உலகம்");
+    const extracted = screen.getByText("வணக்கம் உலகம்", { selector: "p" });
     expect(extracted.getAttribute("lang")).toBe("ta");
 
     fireEvent.click(screen.getByRole("button", { name: "Transliterate" }));

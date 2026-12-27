@@ -65,9 +65,26 @@ describe("TranslatePanel", () => {
 });
 
 describe("ListenControl", () => {
+  const originalPlay = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, "play");
+  const originalPause = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, "pause");
+  let play: ReturnType<typeof vi.fn<() => Promise<void>>>;
+  let pause: ReturnType<typeof vi.fn<() => void>>;
+
+  beforeEach(() => {
+    play = vi.fn<() => Promise<void>>().mockResolvedValue(undefined);
+    pause = vi.fn<() => void>();
+    Object.defineProperty(HTMLMediaElement.prototype, "play", { configurable: true, writable: true, value: play });
+    Object.defineProperty(HTMLMediaElement.prototype, "pause", { configurable: true, writable: true, value: pause });
+  });
+
+  afterEach(() => {
+    cleanup();
+    if (originalPlay) Object.defineProperty(HTMLMediaElement.prototype, "play", originalPlay);
+    if (originalPause) Object.defineProperty(HTMLMediaElement.prototype, "pause", originalPause);
+    vi.restoreAllMocks();
+  });
+
   it("loads audio once, exposes a labelled pace slider from 0.5 to 2 and has no axe violations", async () => {
-    const play = vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue(undefined);
-    vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => undefined);
     const load = vi.fn().mockResolvedValue({ audio_key: "a".repeat(64), chunks: 2 });
     const { container } = render(<ListenControl label="Listen to this passage" load={load} />);
     const pace = screen.getByLabelText(/Listening pace/) as HTMLInputElement;
@@ -81,22 +98,17 @@ describe("ListenControl", () => {
     fireEvent.click(screen.getByRole("button", { name: "Pause" }));
     fireEvent.click(screen.getByRole("button", { name: "Listen to this passage" }));
     expect(load).toHaveBeenCalledTimes(1);
-    expect(play).toHaveBeenCalled();
+    await waitFor(() => expect(play).toHaveBeenCalled());
     await expectNoAxeViolations(container);
   });
 
-  // The spies above are not restored by the file's afterEach, so start each new test from fresh counts.
-  afterEach(() => vi.restoreAllMocks());
-
   it("plays once after the first click, and not again after Pause until Listen is pressed", async () => {
-    const play = vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue(undefined);
-    vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => undefined);
     const load = vi.fn().mockResolvedValue({ audio_key: "a".repeat(64), chunks: 2 });
     render(<ListenControl label="Listen to this passage" load={load} />);
 
     fireEvent.click(screen.getByRole("button", { name: "Listen to this passage" }));
     await screen.findByRole("button", { name: "Pause" });
-    expect(play).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(play).toHaveBeenCalledTimes(1));
 
     fireEvent.click(screen.getByRole("button", { name: "Pause" }));
     await screen.findByRole("button", { name: "Listen to this passage" });
@@ -106,13 +118,12 @@ describe("ListenControl", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Listen to this passage" }));
     await screen.findByRole("button", { name: "Pause" });
-    expect(play).toHaveBeenCalledTimes(2);
+    await waitFor(() => expect(play).toHaveBeenCalledTimes(2));
     expect(load).toHaveBeenCalledTimes(1);
   });
 
   it("goes back to the Listen button when the browser refuses to play", async () => {
-    vi.spyOn(HTMLMediaElement.prototype, "play").mockRejectedValue(new Error("NotAllowedError"));
-    vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => undefined);
+    play.mockRejectedValue(new Error("NotAllowedError"));
     const load = vi.fn().mockResolvedValue({ audio_key: "a".repeat(64), chunks: 1 });
     render(<ListenControl label="Listen to this passage" load={load} />);
 
@@ -123,8 +134,6 @@ describe("ListenControl", () => {
   });
 
   it("plays the next chunk when one ends, and reports Finished after the last", async () => {
-    const play = vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue(undefined);
-    vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => undefined);
     const load = vi.fn().mockResolvedValue({ audio_key: "a".repeat(64), chunks: 2 });
     const { container } = render(<ListenControl label="Listen to this passage" load={load} />);
 
@@ -132,7 +141,7 @@ describe("ListenControl", () => {
     await screen.findByRole("button", { name: "Pause" });
     const audio = container.querySelector("audio")!;
     expect(audio.getAttribute("src")).toBe(`/api/audio/${"a".repeat(64)}/0`);
-    expect(play).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(play).toHaveBeenCalledTimes(1));
 
     fireEvent.ended(audio);
     await waitFor(() => expect(audio.getAttribute("src")).toBe(`/api/audio/${"a".repeat(64)}/1`));
