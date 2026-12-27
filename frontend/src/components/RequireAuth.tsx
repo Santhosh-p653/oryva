@@ -4,14 +4,25 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { api, type User } from "@/lib/api";
 import type { Settings } from "@/lib/settings";
+import { AppShell } from "./AppShell";
+import { PageSkeleton } from "./Skeleton";
 
 type State = { phase: "loading" } | { phase: "ready"; user: User; settings: Settings };
 
 /**
  * Client-side guard. The server is the real gate: every API call checks the session cookie.
- * Sends signed-out visitors to /login and applies the saved theme.
+ * Sends signed-out visitors to /login and applies the saved theme. Renders the app frame (AppShell)
+ * with a skeleton while loading, so the screen is never blank. middleware.ts redirects earlier when there is
+ * no session cookie at all.
  */
-export function RequireAuth({ children }: { children: (ctx: { user: User; settings: Settings }) => ReactNode }) {
+export function RequireAuth({
+  children,
+  skeleton = "page",
+}: {
+  children: (ctx: { user: User; settings: Settings }) => ReactNode;
+  /** Shape of the placeholder shown while the session and settings load. */
+  skeleton?: "page" | "list" | "reading";
+}) {
   const router = useRouter();
   const [state, setState] = useState<State>({ phase: "loading" });
 
@@ -34,10 +45,10 @@ export function RequireAuth({ children }: { children: (ctx: { user: User; settin
 
   if (state.phase === "loading") {
     return (
-      <main className="card narrow" aria-busy="true">
-        <p role="status">Loading</p>
-      </main>
+      <AppShell>
+        <PageSkeleton variant={skeleton} />
+      </AppShell>
     );
   }
-  return <>{children({ user: state.user, settings: state.settings })}</>;
+  return <AppShell user={state.user}>{children({ user: state.user, settings: state.settings })}</AppShell>;
 }

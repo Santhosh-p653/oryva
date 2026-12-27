@@ -1,22 +1,32 @@
 import type { Metadata, Viewport } from "next";
+import { Inter } from "next/font/google";
 import type { ReactNode } from "react";
+import { rootMetadata } from "@/lib/seo";
 import "./globals.css";
 
-export const metadata: Metadata = {
-  title: "Oryva: Read Faster. Understand Deeper. Remember Longer.",
-  description: "Oryva helps you read faster without losing understanding, in English and 10 Indian languages.",
-};
+// Self-hosted at build time. adjustFontFallback sizes a local fallback to Inter's metrics, so text does not
+// shift when the font arrives. Latin only: Indic scripts use the system fonts in --font-ui.
+const inter = Inter({ subsets: ["latin"], display: "swap", variable: "--font-inter", adjustFontFallback: true });
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1 };
+export const metadata: Metadata = rootMetadata();
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#faf9f7" },
+    { media: "(prefers-color-scheme: dark)", color: "#0c0a09" },
+  ],
+};
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" className={inter.variable}>
       <body>
-        <a className="skip-link" href="#main">
+        <a className="skip-link" href="#content">
           Skip to main content
         </a>
-        <div id="main">{children}</div>
+        {children}
       </body>
     </html>
   );

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ActiveTimer, formatDuration } from "@/lib/reading";
+import { readerShortcut } from "@/lib/shortcuts";
 import { previewStyle, type Settings } from "@/lib/settings";
 import type { PassageDetail } from "@/lib/api";
 
@@ -42,6 +43,19 @@ export function ParagraphReader({ passage, settings, onDone, timer: injected }: 
     setRunning(timer.running);
     setShownMs(timer.elapsedMs());
   };
+
+  // Space starts, pauses and resumes, unless a control or text field has focus (lib/shortcuts.ts).
+  const toggleRef = useRef(toggle);
+  toggleRef.current = toggle;
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (readerShortcut(e, "paragraph") !== "toggle") return;
+      e.preventDefault();
+      toggleRef.current();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, []);
 
   const finish = () => {
     timer.pause();

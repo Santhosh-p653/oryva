@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   api,
   ApiError,
@@ -12,14 +12,22 @@ import {
 } from "@/lib/api";
 import { MIN_ACTIVE_MS } from "@/lib/reading";
 import type { Mode, Settings } from "@/lib/settings";
+import dynamic from "next/dynamic";
+import { FocusBar } from "./FocusBar";
+import { useFocusMode } from "./FocusMode";
 import { GeneratedQuestions } from "./GeneratedQuestions";
-import { PassageListen } from "./ListenControl";
 import { ParagraphReader } from "./ParagraphReader";
 import { TranslatePanel } from "./TranslatePanel";
 import { QuizForm } from "./QuizForm";
 import { QuizResultCard } from "./QuizResultCard";
 import { ReadingResultCard } from "./ReadingResultCard";
-import { RsvpReader } from "./RsvpReader";
+import { SectionSkeleton } from "./Skeleton";
+
+// Loaded only when needed: RSVP only in one-word mode, listening only on the result screen.
+const RsvpReader = dynamic(() => import("./RsvpReader").then((m) => m.RsvpReader), {
+  loading: () => <SectionSkeleton label="Loading reader" lines={3} />,
+});
+const PassageListen = dynamic(() => import("./ListenControl").then((m) => m.PassageListen));
 
 type Phase =
   | { kind: "loading" }
@@ -99,8 +107,17 @@ export function ReadingSession({ passageId, mode, settings, purpose = "practice"
 
   const again = () => setAttempt((n) => n + 1);
 
+  // Focus mode: the app frame is hidden while the passage is on screen.
+  const reading = phase.kind === "reading" && passage !== null;
+  useFocusMode(reading);
+  const [rsvpProgress, setRsvpProgress] = useState<{ value: number; max: number } | undefined>(undefined);
+  const onRsvpProgress = useCallback((value: number, max: number) => setRsvpProgress({ value, max }), []);
+
   return (
-    <main className="card wide">
+    <main className={`card wide${reading ? " reading-focus" : ""}`}>
+      {reading && passage ? (
+        <FocusBar title={passage.title} lang={passage.language} mode={mode} progress={rsvpProgress} />
+      ) : null}
       {purpose === "calibration" && (phase.kind === "reading" || phase.kind === "quiz") ? (
         <p className="badge">Calibration reading: read at your normal pace.</p>
       ) : null}
@@ -109,7 +126,7 @@ export function ReadingSession({ passageId, mode, settings, purpose = "practice"
           {error}
         </p>
       ) : null}
-      {phase.kind === "loading" && !error ? <p role="status">Loading passage</p> : null}
+      {phase.kind === "loading" && !error ? <SectionSkeleton label="Loading passage" lines={5} /> : null}
       {phase.kind === "reading" && passage ? (
         mode === "rsvp" ? (
           <RsvpReader
@@ -117,6 +134,7 @@ export function ReadingSession({ passageId, mode, settings, purpose = "practice"
             passage={passage}
             settings={settings}
             onDone={(ms, shown) => void finish(phase.sessionId, ms, shown)}
+            onProgress={onRsvpProgress}
           />
         ) : (
           <>

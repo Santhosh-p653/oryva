@@ -14,7 +14,8 @@ const COPY = {
   register: { title: "Create your account", action: "Create account", other: "Already registered?", otherLink: "/login", otherLabel: "Log in" },
 } as const;
 
-export function AuthForm({ mode }: { mode: Mode }) {
+/** `next` is the private page the reader asked for before signing in. The caller passes only safe paths. */
+export function AuthForm({ mode, next }: { mode: Mode; next?: string }) {
   const router = useRouter();
   const copy = COPY[mode];
   const [email, setEmail] = useState("");
@@ -40,7 +41,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
         router.push("/onboarding");
       } else {
         const settings = await api.getSettings();
-        router.push(settings.onboarding_completed ? "/dashboard" : "/onboarding");
+        router.push(settings.onboarding_completed ? next ?? "/dashboard" : "/onboarding");
       }
     } catch (err) {
       setErrors({ form: err instanceof ApiError ? err.message : "Could not reach the server. Try again." });

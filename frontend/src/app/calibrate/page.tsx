@@ -4,6 +4,7 @@ import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 import { CalibrationStart } from "@/components/CalibrationStart";
 import { RequireAuth } from "@/components/RequireAuth";
+import { PageSkeleton } from "@/components/Skeleton";
 import { isLanguage, type Language } from "@/lib/settings";
 
 function Calibrate() {
@@ -21,7 +22,7 @@ function Calibrate() {
 
 export default function CalibratePage() {
   return (
-    <Suspense fallback={<p role="status">Loading</p>}>
+    <Suspense fallback={<PageSkeleton />}>
       <Calibrate />
     </Suspense>
   );

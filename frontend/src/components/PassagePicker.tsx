@@ -1,8 +1,11 @@
 "use client";
 
+import { Clock, FileText } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { api, ApiError, type PassageSummary } from "@/lib/api";
+import { estimateLabel } from "@/lib/estimate";
+import { SectionSkeleton } from "./Skeleton";
 import { LANGUAGES, languageLabel, type Language, type Mode, type Settings } from "@/lib/settings";
 
 export function PassagePicker({ settings }: { settings: Settings }) {
@@ -25,9 +28,10 @@ export function PassagePicker({ settings }: { settings: Settings }) {
   }, [language]);
 
   return (
-    <main className="card">
+    <main className="card wide">
       <h1>Choose a passage</h1>
-      <div className="split">
+      <p className="muted">Pick a language and a reading mode, then a passage. Questions follow when the passage has them.</p>
+      <div className="split picker-controls">
         <div className="field">
           <label htmlFor="pick-language">Language</label>
           <select id="pick-language" value={language} onChange={(e) => setLanguage(e.target.value as Language)}>
@@ -53,29 +57,46 @@ export function PassagePicker({ settings }: { settings: Settings }) {
           {error}
         </p>
       ) : null}
-      {items === null && !error ? <p role="status">Loading passages</p> : null}
-      {items && items.length === 0 ? <p>No passages in this language yet.</p> : null}
+      {items === null && !error ? <SectionSkeleton label="Loading passages" lines={3} /> : null}
+      {items && items.length === 0 ? (
+        <div className="empty-state">
+          <p>No passages in this language yet.</p>
+          <button type="button" className="btn" onClick={() => setLanguage("en")}>
+            Show English passages
+          </button>
+        </div>
+      ) : null}
       {items && items.length > 0 ? (
-        <ul className="passage-list" aria-label="Passages">
+        <ul className="passage-grid" aria-label="Passages">
           {items.map((p) => (
             <li key={p.id}>
               <Link
-                className="passage-link"
+                className="passage-card"
                 href={`/read/${encodeURIComponent(p.id)}?mode=${mode}`}
                 lang={p.language}
               >
                 <span className="passage-name">{p.title}</span>
-                <span className="muted" lang="en">
-                  {p.word_count} words{p.review_status === "UNREVIEWED" ? " · text not yet reviewed" : ""}
+                <span className="passage-facts" lang="en">
+                  <span>
+                    <FileText size={20} strokeWidth={1.75} aria-hidden="true" /> {p.word_count} words
+                  </span>
+                  <span>
+                    <Clock size={20} strokeWidth={1.75} aria-hidden="true" /> {estimateLabel(p.word_count, settings.target_wpm)}
+                  </span>
                 </span>
+                {p.review_status === "UNREVIEWED" ? (
+                  <span className="hint" lang="en">
+                    Text not yet reviewed
+                  </span>
+                ) : null}
               </Link>
             </li>
           ))}
         </ul>
       ) : null}
-      <p className="muted">
-        <Link href="/dashboard">Back to dashboard</Link>
-      </p>
+      {items && items.length > 0 ? (
+        <p className="hint">Estimated time is the word count divided by your target speed. It is not a measurement.</p>
+      ) : null}
     </main>
   );
 }

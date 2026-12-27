@@ -1,3 +1,4 @@
+import { ArrowRight, Brain, Gauge, Lightbulb, Zap } from "lucide-react";
 import Link from "next/link";
 import type { QuizQuestion, QuizResult } from "@/lib/api";
 import { LANGUAGE_NAMES } from "@/lib/settings";
@@ -31,17 +32,23 @@ export function QuizResultCard({ result, questions, title, onAgain }: Props) {
 
       <dl className="metrics">
         <div className="metric">
-          <dt>Speed</dt>
+          <dt>
+            <Gauge size={24} strokeWidth={1.75} aria-hidden="true" /> Speed
+          </dt>
           <dd>{Math.round(result.wpm)} WPM</dd>
         </div>
         <div className="metric">
-          <dt>Comprehension</dt>
+          <dt>
+            <Brain size={24} strokeWidth={1.75} aria-hidden="true" /> Comprehension
+          </dt>
           <dd data-testid="result-accuracy">
             {percent(result.accuracy)} ({result.correct} of {result.total})
           </dd>
         </div>
         <div className="metric">
-          <dt>Effective WPM</dt>
+          <dt>
+            <Zap size={24} strokeWidth={1.75} aria-hidden="true" /> Effective WPM
+          </dt>
           <dd data-testid="result-effective">{Math.round(result.effective_wpm)}</dd>
         </div>
       </dl>
@@ -80,6 +87,23 @@ export function QuizResultCard({ result, questions, title, onAgain }: Props) {
         </div>
       ) : null}
 
+      <div className="next-action">
+        {cal && !cal.baseline && cal.next_passage_id ? (
+          <Link
+            href={`/read/${encodeURIComponent(cal.next_passage_id)}?mode=paragraph&purpose=calibration`}
+            className="btn primary"
+          >
+            <span>Next calibration passage</span>
+            <ArrowRight size={20} strokeWidth={1.75} aria-hidden="true" />
+          </Link>
+        ) : (
+          <Link href={`/activities/${encodeURIComponent(result.reading_session_id)}`} className="btn primary">
+            <Lightbulb size={20} strokeWidth={1.75} aria-hidden="true" />
+            <span>Go deeper: outline, analogy, recall</span>
+          </Link>
+        )}
+      </div>
+
       <h2>Answers</h2>
       <ol className="review">
         {result.review.map((r) => {
@@ -106,33 +130,21 @@ export function QuizResultCard({ result, questions, title, onAgain }: Props) {
         })}
       </ol>
 
-      <div className="actions">
-        {cal && !cal.baseline && cal.next_passage_id ? (
-          <Link
-            href={`/read/${encodeURIComponent(cal.next_passage_id)}?mode=paragraph&purpose=calibration`}
-            className="btn primary"
-          >
-            Next calibration passage
+      {cal && !cal.baseline && cal.next_passage_id ? null : (
+        <div className="actions secondary-actions">
+          <Link href="/read" className="btn">
+            Choose another passage
           </Link>
-        ) : (
-          <>
-            <Link href="/dashboard" className="btn">
-              Dashboard
-            </Link>
-            <Link href="/read" className="btn">
-              Choose another passage
-            </Link>
-            <Link href={`/activities/${encodeURIComponent(result.reading_session_id)}`} className="btn">
-              Go deeper: outline, analogy, recall
-            </Link>
-            {!cal ? (
-              <button type="button" className="btn primary" onClick={onAgain}>
-                Read again
-              </button>
-            ) : null}
-          </>
-        )}
-      </div>
+          {!cal ? (
+            <button type="button" className="btn" onClick={onAgain}>
+              Read again
+            </button>
+          ) : null}
+          <Link href="/dashboard" className="btn ghost">
+            Dashboard
+          </Link>
+        </div>
+      )}
     </section>
   );
 }

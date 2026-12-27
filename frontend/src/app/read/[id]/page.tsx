@@ -1,12 +1,18 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useParams, useSearchParams } from "next/navigation";
 import { Suspense } from "react";
-import { OralReading } from "@/components/OralReading";
 import { ReadingSession } from "@/components/ReadingSession";
 import { RequireAuth } from "@/components/RequireAuth";
+import { PageSkeleton } from "@/components/Skeleton";
 import type { Purpose } from "@/lib/api";
 import type { Mode } from "@/lib/settings";
+
+// Recording and upload code loads only when the reader chooses oral reading.
+const OralReading = dynamic(() => import("@/components/OralReading").then((m) => m.OralReading), {
+  loading: () => <PageSkeleton label="Loading oral reading" variant="reading" />,
+});
 
 function ReadPassage() {
   const { id } = useParams<{ id: string }>();
@@ -15,7 +21,7 @@ function ReadPassage() {
   const purpose: Purpose = query.get("purpose") === "calibration" ? "calibration" : "practice";
 
   return (
-    <RequireAuth>
+    <RequireAuth skeleton="reading">
       {({ settings }) => {
         if (requested === "oral" && purpose === "practice") {
           return <OralReading passageId={decodeURIComponent(id)} settings={settings} />;
@@ -38,7 +44,7 @@ function ReadPassage() {
 export default function ReadPassagePage() {
   // useSearchParams needs a Suspense boundary in the App Router.
   return (
-    <Suspense fallback={<p role="status">Loading</p>}>
+    <Suspense fallback={<PageSkeleton variant="reading" />}>
       <ReadPassage />
     </Suspense>
   );
