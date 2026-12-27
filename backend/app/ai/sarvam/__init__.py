@@ -15,6 +15,7 @@ from .decisions_client import Decision, SarvamDecisionsClient
 from .doc_ai_client import ParsedDocument, SarvamDocAIClient
 from .limiter import FAMILY_LIMITS, CallRateLimiter, family_limiter
 from .question_generation import GenerationResult, GenerationStats, QuestionGenerator
+from .samvaad_client import SamvaadClient, SamvaadSession
 from .stt_client import BatchTranscript, SarvamBatchSTTClient
 from .translate_client import SarvamTranslateClient, Translation
 from .transliterate_client import SarvamTransliterateClient, Transliteration
@@ -26,6 +27,8 @@ __all__ = [
     "BatchTranscript",
     "Decision",
     "ParsedDocument",
+    "SamvaadClient",
+    "SamvaadSession",
     "SarvamBatchSTTClient",
     "SarvamDecisionsClient",
     "SarvamDocAIClient",

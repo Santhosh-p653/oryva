@@ -26,7 +26,9 @@ Contents:
 - `TranslatePanel.tsx`: translates one selected sentence into the support language (Mayura); any use marks the session assisted, which keeps it out of baselines.
 - `OralReading.tsx`: the reader reads the whole passage aloud; Saaras transcribes it in a batch job. Oral WPM is its own number and never changes silent-reading WPM or the baseline.
 - `GeneratedQuestions.tsx`: AI-drafted questions, each labelled with its model. UNREVIEWED; never part of the quiz, accuracy, Effective WPM or the baseline.
-- `ScanTransliterateTool.tsx`: stateless upload/parse (Document AI) and snippet transliteration (Transliterate) tool. Files are not saved; metrics and baselines are untouched.
+- `SamvaadVoiceAssistant.tsx`: native Oryva Voice Assistant powered by `@sarvam/voice-agents-sdk/browser` (`ConversationAgent` + `BrowserAudioInterface`), using `/api/sarvam/` server-side signed-URL proxy. Tamil-first with Tanglish and English modes, live transcripts, listening/speaking indicators, mute, stop, reconnect, HTTPS/permission/error handling.
+- `SamvaadVoiceAssistant.test.tsx`: mock SDK tests and axe check for `SamvaadVoiceAssistant`.
+- `ScanTransliterateTool.tsx`: stateless upload/parse (Document AI), snippet transliteration (Transliterate), and `SamvaadVoiceAssistant`. Files are not saved; metrics and baselines are untouched.
 - `ScanTransliterateTool.test.tsx`: mock tests and axe check for `ScanTransliterateTool`.
 - `activities.test.tsx`: voice input, evaluation view and activity hub tests.
 - `aiProducts.test.tsx`: translate panel, listen control and generated-question tests, with axe checks.

@@ -32,6 +32,7 @@ from .active_learning.service import ActivityError
 from .ai.sarvam import SarvamError, SarvamRateLimitedError
 from .ai.sarvam.doc_ai_client import DOC_AI_MODEL, SarvamDocAIClient
 from .ai.sarvam.generation_pipeline import CheckedQuestionPipeline
+from .ai.sarvam.samvaad_client import SamvaadClient
 from .ai.sarvam.stt_client import SarvamBatchSTTClient
 from .ai.sarvam.translate_client import MAX_CHARS as TRANSLATE_MAX_CHARS
 from .ai.sarvam.translate_client import TRANSLATE_MODEL, SarvamTranslateClient
@@ -124,6 +125,7 @@ def register_ai_features(
     app.state.translate_client = None
     app.state.transliterate_client = None
     app.state.doc_ai_client = None
+    app.state.samvaad_client = None
     app.state.stt_client = None
     app.state.limiter_ai_features = RateLimiter(limit=20, window=60)
     sink = getattr(app.state, "usage_recorder", None)
@@ -148,6 +150,11 @@ def register_ai_features(
         if app.state.doc_ai_client is None:
             app.state.doc_ai_client = SarvamDocAIClient(settings=settings_provider(), on_usage=sink)
         return app.state.doc_ai_client
+
+    def samvaad() -> SamvaadClient:
+        if app.state.samvaad_client is None:
+            app.state.samvaad_client = SamvaadClient(settings=settings_provider(), on_usage=sink)
+        return app.state.samvaad_client
 
     def stt() -> SarvamBatchSTTClient:
         if app.state.stt_client is None:
@@ -495,6 +502,60 @@ def register_ai_features(
             "characters": result.characters,
             "cost_inr": result.cost_inr,
         }
+
+    # --- Sarvam Voice Agent (Samvaad) signed-URL proxy ----------------------------------------
+    # Matches `@sarvam/voice-agents-sdk` v0.0.42 `ConversationAgent` with `baseUrl: "/api/sarvam/"`
+    # and `apiKey: ""`, so SARVAM_API_KEY never leaves the server.
+
+    def _samvaad_ids() -> tuple[str, str, str]:
+        return (
+            getattr(app.state, "samvaad_org_id", "") or "",
+            getattr(app.state, "samvaad_workspace_id", "") or "",
+            getattr(app.state, "samvaad_app_id", "") or "",
+        )
+
+    @router.get("/api/sarvam/config")
+    def samvaad_config(user: User = Depends(current_user)):
+        org_id, workspace_id, app_id = _samvaad_ids()
+        ids_present = bool(org_id and workspace_id and app_id)
+        key_present = settings_provider().ai_configured
+        return {
+            "configured": ids_present and key_present,
+            "org_id": org_id if ids_present else "",
+            "workspace_id": workspace_id if ids_present else "",
+            "app_id": app_id if ids_present else "",
+            "user_identifier": user.id,
+        }
+
+    @router.get("/api/sarvam/orgs/{org_id}/workspaces/{workspace_id}/apps/{app_id}/url")
+    def samvaad_signed_url(
+        org_id: str,
+        workspace_id: str,
+        app_id: str,
+        interaction_type: str = "call",
+        version: int | None = None,
+        user: User = Depends(current_user),
+        db: Session = Depends(get_db),
+    ):
+        cfg_org, cfg_ws, cfg_app = _samvaad_ids()
+        if not (cfg_org and cfg_ws and cfg_app):
+            raise _err(503, "samvaad_not_configured", "Voice agent identifiers are not configured on this server.")
+        if (org_id, workspace_id, app_id) != (cfg_org, cfg_ws, cfg_app):
+            raise _err(403, "samvaad_app_forbidden", "Requested voice agent does not match server configuration.")
+        guard(db, user, 0.0)
+        try:
+            session = samvaad().get_signed_url(
+                org_id=cfg_org,
+                workspace_id=cfg_ws,
+                app_id=cfg_app,
+                interaction_type=interaction_type,
+                version=version,
+            )
+        except (SarvamError, AINotConfiguredError, LanguageError) as err:
+            raise _sarvam_error(err) from None
+        except ValueError as err:
+            raise _err(422, "samvaad_invalid", str(err)) from None
+        return {"url": session.url, "reference_id": session.reference_id}
 
     app.include_router(router)
 

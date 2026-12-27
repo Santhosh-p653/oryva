@@ -71,6 +71,14 @@ export interface TransliterateResult {
   cost_inr: number;
 }
 
+export interface SamvaadConfig {
+  configured: boolean;
+  org_id: string;
+  workspace_id: string;
+  app_id: string;
+  user_identifier: string;
+}
+
 export const DOC_MAX_BYTES = 5_000_000;
 export const TRANSLITERATE_MAX_CHARS = 1000;
 
@@ -147,4 +155,5 @@ export const aiApi = {
       method: "POST",
       body: JSON.stringify({ text, source_language, target_language }),
     }),
+  samvaadConfig: () => request<SamvaadConfig>("/api/sarvam/config"),
 };

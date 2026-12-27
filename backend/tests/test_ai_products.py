@@ -75,7 +75,7 @@ def test_each_family_is_under_the_pay_as_you_go_limit():
     payg = {"chat": 60, "open_weight": 50, "prism": 120, "tts": 150, "translate": 60,
             "transliterate": 50, "stt_batch": 20, "dictate": 150}
     assert FAMILY_LIMITS == {"chat": 50, "open_weight": 45, "prism": 100, "tts": 120, "translate": 50,
-                             "transliterate": 45, "doc_ai": 15, "stt_batch": 15, "dictate": 120}
+                             "transliterate": 45, "doc_ai": 15, "samvaad": 30, "stt_batch": 15, "dictate": 120}
     assert all(FAMILY_LIMITS[f] < payg[f] for f in payg)
 
 

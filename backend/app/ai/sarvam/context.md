@@ -13,6 +13,7 @@ Contents:
 - `model_listing.py`: `GET /v2/models`, the Token Factory model list. Used only by the owner-run verify script.
 - `model_registry.py`: which Token Factory model does which generation task, with reasoning and token settings.
 - `question_generation.py`: `QuestionGenerator` (questions in the passage's language), `GenerationStats` (per-language counts), prompt and parser (ADR-006).
+- `samvaad_client.py`: Sarvam Voice Agent (Samvaad) signed-URL proxy client (`GET https://apps.sarvam.ai/api/app-runtime/orgs/{org_id}/workspaces/{workspace_id}/apps/{app_id}/url` with `X-API-Key`).
 - `screening.py`: Prism screen of a reader's answer before the `sarvam-105b` evaluation call.
 - `stt_client.py`: Saaras v4 batch speech-to-text (`saaras:v4`, verbatim), for oral reading of a whole passage.
 - `translate_client.py`: Mayura translation (`mayura:v1`) through `POST /translate`.

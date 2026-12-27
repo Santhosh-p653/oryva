@@ -19,6 +19,7 @@ Contents:
 - `test_active_learning_db.py`: migration `0005` and the Phase 5 tables.
 - `test_ai_products.py`: Sarvam products, offline: language codes, limiters, prices, usage table and budget, Prism, the checked question pipeline, Bulbul, Mayura, Saaras batch, oral-reading alignment and their API routes.
 - `test_doc_transliterate.py`: stateless Document AI parse and Transliterate clients and `/api/tools/*` routes, against fakes.
+- `test_samvaad.py`: Samvaad signed-URL proxy client and `/api/sarvam/*` routes (auth, allowlist, key isolation), against `httpx.MockTransport`.
 - `test_verify_products.py`: `scripts/verify_sarvam.py` product flags, `scripts/verify_sarvam_dictate.py` and `eval/run_eval.py --model`, against fakes only.
 Depends on: `app/`, `content/curated/passages.json`, `content/curated/questions.json`.
 Used by: developers and CI.

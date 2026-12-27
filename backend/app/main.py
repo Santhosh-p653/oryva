@@ -78,6 +78,9 @@ def create_app(
     app.state.ai_budget_inr = config.ai_daily_budget_inr
     # Tests pass no cache dir, so audio goes to a fresh temporary folder instead of the repo.
     app.state.audio_cache_dir = config.audio_cache_dir or tempfile.mkdtemp(prefix="oryva-audio-")
+    app.state.samvaad_org_id = config.samvaad_org_id
+    app.state.samvaad_workspace_id = config.samvaad_workspace_id
+    app.state.samvaad_app_id = config.samvaad_app_id
     app.state.session_factory = factory
 
     app.add_middleware(

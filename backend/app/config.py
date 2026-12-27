@@ -139,9 +139,21 @@ class AppConfig:
     ai_daily_budget_inr: float = 5.0
     # Where text-to-speech audio is cached. Git-ignored.
     audio_cache_dir: str = ""
+    # Non-secret Sarvam Voice Agent (Samvaad) identifiers for the server-side signed-URL proxy.
+    samvaad_org_id: str = ""
+    samvaad_workspace_id: str = ""
+    samvaad_app_id: str = ""
+
+    @property
+    def samvaad_configured(self) -> bool:
+        return bool(self.samvaad_org_id and self.samvaad_workspace_id and self.samvaad_app_id)
 
 
 def load_app_config() -> AppConfig:
+    # Load root .env once (env vars always win) so non-secret Samvaad IDs are available too.
+    env_path = project_root() / ".env"
+    if env_path.is_file():
+        load_dotenv(env_path, override=False)
     default_db = f"sqlite:///{(project_root() / 'backend' / 'oryva.db').as_posix()}"
     origins = os.environ.get("ORYVA_ALLOWED_ORIGINS", "http://localhost:3000")
     return AppConfig(
@@ -153,4 +165,7 @@ def load_app_config() -> AppConfig:
         audio_cache_dir=os.environ.get(
             "ORYVA_AUDIO_CACHE_DIR", (project_root() / "backend" / "data" / "audio_cache").as_posix()
         ),
+        samvaad_org_id=os.environ.get("SARVAM_ORG_ID", "").strip(),
+        samvaad_workspace_id=os.environ.get("SARVAM_WORKSPACE_ID", "").strip(),
+        samvaad_app_id=os.environ.get("SARVAM_APP_ID", "").strip(),
     )
