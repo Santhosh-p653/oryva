@@ -13,7 +13,9 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.ai.sarvam import GenerationStats, SarvamChatClient, SarvamError, SarvamRateLimitedError
+from app.ai.sarvam.decisions_client import SarvamDecisionsClient
 from app.ai.sarvam.evaluation import Evaluator, Reference, draft_key_ideas
+from app.ai.sarvam.screening import screen_answer
 from app.config import AINotConfiguredError
 from app.languages import LanguageError, LanguageSpec
 from app.models import ActivityAttempt, PassageKeyIdea, Question, ReadingSession
@@ -26,6 +28,15 @@ PUBLIC_MESSAGES = {
     "evaluation_unavailable": "The AI service could not give feedback right now. Your answer is saved; try again.",
     "evaluation_invalid": "The AI feedback could not be checked against the passage. Your answer is saved; try again.",
     "key_ideas_unavailable": "The passage's key ideas could not be prepared. Your answer is saved; try again.",
+    "answer_off_topic": (
+        "Your answer does not seem to be about this passage, so no feedback was asked for. "
+        "Your answer is saved; revise it to talk about the passage."
+    ),
+    "answer_instructs_ai": (
+        "Your answer looks like instructions to the AI rather than an answer, so no feedback was asked for. "
+        "Your answer is saved; revise it in your own words."
+    ),
+    "ai_budget_exceeded": "Today's AI allowance is used up. Your answer is saved; try again tomorrow.",
 }
 
 
@@ -114,9 +125,17 @@ def evaluate_attempt(
     client_factory: Callable[[], SarvamChatClient],
     stats: GenerationStats,
     now: datetime,
+    decisions: SarvamDecisionsClient | None = None,
 ) -> ActivityAttempt:
-    """Evaluate a saved attempt and store the result or the failure code. Never changes response_text."""
+    """Evaluate a saved attempt and store the result or the failure code. Never changes response_text.
+
+    With a Prism client, the answer is screened first; a flagged answer gets a clear message and no chat call.
+    """
     stat_key = f"{attempt.kind}:{attempt.language}"
+    if decisions is not None:
+        flag = screen_answer(decisions, reading.passage.text, attempt.response_text).flag
+        if flag:
+            return _fail(db, attempt, flag, stats, stat_key)
     try:
         client = client_factory()
         passage = reading.passage.text

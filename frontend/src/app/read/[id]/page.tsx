@@ -2,6 +2,7 @@
 
 import { useParams, useSearchParams } from "next/navigation";
 import { Suspense } from "react";
+import { OralReading } from "@/components/OralReading";
 import { ReadingSession } from "@/components/ReadingSession";
 import { RequireAuth } from "@/components/RequireAuth";
 import type { Purpose } from "@/lib/api";
@@ -16,6 +17,9 @@ function ReadPassage() {
   return (
     <RequireAuth>
       {({ settings }) => {
+        if (requested === "oral" && purpose === "practice") {
+          return <OralReading passageId={decodeURIComponent(id)} settings={settings} />;
+        }
         // Calibration always uses paragraph mode (ADR-005).
         const mode: Mode =
           purpose === "calibration"

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
 
-from sqlalchemy import delete, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -169,15 +169,59 @@ class QuizExistsError(Exception):
 
 
 def list_questions(db: Session, passage_id: str) -> list[Question]:
-    query = select(Question).where(Question.passage_id == passage_id).order_by(Question.position)
+    """Curated questions only. Model-generated questions (model set) never enter quizzes or baselines."""
+    query = (
+        select(Question)
+        .where(Question.passage_id == passage_id, Question.model.is_(None))
+        .order_by(Question.position)
+    )
     return list(db.scalars(query))
+
+
+def list_generated_questions(db: Session, passage_id: str) -> list[Question]:
+    query = (
+        select(Question)
+        .where(Question.passage_id == passage_id, Question.model.is_not(None))
+        .order_by(Question.position)
+    )
+    return list(db.scalars(query))
+
+
+def save_generated_questions(db: Session, passage_id: str, candidates) -> list[Question]:
+    """Store pipeline candidates as UNREVIEWED questions with their model and prompt version (ADR-008)."""
+    import hashlib
+
+    position = db.scalar(select(func.max(Question.position)).where(Question.passage_id == passage_id)) or 0
+    rows = []
+    for c in candidates:
+        digest = hashlib.sha256(f"{c.model}|{c.question.prompt}".encode()).hexdigest()[:10]
+        qid = f"{passage_id}-g-{digest}"[:80]
+        if db.get(Question, qid) is not None:
+            continue
+        position += 1
+        row = Question(
+            id=qid,
+            passage_id=passage_id,
+            position=position,
+            prompt=c.question.prompt,
+            options=list(c.question.options),
+            answer_index=c.question.answer_index,
+            review_status="UNREVIEWED",
+            explanation=c.question.explanation,
+            model=c.model,
+            prompt_version=c.prompt_version,
+        )
+        db.add(row)
+        rows.append(row)
+    db.commit()
+    return rows
 
 
 def passage_ids_with_questions(db: Session, language: str) -> list[str]:
     query = (
         select(Passage.id)
         .join(Question, Question.passage_id == Passage.id)
-        .where(Passage.language == language)
+        .where(Passage.language == language, Question.model.is_(None))
         .group_by(Passage.id)
         .order_by(Passage.title)
     )
@@ -211,6 +255,8 @@ def calibration_attempts(db: Session, user_id: str, language: str) -> list[QuizA
             QuizAttempt.user_id == user_id,
             QuizAttempt.kind == "immediate",
             ReadingSession.purpose == "calibration",
+            # Readings where the reader used translation are excluded from baselines (ADR-008).
+            ReadingSession.assisted.is_(False),
             Passage.language == language,
         )
     )

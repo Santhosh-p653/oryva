@@ -27,8 +27,16 @@ next-env.d.ts
 *.db
 *.sqlite3
 
+# Text-to-speech audio cache and other runtime data (ADR-008)
+backend/data/
+
 # OS / editor
 .DS_Store
 Thumbs.db
 .idea/
 .vscode/
+.snapshot_check/
+
+# Demo recordings (docs/demo/context.md). Not committed.
+docs/demo/output/
+frontend/test-results/

@@ -38,7 +38,7 @@ from .errors import (
     SarvamTransientError,
 )
 from .limiter import CallRateLimiter
-from .usage import Pricing, UsageLog, UsageRecord, compute_cost
+from .usage import Pricing, UsageEvent, UsageLog, UsageRecord, UsageSink, compute_cost, emit
 
 logger = logging.getLogger("oryva.sarvam")
 
@@ -177,6 +177,11 @@ def call_with_retry(
     raise failure from None
 
 
+def _status_of(err: SarvamError) -> str:
+    """Short status for usage records: the HTTP status or the error class, never provider text."""
+    return f"http_{err.status_code}" if err.status_code else type(err).__name__
+
+
 def _validate_messages(messages: Sequence[dict[str, Any]]) -> None:
     if not messages:
         raise ValueError("messages must not be empty")
@@ -202,6 +207,9 @@ class SarvamChatClient:
         sleep: Callable[[float], None] = time.sleep,
         clock: Callable[[], float] = time.monotonic,
         random_fn: Callable[[], float] = random.random,
+        pricing_by_model: dict[str, Pricing] | None = None,
+        limiters_by_model: dict[str, CallRateLimiter] | None = None,
+        on_usage: UsageSink | None = None,
     ) -> None:
         self._settings = settings
         self._model = model
@@ -209,6 +217,10 @@ class SarvamChatClient:
         self._retry = retry or RetryPolicy()
         self._limiter = limiter or CallRateLimiter(DEFAULT_MAX_CALLS, DEFAULT_PERIOD_SECONDS)
         self._pricing = pricing
+        # Open-weight models share one client but have their own price and rate-limit pool (ADR-008).
+        self._pricing_by_model = dict(pricing_by_model or {})
+        self._limiters_by_model = dict(limiters_by_model or {})
+        self._on_usage = on_usage
         self.usage_log = usage_log or UsageLog()
         self._sdk = sdk
         self._sleep = sleep
@@ -254,14 +266,19 @@ class SarvamChatClient:
             params["reasoning_effort"] = reasoning_effort
 
         started = self._clock()
-        response, attempts = call_with_retry(
-            lambda: sdk.chat.completions_v2(**params),
-            retry=self._retry,
-            limiter=self._limiter,
-            sleep=self._sleep,
-            random_fn=self._random,
-            label=f"model={used_model}",
-        )
+        try:
+            response, attempts = call_with_retry(
+                lambda: sdk.chat.completions_v2(**params),
+                retry=self._retry,
+                limiter=self._limiters_by_model.get(used_model, self._limiter),
+                sleep=self._sleep,
+                random_fn=self._random,
+                label=f"model={used_model}",
+            )
+        except SarvamError as err:
+            emit(self._on_usage, UsageEvent("chat", used_model, 0, "tokens", 0.0, self._clock() - started,
+                                            _status_of(err)))
+            raise
         return self._finish(response, used_model, attempts, self._clock() - started)
 
     def _finish(self, response: Any, model: str, attempts: int, latency: float) -> ChatResult:
@@ -275,7 +292,8 @@ class SarvamChatClient:
         cached = int(
             getattr(getattr(usage, "prompt_tokens_details", None), "cached_tokens", 0) or 0
         )
-        cost = compute_cost(self._pricing, prompt, completion)
+        pricing = self._pricing_by_model.get(model, self._pricing)
+        cost = compute_cost(pricing, prompt, completion)
         record = UsageRecord(
             model=model,
             prompt_tokens=prompt,
@@ -287,10 +305,13 @@ class SarvamChatClient:
             attempts=attempts,
             response_id=getattr(response, "id", None),
             cost=cost,
-            currency=self._pricing.currency if self._pricing and cost is not None else None,
+            currency=pricing.currency if pricing and cost is not None else None,
         )
         # Record before validating: a reply we reject was still billed.
         self.usage_log.add(record)
+        finish = str(getattr((getattr(response, "choices", None) or [None])[0], "finish_reason", ""))
+        emit(self._on_usage, UsageEvent("chat", model, total, "tokens", cost or 0.0, latency,
+                                        "ok" if finish == "stop" else f"finish_{finish or 'none'}"))
 
         choices = getattr(response, "choices", None)
         if not choices:

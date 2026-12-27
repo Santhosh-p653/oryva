@@ -12,7 +12,10 @@ import {
 } from "@/lib/api";
 import { MIN_ACTIVE_MS } from "@/lib/reading";
 import type { Mode, Settings } from "@/lib/settings";
+import { GeneratedQuestions } from "./GeneratedQuestions";
+import { PassageListen } from "./ListenControl";
 import { ParagraphReader } from "./ParagraphReader";
+import { TranslatePanel } from "./TranslatePanel";
 import { QuizForm } from "./QuizForm";
 import { QuizResultCard } from "./QuizResultCard";
 import { ReadingResultCard } from "./ReadingResultCard";
@@ -116,12 +119,17 @@ export function ReadingSession({ passageId, mode, settings, purpose = "practice"
             onDone={(ms, shown) => void finish(phase.sessionId, ms, shown)}
           />
         ) : (
-          <ParagraphReader
-            key={phase.sessionId}
-            passage={passage}
-            settings={settings}
-            onDone={(ms) => void finish(phase.sessionId, ms)}
-          />
+          <>
+            <ParagraphReader
+              key={phase.sessionId}
+              passage={passage}
+              settings={settings}
+              onDone={(ms) => void finish(phase.sessionId, ms)}
+            />
+            {passage.language !== (settings.support_language ?? "en") ? (
+              <TranslatePanel sessionId={phase.sessionId} />
+            ) : null}
+          </>
         )
       ) : null}
       {phase.kind === "quiz" && passage ? (
@@ -141,6 +149,12 @@ export function ReadingSession({ passageId, mode, settings, purpose = "practice"
         <div ref={resultHeading}>
           <QuizResultCard result={phase.result} questions={questions} title={passage.title} onAgain={again} />
         </div>
+      ) : null}
+      {passage && (phase.kind === "result" || phase.kind === "quizResult") ? (
+        <>
+          <PassageListen passageId={passage.id} />
+          <GeneratedQuestions passageId={passage.id} language={passage.language} />
+        </>
       ) : null}
       {passage ? (
         <p className="hint source">

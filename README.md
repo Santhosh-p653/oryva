@@ -4,7 +4,7 @@
 
 ### Read Faster. Understand Deeper. Remember Longer.
 
-**An open-source reading speed and comprehension trainer for English and Tamil readers, powered by [Sarvam AI](https://www.sarvam.ai/).**
+**An open-source reading speed and comprehension trainer for English and 10 Indian languages, powered by [Sarvam AI](https://www.sarvam.ai/).**
 
 <p>
   <a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/License-Apache%202.0-4F46E5?style=for-the-badge"></a>
@@ -37,7 +37,7 @@
 ---
 
 > [!NOTE]
-> **Early project.** Accounts, onboarding, reading-comfort settings, the reading engine (paragraph and RSVP modes), comprehension quizzes, Effective WPM and per-language baseline calibration are built, and all automated tests pass. The Sarvam client is built and confirmed once against the real API; AI features start in Phase 4. See the [implementation plan](docs/implementation-plan.md) for the full checklist.
+> **Early project.** Accounts, onboarding, reading-comfort settings, the reading engine (paragraph and RSVP modes), comprehension quizzes, Effective WPM and per-language baseline calibration work in 11 languages. Active learning (Phase 5) and the Sarvam product features (listen, translate, oral reading, AI-drafted questions) are built and tested against mocks; only chat with `sarvam-105b` has been confirmed against the real API so far. See the [implementation plan](docs/implementation-plan.md) for the full checklist.
 
 ## 🎬 Demo
 
@@ -61,10 +61,14 @@ Recorded with Playwright in Microsoft Edge at 1280×720, with a fake user. It sh
 | Curated passages | Done. 3 English (Aesop, 1919) and 3 Tamil (Ponniyin Selvan), public domain, from Internet Archive | [`content/curated`](content/curated/context.md) |
 | Comprehension quiz | Done. 24 multiple-choice questions, one at a time, scored on the server, answers shown after submitting | [`questions.json`](content/curated/questions.json), [ADR-005](docs/adr/ADR-005-effective-wpm-and-baseline.md) |
 | Effective WPM and baseline | Done. Effective WPM = WPM × accuracy. 3-passage calibration per language; results compared with the baseline | [ADR-005](docs/adr/ADR-005-effective-wpm-and-baseline.md), [`quiz.py`](backend/app/quiz.py) |
-| Multilingual question generation | Built and mock-tested. Registry of 11 languages; generation is on only for English and Tamil. The other nine stay off until `verify_sarvam_languages.py` passes for them, because Sarvam's docs do not name the languages `sarvam-105b` supports. Not wired to an API route or the database yet | [`languages`](backend/app/languages/context.md), [ADR-006](docs/adr/ADR-006-multilingual-generation.md) |
-| Automated tests | Backend 215 passed. Frontend 54 passed, `tsc --noEmit` clean, `next build` passes | [`backend/tests`](backend/tests/context.md) |
+| 11 languages | Done. English, Hindi, Bengali, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Punjabi, Odia: settings, pickers, fonts, word and grapheme counts, baselines per language, 3 passages each. The 27 new passages are original and marked reviewed at the owner's request; no native-speaker review yet | [`content/curated`](content/curated/context.md), [ADR-002](docs/adr/ADR-002-word-counting-and-wpm.md) |
+| Multilingual question generation | Built and mock-tested. All 11 languages verified with `verify_sarvam_languages.py` (owner, 2026-12-26) | [`languages`](backend/app/languages/context.md), [ADR-006](docs/adr/ADR-006-multilingual-generation.md) |
+| Active learning (Phase 5) | Built and mock-tested. Reverse outline, analogy and recall with grounded feedback from `sarvam-105b`; voice answers through Dictate | [ADR-007](docs/adr/ADR-007-active-learning-evaluation.md) |
+| Sarvam products | Built and mock-tested, not yet confirmed live: Bulbul v4 Flash (listen), Mayura (translate), Saaras v4 batch (oral reading), Prism and open-weight models (checked AI-drafted questions), usage table and daily budget | [`ai/sarvam`](backend/app/ai/sarvam/context.md) |
+| Demo video | Done. 20-second clip, see [Demo](#-demo) | [`docs/demo`](docs/demo/context.md) |
+| Automated tests | Last runs: frontend 77 passed and `tsc --noEmit` clean (2026-12-26). Backend 351 passed, 1 failed (since fixed). Sarvam product tests 29 passed, 1 failed (token count in an owner-script test). Full suite not re-run since | [`backend/tests`](backend/tests/context.md) |
 
-**Next:** Phase 4, question generation with `sarvam-105b` through Sarvam Token Factory.
+**Next:** confirm the Sarvam products live with the owner-run verify scripts, fix the evaluation token budget, write ADR-008, then Phase 6 (guided pace).
 
 **v1.0:** Phases 0 to 3, with manual accessibility checks, reviewed English and Tamil content, a confirmed Effective WPM formula and Sarvam prices and limits recorded. **Not done yet:** the eval set (before Phase 4). The [implementation plan](docs/implementation-plan.md) tracks each item.
 
@@ -170,7 +174,8 @@ Then follow [SETUP.md](SETUP.md) to run the backend (port 8000) and frontend (po
 | [🎨 Design guide](docs/design-guide.md) | Brand, colors, design tokens |
 | [🖼️ UI style guide](docs/ui-style-guide.md) | Components, layout, accessibility |
 | [🗄️ Schema](docs/schema.md) | Database tables |
-| [📝 ADRs](docs/adr/context.md) | Decision records (001 Sarvam, 002 word counting, 003 sessions, 004 database) |
+| [📝 ADRs](docs/adr/context.md) | Decision records (001 Sarvam, 002 word counting, 003 sessions, 004 database, 005 Effective WPM, 006 multilingual generation, 007 active learning) |
+| [🎬 Demo](docs/demo/context.md) | Demo video and how to re-record it |
 | [⚙️ Setup](SETUP.md) | Install, run and test commands |
 | [🗺️ Implementation plan](docs/implementation-plan.md) | Phases and status |
 | [🤖 Agent rules](AGENTS.md) | Rules for AI coding agents |

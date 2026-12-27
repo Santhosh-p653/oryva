@@ -16,6 +16,9 @@ Last updated: 2026-12-25, Phase 3.
 - `docs/`: problem, idea, architecture, designs, schema, design and UI guides, plan, ADRs.
 - `backend/`: FastAPI app, tests, migrations.
 - `frontend/`: Next.js app.
+- `.github/`: GitHub Actions for tests and for building images on GHCR.
+- `.dockerignore`: keeps secrets, databases and local folders out of images.
+- `deploy/`: compose file and variables for running the published images. See `docs/deployment.md`.
 - `scripts/`: `check_env.py`, `verify_sarvam.py`, `verify_sarvam_languages.py`.
 - `content/curated/`: public-domain reading passages from Internet Archive, with sources, and their comprehension questions.
 - `eval/`: offline question-quality checks (`run_eval.py`, `dataset/v1/`).

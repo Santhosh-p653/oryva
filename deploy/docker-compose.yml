@@ -1,0 +1,27 @@
+# Runs the images that .github/workflows/docker.yml publishes to GHCR.
+# Setup and variables: docs/deployment.md.
+services:
+  backend:
+    image: ghcr.io/${ORYVA_IMAGE_REPO}/backend:${ORYVA_IMAGE_TAG:-latest}
+    restart: unless-stopped
+    environment:
+      ORYVA_ALLOWED_ORIGINS: ${ORYVA_PUBLIC_URL:?Set ORYVA_PUBLIC_URL, for example https://oryva.example.com}
+      ORYVA_COOKIE_SECURE: ${ORYVA_COOKIE_SECURE:-true}
+      SARVAM_API_KEY: ${SARVAM_API_KEY:-}
+    volumes:
+      - oryva-data:/data
+    # Not published to the host. Only the frontend reaches it, over the compose network.
+    expose:
+      - "8000"
+
+  frontend:
+    image: ghcr.io/${ORYVA_IMAGE_REPO}/frontend:${ORYVA_IMAGE_TAG:-latest}
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "${ORYVA_PORT:-3000}:3000"
+
+volumes:
+  oryva-data:

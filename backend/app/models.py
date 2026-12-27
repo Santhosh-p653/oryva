@@ -47,6 +47,8 @@ class UserSettings(Base):
     default_mode: Mapped[str] = mapped_column(String(16), default="paragraph")
     target_wpm: Mapped[int] = mapped_column(Integer, default=200)
     onboarding_completed: Mapped[bool] = mapped_column(Boolean, default=False)
+    # Language that sentence translations and translated feedback go into (Mayura, migration 0007).
+    support_language: Mapped[str] = mapped_column(String(8), default="en")
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
 
     user: Mapped[User] = relationship(back_populates="settings")
@@ -97,6 +99,8 @@ class ReadingSession(Base):
     active_ms: Mapped[int | None] = mapped_column(Integer, nullable=True)
     words_read: Mapped[int | None] = mapped_column(Integer, nullable=True)
     wpm: Mapped[float | None] = mapped_column(Float, nullable=True)
+    # True once the reader used translation during this reading. Assisted readings never feed baselines.
+    assisted: Mapped[bool] = mapped_column(Boolean, default=False)
 
     passage: Mapped[Passage] = relationship()
 
@@ -115,6 +119,9 @@ class Question(Base):
     review_status: Mapped[str] = mapped_column(String(16))
     # Why the answer is right. Set for generated questions; curated questions have none.
     explanation: Mapped[str | None] = mapped_column(Text, nullable=True)
+    # Which model wrote a generated question and with which prompt version (ADR-008). None for curated ones.
+    model: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    prompt_version: Mapped[str | None] = mapped_column(String(32), nullable=True)
 
 
 class QuizAttempt(Base):
@@ -201,3 +208,73 @@ class Baseline(Base):
     effective_wpm: Mapped[float] = mapped_column(Float)
     passages_used: Mapped[int] = mapped_column(Integer)
     calibrated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class AIUsage(Base):
+    """One Sarvam call: what it was and what it cost. Never text, audio, prompts or the key (ADR-008)."""
+
+    __tablename__ = "ai_usage"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    user_id: Mapped[str | None] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=True, index=True)
+    product: Mapped[str] = mapped_column(String(16))  # chat | prism | tts | translate | stt_batch | dictate
+    model: Mapped[str] = mapped_column(String(64))
+    units: Mapped[float] = mapped_column(Float)  # tokens, characters or audio seconds
+    unit: Mapped[str] = mapped_column(String(8))  # tokens | chars | seconds
+    cost_inr: Mapped[float] = mapped_column(Float)
+    latency_ms: Mapped[int] = mapped_column(Integer)
+    status: Mapped[str] = mapped_column(String(32))  # ok, or a short error code
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
+
+
+class ListeningSession(Base):
+    """The reader listened to a passage read aloud (Bulbul). Never used for silent-reading WPM or baselines."""
+
+    __tablename__ = "listening_sessions"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    passage_id: Mapped[str] = mapped_column(ForeignKey("passages.id"))
+    speaker: Mapped[str] = mapped_column(String(64))
+    pace: Mapped[float] = mapped_column(Float)
+    started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    listened_ms: Mapped[int | None] = mapped_column(Integer, nullable=True)
+
+
+class OralReading(Base):
+    """The reader read a passage aloud; Saaras transcribed it and code aligned it to the passage.
+
+    Oral WPM is its own number. It never feeds silent-reading WPM, Effective WPM or baselines. No audio is kept.
+    """
+
+    __tablename__ = "oral_readings"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    passage_id: Mapped[str] = mapped_column(ForeignKey("passages.id"))
+    status: Mapped[str] = mapped_column(String(16))  # processing | done | failed
+    error: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    job_id: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    audio_seconds: Mapped[float | None] = mapped_column(Float, nullable=True)
+    words_total: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    words_matched: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    words_skipped: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    words_substituted: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    words_inserted: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    oral_wpm: Mapped[float | None] = mapped_column(Float, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class TranslationCache(Base):
+    """Mayura translations, reused instead of paying again. Keyed by a hash of source text and languages."""
+
+    __tablename__ = "translation_cache"
+
+    key: Mapped[str] = mapped_column(String(64), primary_key=True)  # sha256 of model|source|target|text
+    model: Mapped[str] = mapped_column(String(32))
+    source_language: Mapped[str] = mapped_column(String(8))
+    target_language: Mapped[str] = mapped_column(String(8))
+    translated_text: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)

@@ -46,6 +46,11 @@ export function QuizResultCard({ result, questions, title, onAgain }: Props) {
         </div>
       </dl>
       <p className="hint">Effective WPM is your speed multiplied by the share of questions you got right.</p>
+      {result.assisted ? (
+        <p className="badge" data-testid="result-assisted">
+          Assisted reading: you used translation, so this result is not compared with or used for your baseline.
+        </p>
+      ) : null}
 
       {change !== null && result.baseline ? (
         <p data-testid="result-change">

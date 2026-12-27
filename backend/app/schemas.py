@@ -64,6 +64,8 @@ class SettingsIn(BaseModel):
     default_mode: Mode
     target_wpm: int = Field(ge=50, le=1500)
     onboarding_completed: bool
+    # Language for sentence translations and translated feedback (Mayura). Optional for older clients.
+    support_language: Language = "en"
 
 
 class SettingsOut(SettingsIn):
@@ -128,6 +130,8 @@ class ReadingOut(BaseModel):
     word_count: int
     wpm: float | None
     wpm_is_estimate: bool
+    # Translation was used during this reading: not compared with or used for baselines.
+    assisted: bool = False
 
 
 # --- quizzes and baselines (Phase 3) -----------------------------------------------------
@@ -193,3 +197,4 @@ class QuizResultOut(BaseModel):
     # mode, because the baseline is measured in paragraph mode (ADR-005).
     change_vs_baseline_percent: float | None
     calibration: CalibrationProgress | None
+    assisted: bool = False

@@ -8,9 +8,11 @@ Contents:
 - `design-guide.md`: brand colors and design tokens.
 - `ui-style-guide.md`: components, layout, accessibility.
 - `implementation-plan.md`: phases and checklists.
-- `adr/`: decision records (001 to 004).
+- `deployment.md`: CI, GHCR images, how to run them.
+- `adr/`: decision records (001 to 007). ADR-008, cited by the Sarvam product code, does not exist yet: TODO.
+- `demo/`: the README demo video and how to re-record it.
 Depends on: nothing.
 Used by: everyone working on Oryva.
 Rules: Each fact lives in one document; others link to it.
-Status: In progress (Phase 0 and 1).
-Last updated: 2026-12-25, Phase 0.
+Status: In progress.
+Last updated: 2026-12-27.

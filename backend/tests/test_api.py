@@ -16,6 +16,7 @@ VALID_SETTINGS = {
     "default_mode": "rsvp",
     "target_wpm": 300,
     "onboarding_completed": True,
+    "support_language": "en",
 }
 
 

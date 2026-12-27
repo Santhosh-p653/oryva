@@ -7,7 +7,8 @@ import { LANGUAGES, languageLabel, type Language, type Mode, type Settings } fro
 
 export function PassagePicker({ settings }: { settings: Settings }) {
   const [language, setLanguage] = useState<Language>(settings.language_preference);
-  const [mode, setMode] = useState<Mode>(settings.default_mode);
+  // "oral" is read-aloud practice (Saaras). It is not a silent-reading mode and never feeds baselines.
+  const [mode, setMode] = useState<Mode | "oral">(settings.default_mode);
   const [items, setItems] = useState<PassageSummary[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -39,9 +40,10 @@ export function PassagePicker({ settings }: { settings: Settings }) {
         </div>
         <div className="field">
           <label htmlFor="pick-mode">Reading mode</label>
-          <select id="pick-mode" value={mode} onChange={(e) => setMode(e.target.value as Mode)}>
+          <select id="pick-mode" value={mode} onChange={(e) => setMode(e.target.value as Mode | "oral")}>
             <option value="paragraph">Paragraph</option>
             <option value="rsvp">One word at a time</option>
+            <option value="oral">Read aloud (oral reading)</option>
           </select>
         </div>
       </div>

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import tempfile
 from collections.abc import Iterator
 
 from fastapi import Depends, FastAPI, HTTPException, Request, Response, status
@@ -13,6 +14,8 @@ from sqlalchemy.orm import Session
 
 from . import repository as repo
 from .active_learning import register_active_learning
+from .ai_features import register_ai_features
+from .ai_usage import UsageRecorder
 from .config import AppConfig, get_settings, install_log_redaction, load_app_config
 from . import quiz as quiz_rules
 from .content import PassageIn, QuestionIn, load_passages, load_questions, sync_passages, sync_questions
@@ -70,6 +73,12 @@ def create_app(
     app.state.clock = utcnow  # replaced in tests
     app.state.limiter_login = RateLimiter(limit=10, window=60)
     app.state.limiter_register = RateLimiter(limit=5, window=60)
+    # Every Sarvam call is written to ai_usage; each user has a daily rupee budget (ADR-008).
+    app.state.usage_recorder = UsageRecorder(factory, clock=lambda: app.state.clock())
+    app.state.ai_budget_inr = config.ai_daily_budget_inr
+    # Tests pass no cache dir, so audio goes to a fresh temporary folder instead of the repo.
+    app.state.audio_cache_dir = config.audio_cache_dir or tempfile.mkdtemp(prefix="oryva-audio-")
+    app.state.session_factory = factory
 
     app.add_middleware(
         CORSMiddleware,
@@ -189,6 +198,7 @@ def create_app(
             wpm=row.wpm,
             # Paragraph mode cannot see which words were read, so its WPM is an estimate (ADR-002).
             wpm_is_estimate=row.mode == "paragraph",
+            assisted=bool(row.assisted),
         )
 
     @app.get("/api/passages", response_model=list[PassageSummary])
@@ -367,7 +377,7 @@ def create_app(
 
         baseline = repo.get_baseline(db, user.id, language)
         change = None
-        if baseline is not None and row.purpose == "practice" and row.mode == "paragraph":
+        if baseline is not None and row.purpose == "practice" and row.mode == "paragraph" and not row.assisted:
             change = quiz_rules.change_percent(eff, baseline.effective_wpm)
 
         return QuizResultOut(
@@ -390,11 +400,14 @@ def create_app(
             baseline=baseline_out(baseline),
             change_vs_baseline_percent=change,
             calibration=calibration,
+            assisted=bool(row.assisted),
         )
 
     # --- active learning (Phase 5, ADR-007) ---------------------------------------------
     # The lambda reads get_settings at call time, so the key is loaded only when an AI feature is used.
     register_active_learning(app, get_db=get_db, current_user=current_user, settings_provider=lambda: get_settings())
+    # Listening, oral reading, translation, AI-drafted questions and usage (ADR-008).
+    register_ai_features(app, get_db=get_db, current_user=current_user, settings_provider=lambda: get_settings())
 
     @app.get("/api/baselines", response_model=list[BaselineOut])
     def baselines(user: User = Depends(current_user), db: Session = Depends(get_db)):

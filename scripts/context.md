@@ -4,8 +4,11 @@ Contents:
 - `check_env.py`: prints `SARVAM_API_KEY: configured` or `SARVAM_API_KEY: missing`, never the value.
 - `verify_sarvam.py`: the user runs it to check the Sarvam layer with the real key. Makes at most 2 requests, asks first, never prints the key. Tested against mocks, and run once by the owner with a real key (both checks passed).
 - `verify_sarvam_languages.py`: the user runs it to probe `sarvam-105b` chat support per language (one request each, asks first, changes no files, prints which registry entries to mark verified). Tested against mocks, and run once by the owner with a real key on 2026-12-26: all 11 languages passed (568 tokens).
+- `verify_sarvam.py` product flags: `--open-weight`, `--prism`, `--tts`, `--stt WAV`, `--translate`. Each has its own call and rupee cap and asks first. Tested against mocks; no owner run recorded here yet.
+- `verify_sarvam_dictate.py`: the user runs it to check Dictate with one short WAV clip. Tested against mocks.
+- `demo_server.py`: starts the backend for recording the demo video: fresh SQLite database, migrations, at most 10 Sarvam calls, no retries, stops after any 402 or 429, logs only status and token counts. See [`docs/demo/context.md`](../docs/demo/context.md).
 Depends on: `backend/app/config.py`, `backend/app/ai/sarvam/`, `backend/app/languages/`.
 Used by: the user.
-Rules: No network calls, except `verify_sarvam.py` and `verify_sarvam_languages.py` when the user runs them. Agents never run it.
-Status: In progress (Phase 0).
-Last updated: 2026-12-25, Phase 0.
+Rules: No network calls, except the verify scripts and `demo_server.py` when the user runs them (`AGENTS.md` rule 6). Agents never run the verify scripts.
+Status: Verify scripts for chat and languages run by the owner; product and Dictate checks not yet.
+Last updated: 2026-12-27.

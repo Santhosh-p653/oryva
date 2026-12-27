@@ -19,8 +19,17 @@ Contents:
 - `screens.test.tsx`: form, redirect, preview and axe tests.
 - `reading.test.tsx`: timer, paragraph and RSVP readers, result card, axe tests.
 - `quiz.test.tsx`: quiz form, quiz result, calibration start, baseline summary, full reading-to-quiz flow, axe tests.
+- `ActivityHub.tsx`: Phase 5 reverse outline, analogy and recall after a finished reading, with optional voice input.
+- `VoiceInput.tsx`: text box with optional recording; the clip goes to our server for Dictate (under its 30-second limit).
+- `EvaluationView.tsx`: structured feedback beside the reader's original answer; listen to it (Bulbul) or show it in the support language (Mayura).
+- `ListenControl.tsx`: starts a listening session or fetches feedback audio, then plays the audio chunks.
+- `TranslatePanel.tsx`: translates one selected sentence into the support language (Mayura); any use marks the session assisted, which keeps it out of baselines.
+- `OralReading.tsx`: the reader reads the whole passage aloud; Saaras transcribes it in a batch job. Oral WPM is its own number and never changes silent-reading WPM or the baseline.
+- `GeneratedQuestions.tsx`: AI-drafted questions, each labelled with its model. UNREVIEWED; never part of the quiz, accuracy, Effective WPM or the baseline.
+- `activities.test.tsx`: voice input, evaluation view and activity hub tests.
+- `aiProducts.test.tsx`: translate panel, listen control and generated-question tests, with axe checks.
 Depends on: `src/lib`.
 Used by: `src/app`.
 Rules: Every control labelled; errors linked with `aria-describedby`.
-Status: In progress (Phase 3).
-Last updated: 2026-12-25, Phase 3.
+Status: Phases 1 to 5 and the Sarvam product UI built.
+Last updated: 2026-12-27.

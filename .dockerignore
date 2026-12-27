@@ -1,0 +1,21 @@
+# Secrets and local state never enter an image.
+.env
+.env.*
+!.env.example
+*.db
+*.db.bak
+*.sqlite3
+
+.git
+.github
+.kiro
+.venv
+.snapshot_check
+**/__pycache__
+**/.pytest_cache
+**/node_modules
+**/.next
+**/*.tsbuildinfo
+frontend/test-results
+frontend/e2e
+docs/demo

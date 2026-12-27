@@ -1,5 +1,52 @@
-import { forwardRef } from "react";
+"use client";
+
+import { forwardRef, useState } from "react";
 import { KIND_LABELS, LEVEL_LABELS, type Attempt } from "@/lib/activities";
+import { aiApi } from "@/lib/aiProducts";
+import { ApiError } from "@/lib/api";
+import { ListenControl } from "./ListenControl";
+
+/** Listen to the feedback (Bulbul) and show it in the reader's support language (Mayura). */
+function FeedbackTools({ attemptId }: { attemptId: string }) {
+  const [translated, setTranslated] = useState<{ parts: string[]; lang: string } | null>(null);
+  const [status, setStatus] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  async function translate() {
+    setBusy(true);
+    setStatus("Translating feedback");
+    try {
+      const r = await aiApi.translateFeedback(attemptId);
+      setTranslated({ parts: r.parts, lang: r.target_language });
+      setStatus("Feedback translated. This reading is now marked assisted.");
+    } catch (err) {
+      setStatus(err instanceof ApiError ? err.message : "Translation is not available right now.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="feedback-tools">
+      <ListenControl label="Listen to the feedback" load={() => aiApi.listenFeedback(attemptId)} />
+      <div className="actions">
+        <button type="button" className="btn" onClick={() => void translate()} disabled={busy}>
+          Show feedback in my language
+        </button>
+      </div>
+      <p className="hint" role="status" aria-live="polite">
+        {status}
+      </p>
+      {translated ? (
+        <div lang={translated.lang} className="translation">
+          {translated.parts.map((p, i) => (
+            <p key={i}>{p}</p>
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
+}
 
 interface Props {
   attempt: Attempt;
@@ -214,6 +261,7 @@ export const EvaluationView = forwardRef<HTMLHeadingElement, Props>(function Eva
               : ""}{" "}
             It can still be wrong; trust the passage.
           </p>
+          {!history ? <FeedbackTools attemptId={attempt.id} /> : null}
         </>
       )}
 

@@ -9,7 +9,7 @@
 5. Approved dependencies. Anything else needs a stated reason and user approval.
    - Backend: `python-dotenv`, `pytest`, `pytest-asyncio`, `respx`, `fastapi`, `uvicorn`, `pydantic` (v2, with `email` extra), `sqlalchemy`, `alembic`, `httpx`, `argon2-cffi`.
    - Frontend: `next`, `react`, `react-dom`, `typescript`, `vitest`, `jsdom`, `@testing-library/react`, `axe-core`, and their `@types/*` packages.
-6. Make no network calls in tests or scripts. **Exception:** `scripts/verify_sarvam.py` may call Sarvam, but only when the user runs it. Agents write it and test it against mocks, and never run it.
+6. Make no network calls in tests or scripts. **Exception:** these owner-run verify scripts may call Sarvam, but only when the user runs them: `scripts/verify_sarvam.py` (including `--open-weight`, `--prism`, `--tts`, `--stt` and `--translate`), `scripts/verify_sarvam_languages.py` and `scripts/verify_sarvam_dictate.py`. Each asks before sending, has its own call cap and rupee cap, and never prints the key. Agents write them and test them against mocks, and never run them. (Approved by the owner, 2026-12-27. A separate, earlier exception covered live calls in the 2026-12-26 demo recording only, capped at 10 calls and stopping on a 402 or 429.)
 7. Use fake keys in tests, such as `test-key-do-not-use`.
 8. Every folder has exactly one `context.md`, listing every file in the folder. Update it when contents change.
 9. Folders without code say "Planned, not implemented. Phase N." Create no empty code files or stubs.

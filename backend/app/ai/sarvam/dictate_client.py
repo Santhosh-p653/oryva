@@ -24,8 +24,9 @@ from app.config import Settings, get_settings
 from app.languages.dictate import DICTATE_CODES
 
 from .client import RetryPolicy, call_with_retry
-from .errors import SarvamResponseError
+from .errors import SarvamError, SarvamResponseError
 from .limiter import CallRateLimiter
+from .usage import UsageEvent, UsageSink, emit
 
 MAX_AUDIO_BYTES = 10_000_000  # Sarvam limit for a clip
 MAX_CLIP_SECONDS = 30
@@ -71,8 +72,10 @@ class SarvamDictateClient:
         sdk: Any = None,
         sleep: Callable[[float], None] = time.sleep,
         random_fn: Callable[[], float] = random.random,
+        on_usage: UsageSink | None = None,
     ) -> None:
         self._settings = settings
+        self._on_usage = on_usage
         self._timeout = timeout_seconds
         self._retry = retry or RetryPolicy()
         self._limiter = limiter or CallRateLimiter(DEFAULT_MAX_CALLS, DEFAULT_PERIOD_SECONDS)
@@ -120,8 +123,16 @@ class SarvamDictateClient:
             )
         except ValidationError:
             # The SDK could not parse the reply. Its message may quote the body, so it is not passed on.
+            emit(self._on_usage, UsageEvent("dictate", "dictate", 0, "seconds", 0.0, 0.0, "invalid_response"))
             raise SarvamResponseError("Dictate response has an unexpected shape") from None
-        return self._finish(response)
+        except SarvamError as err:
+            emit(self._on_usage, UsageEvent("dictate", "dictate", 0, "seconds", 0.0, 0.0,
+                                            f"http_{err.status_code}" if err.status_code else type(err).__name__))
+            raise
+        result = self._finish(response)
+        emit(self._on_usage, UsageEvent("dictate", result.model or "dictate", result.audio_seconds, "seconds",
+                                        result.cost_inr, 0.0, "degraded" if result.degraded else "ok"))
+        return result
 
     def _finish(self, response: Any) -> DictateResult:
         text = getattr(response, "text", None)

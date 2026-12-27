@@ -135,6 +135,10 @@ class AppConfig:
     allowed_origins: tuple[str, ...]
     cookie_secure: bool
     session_days: int
+    # Per-user spending cap for all Sarvam products together, per UTC day, in rupees (ADR-008).
+    ai_daily_budget_inr: float = 5.0
+    # Where text-to-speech audio is cached. Git-ignored.
+    audio_cache_dir: str = ""
 
 
 def load_app_config() -> AppConfig:
@@ -145,4 +149,8 @@ def load_app_config() -> AppConfig:
         allowed_origins=tuple(o.strip() for o in origins.split(",") if o.strip()),
         cookie_secure=os.environ.get("ORYVA_COOKIE_SECURE", "false").lower() == "true",
         session_days=int(os.environ.get("ORYVA_SESSION_DAYS", "14")),
+        ai_daily_budget_inr=float(os.environ.get("ORYVA_AI_DAILY_BUDGET_INR", "5")),
+        audio_cache_dir=os.environ.get(
+            "ORYVA_AUDIO_CACHE_DIR", (project_root() / "backend" / "data" / "audio_cache").as_posix()
+        ),
     )

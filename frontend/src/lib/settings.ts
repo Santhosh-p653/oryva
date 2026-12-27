@@ -44,6 +44,8 @@ export interface Settings {
   default_mode: Mode;
   target_wpm: number;
   onboarding_completed: boolean;
+  /** Language that sentence translations and translated feedback go into (Mayura). The server defaults to "en". */
+  support_language?: Language;
 }
 
 export const DEFAULT_SETTINGS: Settings = {

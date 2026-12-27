@@ -32,6 +32,7 @@ export interface ReadingResult {
   wpm: number | null;
   wpm_is_estimate: boolean;
   purpose: Purpose;
+  assisted?: boolean;
 }
 
 export type Purpose = "practice" | "calibration";
@@ -75,6 +76,8 @@ export interface QuizResult {
   baseline: Baseline | null;
   change_vs_baseline_percent: number | null;
   calibration: CalibrationProgress | null;
+  /** Translation was used during this reading, so it is not compared with or used for the baseline. */
+  assisted?: boolean;
 }
 
 export class ApiError extends Error {

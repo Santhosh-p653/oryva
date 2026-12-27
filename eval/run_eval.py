@@ -149,6 +149,97 @@ def check_candidates(data: object, passages: list[PassageIn]) -> dict:
     return dict(stats)
 
 
+def check_model_run(data: object, passages: list[PassageIn], model: str, prism_threshold: float = 0.9) -> dict:
+    """Per-language report for one model from a recorded generation run (ADR-008). Still offline.
+
+    The run file comes from `scripts/verify_sarvam.py --open-weight --write-candidates FILE`, which the owner
+    runs. Each candidate item has "model", "usage" {"tokens", "cost_inr"}, and questions with "evidence" and
+    "prism_probability" (null if Prism was not reached). Returns {language: {...}}.
+    """
+    from app.ai.sarvam.generation_pipeline import evidence_in_passage
+
+    if not isinstance(data, dict) or not isinstance(data.get("candidates"), list):
+        raise InputError("Candidate file must be an object with a 'candidates' list")
+    by_id = {p.id: p for p in passages}
+    stats: dict[str, dict] = defaultdict(
+        lambda: {"checked": 0, "failed": 0, "problems": [], "grounded": 0, "prism_checked": 0, "prism_passed": 0,
+                 "tokens": 0, "cost_inr": 0.0, "requests": 0}
+    )
+    for ci, item in enumerate(data["candidates"], start=1):
+        if not isinstance(item, dict) or item.get("model") != model:
+            continue
+        passage = by_id.get(item.get("passage_id"))
+        if passage is None or not isinstance(item.get("questions"), list):
+            raise InputError(f"Candidate {ci} refers to an unknown passage or has no questions")
+        spec = REGISTRY.get(passage.language)
+        s = stats[passage.language]
+        usage = item.get("usage") or {}
+        s["requests"] += 1
+        s["tokens"] += int(usage.get("tokens") or 0)
+        s["cost_inr"] += float(usage.get("cost_inr") or 0.0)
+        for qi, raw in enumerate(item["questions"], start=1):
+            label = f"candidate {ci} question {qi}"
+            s["checked"] += 1
+            try:
+                gq = GeneratedQuestion(
+                    prompt=normalize(raw["prompt"]).strip(),
+                    options=tuple(normalize(o).strip() for o in raw["options"]),
+                    answer_index=raw["answer_index"],
+                    explanation=normalize(raw["explanation"]).strip(),
+                )
+                evidence = str(raw.get("evidence") or "")
+            except (KeyError, TypeError, AttributeError):
+                s["failed"] += 1
+                s["problems"].append(f"{label}: missing or wrongly typed fields")
+                continue
+            if spec is None or not evaluate_question(gq, spec).passed:
+                s["failed"] += 1
+                s["problems"].append(f"{label}: failed the structure or script check")
+                continue
+            if evidence_in_passage(evidence, passage.text):
+                s["grounded"] += 1
+            p = raw.get("prism_probability")
+            if isinstance(p, (int, float)):
+                s["prism_checked"] += 1
+                s["prism_passed"] += float(p) >= prism_threshold
+    return dict(stats)
+
+
+def report_model(stats: dict, model: str, thresholds: dict, out: Callable[[str], None]) -> bool:
+    valid_min = float(thresholds.get("candidate_min_pass_rate", 0.9))
+    grounded_min = float(thresholds.get("model_min_grounding_rate", 0.9))
+    prism_min = float(thresholds.get("model_min_prism_pass_rate", 0.6))
+    out(f"Model {model}")
+    if not stats:
+        out("  no recorded candidates for this model")
+        return False
+    passing = []
+    for language in sorted(stats):
+        s = stats[language]
+        valid = s["checked"] - s["failed"]
+        validity = valid / s["checked"] if s["checked"] else 0.0
+        grounding = s["grounded"] / valid if valid else 0.0
+        prism = s["prism_passed"] / s["prism_checked"] if s["prism_checked"] else None
+        met = validity >= valid_min and grounding >= grounded_min and (prism is None or prism >= prism_min)
+        met = met and s["prism_checked"] > 0  # Prism must have been reached to enable a language
+        if met:
+            passing.append(language)
+        prism_text = "not reached" if prism is None else f"{prism:.0%}"
+        out(
+            f"  [{'PASS' if met else 'FAIL'}] {language}: validity {validity:.0%} ({valid}/{s['checked']}), "
+            f"grounding {grounding:.0%}, Prism pass {prism_text}, {s['requests']} requests, "
+            f"{s['tokens']} tokens, Rs {s['cost_inr']:.4f}"
+        )
+        for problem in s["problems"]:
+            out(f"      - {problem}")
+    out(
+        "  To enable: add "
+        + (", ".join(f'"{x}"' for x in passing) if passing else "no language")
+        + f" to enabled_languages of {model} in backend/app/ai/sarvam/model_registry.py"
+    )
+    return bool(passing) and len(passing) == len(stats)
+
+
 def _rate(stat: dict) -> float:
     return 1.0 if stat["checked"] == 0 else (stat["checked"] - stat["failed"]) / stat["checked"]
 
@@ -174,7 +265,15 @@ def main(argv: list[str] | None = None, *, out: Callable[[str], None] = print) -
     parser = argparse.ArgumentParser(description="Offline question-quality evaluation (no network).")
     parser.add_argument("--candidates", type=Path, help="JSON file of generated questions to score")
     parser.add_argument("--manifest", type=Path, default=DEFAULT_MANIFEST)
+    parser.add_argument(
+        "--model",
+        help="Report one model's recorded run per language (validity, grounding, Prism, tokens, cost). "
+        "Needs --candidates with a run file from scripts/verify_sarvam.py --open-weight --write-candidates.",
+    )
     args = parser.parse_args(argv)
+    if args.model and args.candidates is None:
+        out("Input error: --model needs --candidates")
+        return 2
 
     try:
         manifest = load_manifest(args.manifest)
@@ -193,15 +292,18 @@ def main(argv: list[str] | None = None, *, out: Callable[[str], None] = print) -
                 data = json.loads(args.candidates.read_text(encoding="utf-8"))
             except (OSError, json.JSONDecodeError) as err:
                 raise InputError(f"Cannot read candidate file: {err.__class__.__name__}") from None
-            ok = (
-                report(
-                    check_candidates(data, passages),
-                    float(thresholds["candidate_min_pass_rate"]),
-                    "Candidates",
-                    out,
+            if args.model:
+                ok = report_model(check_model_run(data, passages, args.model), args.model, thresholds, out) and ok
+            else:
+                ok = (
+                    report(
+                        check_candidates(data, passages),
+                        float(thresholds["candidate_min_pass_rate"]),
+                        "Candidates",
+                        out,
+                    )
+                    and ok
                 )
-                and ok
-            )
     except (InputError, ValueError, KeyError) as err:
         out(f"Input error: {err}")
         return 2

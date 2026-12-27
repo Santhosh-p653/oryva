@@ -11,11 +11,26 @@ from .errors import (
     SarvamResponseError,
     SarvamTransientError,
 )
-from .limiter import CallRateLimiter
+from .decisions_client import Decision, SarvamDecisionsClient
+from .limiter import FAMILY_LIMITS, CallRateLimiter, family_limiter
 from .question_generation import GenerationResult, GenerationStats, QuestionGenerator
-from .usage import Pricing, UsageLog, UsageRecord
+from .stt_client import BatchTranscript, SarvamBatchSTTClient
+from .translate_client import SarvamTranslateClient, Translation
+from .tts_client import SarvamTTSClient, SpeechResult
+from .usage import Pricing, UsageEvent, UsageLog, UsageRecord
 
 __all__ = [
+    "FAMILY_LIMITS",
+    "BatchTranscript",
+    "Decision",
+    "SarvamBatchSTTClient",
+    "SarvamDecisionsClient",
+    "SarvamTTSClient",
+    "SarvamTranslateClient",
+    "SpeechResult",
+    "Translation",
+    "UsageEvent",
+    "family_limiter",
     "DEFAULT_MODEL",
     "CallRateLimiter",
     "ChatResult",

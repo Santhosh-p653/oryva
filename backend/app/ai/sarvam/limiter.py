@@ -11,6 +11,38 @@ from collections import deque
 from collections.abc import Callable
 
 
+# Calls per minute per API family, each kept under Sarvam's Pay-as-you-go limit
+# (https://docs.sarvam.ai/api/getting-started/rate-limits, checked 2026-12-27). Limits are per account.
+#   chat        sarvam-105b                 limit 60   -> 50
+#   open_weight glm5.3-flash, deepseek...   limit 50   -> 45 (a separate pool from sarvam-105b)
+#   prism       sarvam-prism                limit 120  -> 100
+#   tts         Bulbul REST                 limit 150  -> 120
+#   translate   /translate                  limit 60   -> 50
+#   stt_batch   batch STT jobs (incl. poll) limit 20   -> 15
+#   dictate     Dictate clip                limit 150  -> 120
+FAMILY_LIMITS: dict[str, int] = {
+    "chat": 50,
+    "open_weight": 45,
+    "prism": 100,
+    "tts": 120,
+    "translate": 50,
+    "stt_batch": 15,
+    "dictate": 120,
+}
+_shared: dict[str, "CallRateLimiter"] = {}
+_shared_lock = threading.Lock()
+
+
+def family_limiter(family: str) -> "CallRateLimiter":
+    """One process-wide limiter per API family, shared by every client of that family."""
+    if family not in FAMILY_LIMITS:
+        raise ValueError(f"unknown API family: {family}")
+    with _shared_lock:
+        if family not in _shared:
+            _shared[family] = CallRateLimiter(FAMILY_LIMITS[family], 60.0)
+        return _shared[family]
+
+
 class CallRateLimiter:
     def __init__(
         self,

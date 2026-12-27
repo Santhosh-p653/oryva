@@ -50,6 +50,25 @@ export function SettingsForm({ initial, onSaved }: { initial: Settings; onSaved?
             ))}
           </select>
         </div>
+        <div className="field">
+          <label htmlFor="support_language">Support language (for translations)</label>
+          <select
+            id="support_language"
+            aria-describedby="support_language-hint"
+            value={value.support_language ?? "en"}
+            onChange={(e) => patch({ support_language: e.target.value as Language })}
+          >
+            {LANGUAGES.map((l) => (
+              <option key={l.code} value={l.code}>
+                {languageLabel(l)}
+              </option>
+            ))}
+          </select>
+          <p className="hint" id="support_language-hint">
+            Selected sentences and AI feedback can be translated into this language. A reading where you use
+            translation is marked assisted and does not count toward your baseline.
+          </p>
+        </div>
         <div className="split">
           <TypographyControls value={value} onChange={patch} />
           <TypographyPreview language={value.language_preference} {...value} />
