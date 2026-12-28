@@ -85,14 +85,49 @@ if ! command -v docker >/dev/null 2>&1; then
   usermod -aG docker ubuntu || true
 fi
 '
-  aws lightsail create-instances \
-    --region "$AWS_REGION" \
-    --instance-names "$LIGHTSAIL_INSTANCE_NAME" \
-    --availability-zone "$AZ" \
-    --blueprint-id "$LIGHTSAIL_BLUEPRINT_ID" \
-    --bundle-id "$LIGHTSAIL_BUNDLE_ID" \
-    --user-data "$USER_DATA" \
-    --output json >/dev/null
+  # Pick the requested bundle if valid, otherwise query active Linux bundles (>=1 GB RAM, lowest price),
+  # falling back across standard Lightsail bundle IDs if lightsail:GetBundles is not permitted.
+  CANDIDATE_BUNDLES=()
+  if BUNDLES_JSON="$(aws lightsail get-bundles --region "$AWS_REGION" --output json 2>/dev/null)"; then
+    if echo "$BUNDLES_JSON" | jq -e --arg b "$LIGHTSAIL_BUNDLE_ID" \
+      '.bundles[] | select(.bundleId==$b and .isActive==true)' >/dev/null; then
+      CANDIDATE_BUNDLES+=("$LIGHTSAIL_BUNDLE_ID")
+    else
+      PICKED="$(echo "$BUNDLES_JSON" | jq -r \
+        '[.bundles[] | select(.isActive==true and (.supportedPlatforms | index("LINUX_UNIX")) and .ramSizeInGb >= 1)] | sort_by(.price) | first | .bundleId // ""')"
+      [ -n "$PICKED" ] && CANDIDATE_BUNDLES+=("$PICKED")
+    fi
+  fi
+  for b in "$LIGHTSAIL_BUNDLE_ID" micro_3_1 micro_2_0 micro_2_1 small_3_0 small_3_1 small_2_0 small_2_1 nano_3_1 nano_2_0; do
+    CANDIDATE_BUNDLES+=("$b")
+  done
+
+  CREATED="false"
+  for try_bundle in "${CANDIDATE_BUNDLES[@]}"; do
+    if aws lightsail create-instances \
+      --region "$AWS_REGION" \
+      --instance-names "$LIGHTSAIL_INSTANCE_NAME" \
+      --availability-zone "$AZ" \
+      --blueprint-id "$LIGHTSAIL_BLUEPRINT_ID" \
+      --bundle-id "$try_bundle" \
+      --user-data "$USER_DATA" \
+      --output json >/tmp/create-instance.json 2>/tmp/create-instance.err; then
+      LIGHTSAIL_BUNDLE_ID="$try_bundle"
+      CREATED="true"
+      break
+    fi
+    if grep -q "does not exist in this region" /tmp/create-instance.err; then
+      echo "Bundle '${try_bundle}' not available in ${AWS_REGION}, trying next..."
+      continue
+    fi
+    cat /tmp/create-instance.err >&2
+    exit 1
+  done
+  rm -f /tmp/create-instance.json /tmp/create-instance.err
+  if [ "$CREATED" != "true" ]; then
+    echo "ERROR: Could not find an available Lightsail bundle in ${AWS_REGION}."
+    exit 1
+  fi
   echo "Created Lightsail instance '${LIGHTSAIL_INSTANCE_NAME}' (${LIGHTSAIL_BLUEPRINT_ID}, ${LIGHTSAIL_BUNDLE_ID}, ${AZ})."
 fi
 
