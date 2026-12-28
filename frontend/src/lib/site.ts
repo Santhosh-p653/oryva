@@ -23,7 +23,7 @@ export function absoluteUrl(path: string, base: URL = siteUrl()): string {
 }
 
 /** The only indexable pages. */
-export const PUBLIC_PATHS = ["/", "/library", "/privacy"] as const;
+export const PUBLIC_PATHS = ["/", "/library", "/news", "/privacy"] as const;
 
 /** Signed-in app routes. Middleware sends visitors without a session cookie to /login. */
 export const PRIVATE_PATHS = ["/dashboard", "/read", "/calibrate", "/activities", "/tools", "/settings", "/onboarding"] as const;

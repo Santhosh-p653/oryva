@@ -103,7 +103,21 @@ export default function PrivacyPage() {
         </section>
 
         <section aria-labelledby="cookies-title">
-          <h2 id="cookies-title">Cookies and tracking</h2>
+          <h2 id="cookies-title">Daily newspaper &amp; on-server analytics</h2>
+          <p>
+            The <strong>Daily newspaper</strong> page reads public RSS feeds (The Hindu and BBC News) from ORYVA&apos;s
+            server for headlines from the last 48 hours and highlights vocabulary words. No personal information or
+            reading history is sent to news publishers.
+          </p>
+          <p>
+            Dashboard trend lines, outlier flags, and pace tips are computed locally inside ORYVA&apos;s backend using
+            lightweight statistical models (EMA and linear regression) — no external analytics or tracking services are
+            used.
+          </p>
+        </section>
+
+        <section aria-labelledby="cookies-policy-title">
+          <h2 id="cookies-policy-title">Cookies and tracking</h2>
           <p>
             ORYVA sets one cookie, <code>oryva_session</code>, when you sign in. It is HttpOnly (scripts cannot read it),
             SameSite=Lax, and lasts 14 days unless the server is set up differently. ORYVA has no analytics, advertising

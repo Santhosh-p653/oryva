@@ -27,5 +27,24 @@ services:
     ports:
       - "${ORYVA_PORT:-3000}:3000"
 
+  caddy:
+    image: caddy:2-alpine
+    profiles: ["https"]
+    restart: unless-stopped
+    depends_on:
+      - frontend
+    environment:
+      ORYVA_DOMAIN: ${ORYVA_DOMAIN:-oryva.duckdns.org}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
 volumes:
   oryva-data:
+  caddy-data:
+  caddy-config:

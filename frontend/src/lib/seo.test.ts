@@ -27,7 +27,7 @@ describe("metadata", () => {
   });
 
   it("gives each public page its own title, description and canonical URL", () => {
-    const pages = { home: "/", library: "/library", privacy: "/privacy" } as const;
+    const pages = { home: "/", library: "/library", news: "/news", privacy: "/privacy" } as const;
     const titles = new Set<string>();
     const descriptions = new Set<string>();
     for (const [key, path] of Object.entries(pages)) {
@@ -39,8 +39,8 @@ describe("metadata", () => {
       expect(String(m.description).length).toBeLessThanOrEqual(170);
       expect(m.robots).toBeUndefined();
     }
-    expect(titles.size).toBe(3);
-    expect(descriptions.size).toBe(3);
+    expect(titles.size).toBe(4);
+    expect(descriptions.size).toBe(4);
   });
 
   it.each([
@@ -61,15 +61,16 @@ describe("robots and sitemap", () => {
   it("allows the public pages and disallows the app routes and /api", () => {
     const r = robotsConfig(BASE);
     const rule = Array.isArray(r.rules) ? r.rules[0] : r.rules;
-    expect(rule.allow).toEqual(["/", "/library", "/privacy"]);
+    expect(rule.allow).toEqual(["/", "/library", "/news", "/privacy"]);
     expect(rule.disallow).toEqual(["/dashboard", "/read", "/calibrate", "/activities", "/tools", "/settings", "/onboarding", "/api/"]);
     expect(r.sitemap).toBe("https://oryva.example/sitemap.xml");
   });
 
-  it("lists the 3 public URLs only", () => {
+  it("lists the 4 public URLs only", () => {
     expect(sitemapEntries(BASE).map((e) => e.url)).toEqual([
       "https://oryva.example/",
       "https://oryva.example/library",
+      "https://oryva.example/news",
       "https://oryva.example/privacy",
     ]);
   });

@@ -16,11 +16,13 @@ from . import repository as repo
 from .active_learning import register_active_learning
 from .ai_features import register_ai_features
 from .ai_usage import UsageRecorder
+from .analytics_ml import ReadingPoint, analyze_readings
 from .config import AppConfig, get_settings, install_log_redaction, load_app_config
 from . import quiz as quiz_rules
 from .content import PassageIn, QuestionIn, load_passages, load_questions, sync_passages, sync_questions
+from .daily_news import DailyNewsCache
 from .db import make_engine, make_session_factory
-from .models import Baseline, ReadingSession, User, utcnow
+from .models import Baseline, QuizAttempt, ReadingSession, User, utcnow
 from .schemas import (
     AnswerReview,
     BaselineOut,
@@ -83,6 +85,8 @@ def create_app(
     app.state.samvaad_workspace_id = config.samvaad_workspace_id
     app.state.samvaad_app_id = config.samvaad_app_id
     app.state.session_factory = factory
+    app.state.news_cache = DailyNewsCache()
+    app.state.news_http_get = None
 
     app.add_middleware(
         CORSMiddleware,
@@ -287,6 +291,52 @@ def create_app(
     @app.get("/api/reading-sessions", response_model=list[ReadingOut])
     def reading_history(user: User = Depends(current_user), db: Session = Depends(get_db)):
         return [reading_out(row) for row in repo.reading_history(db, user.id)]
+
+    # --- daily newspaper (today/yesterday RSS) & lightweight ML analytics ---------------
+
+    @app.get("/api/news/daily")
+    def daily_news(section: str | None = None):
+        """Return today and yesterday's public RSS headlines with extracted vocabulary."""
+        return app.state.news_cache.get(section=section, http_get=app.state.news_http_get)
+
+    @app.get("/api/analytics/insights")
+    def analytics_insights(
+        language: Language | None = None,
+        user: User = Depends(current_user),
+        db: Session = Depends(get_db),
+    ):
+        """Compute EMA, OLS regression trend, outlier flags, and pace recommendation (stdlib ML)."""
+        rows = [
+            r
+            for r in repo.reading_history(db, user.id)
+            if r.finished_at is not None and r.wpm is not None and (language is None or r.passage.language == language)
+        ]
+        rows.sort(key=lambda r: repo.as_utc(r.finished_at))
+        from sqlalchemy import select
+
+        attempts_by_session = {
+            a.reading_session_id: a
+            for a in db.scalars(
+                select(QuizAttempt).where(QuizAttempt.user_id == user.id, QuizAttempt.kind == "immediate")
+            )
+        }
+        points: list[ReadingPoint] = []
+        for r in rows:
+            attempt = attempts_by_session.get(r.id)
+            points.append(
+                ReadingPoint(
+                    id=r.id,
+                    title=r.passage.title,
+                    language=r.passage.language,
+                    finished_at=repo.as_utc(r.finished_at).isoformat(),
+                    wpm=float(r.wpm),
+                    active_ms=int(r.active_ms or 0),
+                    words_read=int(r.words_read or 0),
+                    accuracy=float(attempt.accuracy) if attempt is not None else None,
+                    effective_wpm=float(attempt.effective_wpm) if attempt is not None else None,
+                )
+            )
+        return analyze_readings(points)
 
     # --- quizzes and baselines (Phase 3) -------------------------------------------------
 

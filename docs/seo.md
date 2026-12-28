@@ -1,6 +1,6 @@
 # SEO and public pages
 
-> Live deployment verified at **[http://43.205.196.236:3000](http://43.205.196.236:3000)** (2026-12-28). English only on the public pages; the app itself keeps all 11 languages.
+> Live domain configured at **[https://oryva.duckdns.org](https://oryva.duckdns.org)** (`43.205.196.236`, 2026-12-28). English only on the public pages; the app itself keeps all 11 languages.
 
 ## URL map
 
@@ -8,6 +8,7 @@
 |---|---|---|---|
 | `/` | Yes | `frontend/src/app/page.tsx`, copy in `src/lib/siteContent.ts` | Students and exam aspirants (comprehension practice), professionals (reading speed with understanding), researchers (measuring reading habits) |
 | `/library` | Yes | `src/app/library/page.tsx`, data from `content/curated/passages.json` at build time | Readers looking for short public-domain passages with word counts and reading times |
+| `/news` | Yes | `src/app/news/page.tsx`, `GET /api/news/daily` (public RSS) | Readers looking for today and yesterday's headlines with highlighted vocabulary |
 | `/privacy` | Yes | `src/app/privacy/page.tsx` | Anyone checking what is stored and what goes to Sarvam AI |
 | `/library?length=…&source=…` | Canonical is `/library` | Same page; filters are applied in the browser | Filtered views of the same list, not separate pages |
 | `/library#<slug>` | Part of `/library` | Anchor from the title, for example `#lion-and-the-mouse` | Links to one passage |
@@ -28,10 +29,10 @@ Every route below exports `robots: { index: false, follow: false }` from its `la
 
 ## Metadata
 
-- `metadataBase` comes from `NEXT_PUBLIC_SITE_URL` (see `.env.example`; default `http://localhost:3000`). It is read at build time. In GitHub Actions the image build passes the repository variable `ORYVA_SITE_URL` (currently set to **`http://43.205.196.236:3000`**).
-- Live SEO verified (2026-12-28):
+- `metadataBase` comes from `NEXT_PUBLIC_SITE_URL` (see `.env.example`; default `http://localhost:3000`). It is read at build time. In GitHub Actions the image build passes the repository variable `ORYVA_SITE_URL` (set to **`https://oryva.duckdns.org`**).
+- Earlier HTTP SEO verified (2026-12-28):
   - `http://43.205.196.236:3000/robots.txt` → `HTTP 200`, `Sitemap: http://43.205.196.236:3000/sitemap.xml`
-  - `http://43.205.196.236:3000/sitemap.xml` → `HTTP 200`, lists `/`, `/library`, and `/privacy` under `http://43.205.196.236:3000/`
+  - `http://43.205.196.236:3000/sitemap.xml` → `HTTP 200`, lists `/`, `/library`, and `/privacy` under `http://43.205.196.236:3000/` (next rebuild includes `/news` under `https://oryva.duckdns.org/`)
 - Title template `%s · ORYVA`; the home page uses an absolute title.
 - Each public page has its own title, description, canonical URL, Open Graph and Twitter tags.
 - Share image: `src/app/opengraph-image.tsx` (`next/og`, 1200 × 630). Icon: `src/app/icon.svg`.

@@ -2,6 +2,7 @@
 Purpose: Files for running the published images.
 Contents:
 - `docker-compose.yml`: backend and frontend from GHCR, with a volume for the SQLite file.
+- `Caddyfile`: optional automatic HTTPS reverse proxy (`caddy:2-alpine`) for DuckDNS or any custom domain (`{$ORYVA_DOMAIN}` → `frontend:3000`, `Permissions-Policy: microphone=(self)`).
 - `.env.example`: variables the compose file reads. Copy to `deploy/.env` and edit it yourself.
 - `context.md`: this file.
 Depends on: images built by `.github/workflows/docker.yml`.

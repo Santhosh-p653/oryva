@@ -41,7 +41,13 @@ export const PUBLIC_PAGES = {
     path: "/library",
     title: "Passage library",
     description:
-      "The public-domain English passages used in ORYVA, with word counts, estimated reading times and sources. Filter by length or source.",
+      "Public-domain English reading passages used in ORYVA, with word counts, estimated reading times, and sources. Filter by length or source.",
+  },
+  news: {
+    path: "/news",
+    title: "Daily newspaper reader",
+    description:
+      "Today and yesterday's headlines from public news RSS feeds across India, World, Science, and Business, with highlighted vocabulary for daily reading practice.",
   },
   privacy: {
     path: "/privacy",

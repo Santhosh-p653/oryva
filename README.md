@@ -7,7 +7,7 @@
 **An open-source reading speed and comprehension trainer for English and 10 Indian languages—with Effective WPM, personal baselines, Document AI, transliteration, and real-time voice powered by [Sarvam AI](https://www.sarvam.ai/).**
 
 <p>
-  <a href="http://43.205.196.236:3000"><img alt="Live Demo" src="https://img.shields.io/badge/Live%20Demo-43.205.196.236%3A3000-4F46E5?style=for-the-badge"></a>
+  <a href="https://oryva.duckdns.org"><img alt="Live Demo" src="https://img.shields.io/badge/Live%20Demo-oryva.duckdns.org-4F46E5?style=for-the-badge"></a>
   <a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/License-Apache%202.0-4F46E5?style=for-the-badge"></a>
   <img alt="Release: v6" src="https://img.shields.io/badge/Release-v6-0F766E?style=for-the-badge">
   <img alt="Languages: 11" src="https://img.shields.io/badge/Languages-English%20%2B%2010%20Indic-4F46E5?style=for-the-badge">
@@ -24,7 +24,7 @@
 </p>
 
 <p>
-  <a href="http://43.205.196.236:3000"><strong>Live App</strong></a> ·
+  <a href="https://oryva.duckdns.org"><strong>Live App</strong></a> ·
   <a href="https://github.com/Santhosh-p653/oryva/releases/tag/v6">Release v6</a> ·
   <a href="#release-videos-v5">Demo Videos</a> ·
   <a href="#screenshots">Screenshots</a> ·
@@ -40,7 +40,7 @@
 
 Oryva helps readers train **reading speed without sacrificing comprehension**. Instead of celebrating raw words per minute from skimming, Oryva computes **Effective WPM** (`WPM × quiz accuracy`) and compares your sessions against your own **calibrated baseline per language**.
 
-> **Live Demo (AWS Lightsail, Mumbai):** **[http://43.205.196.236:3000](http://43.205.196.236:3000)** *(HTTP — switch to HTTPS with a domain + TLS proxy for production)*
+> **Live Demo (AWS Lightsail, Mumbai):** **[https://oryva.duckdns.org](https://oryva.duckdns.org)** *(DuckDNS + Caddy automatic Let's Encrypt HTTPS; `43.205.196.236`)*
 
 With **`v5`**, Oryva includes **stateless Document AI parsing**, **Indic script transliteration**, the official **Sarvam Voice Agents (Samvaad)** real-time assistant, a stateless **Sarvam Content Studio (Dubbing API)** web module across 12 languages, **~80-second English & Tamil Bulbul-narrated release videos**, automated **per-module screenshots**, **Fast/Full CI**, and **AWS Lightsail auto-provisioning deploy**—all keeping `SARVAM_API_KEY` strictly on the server.
 
@@ -245,7 +245,7 @@ GitHub Actions automates:
 - **Full CI** (`.github/workflows/full-ci.yml` → `ci.yml`): runs the complete offline test suites, migrations, typecheck, and build.
 - **Release Video** (`.github/workflows/release-video.yml`): manual dispatch (`workflow_dispatch`) to record ~80s EN+TA narrated 1080p MP4s.
 - **Capture Screenshots** (`.github/workflows/screenshots.yml`): captures all 10 module screenshots into [`docs/screenshots/`](docs/screenshots/README.md).
-- **Live Hosting (AWS Lightsail, Mumbai):** running manually via Docker Compose at **[http://43.205.196.236:3000](http://43.205.196.236:3000)** (`lightsail-deploy.yml` removed in `v6` so tag pushes do not interfere with the live instance).
+- **Live Hosting (AWS Lightsail, Mumbai):** running via Docker Compose + Caddy HTTPS at **[https://oryva.duckdns.org](https://oryva.duckdns.org)** (`lightsail-deploy.yml` removed in `v6` so tag pushes do not interfere with the live instance).
 
 See **[docs/deployment.md](docs/deployment.md)** and **[docs/release-video.md](docs/release-video.md)** for full setup details.
 
@@ -274,7 +274,7 @@ See **[docs/deployment.md](docs/deployment.md)** and **[docs/release-video.md](d
 | [Low-Level Design](docs/low-level-design.md) | Client interfaces, API contracts, and settled edge cases |
 | [Schema](docs/schema.md) | Database tables (implemented and planned) |
 | [Implementation Plan](docs/implementation-plan.md) | Phase checklists and open items |
-| [Deployment](docs/deployment.md) | Live Lightsail URL (`http://43.205.196.236:3000`), CI, GHCR Docker images, and Compose guide |
+| [Deployment](docs/deployment.md) | Live Lightsail HTTPS (`https://oryva.duckdns.org`), DuckDNS + Caddy, CI, GHCR images |
 | [SEO](docs/seo.md) | Public routes, `noindex` rules, `robots.txt`, `sitemap.xml`, JSON-LD, and live URL verification |
 | [ADRs](docs/adr/context.md) | Architecture Decision Records (`001`–`008`) |
 | [Setup](SETUP.md) · [Agent Rules](AGENTS.md) | Local install commands and coding-agent guidelines |

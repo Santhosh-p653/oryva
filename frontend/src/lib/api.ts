@@ -61,6 +61,54 @@ export interface CalibrationProgress {
   baseline: Baseline | null;
 }
 
+export interface DailyNewsItem {
+  id: string;
+  title: string;
+  summary: string;
+  section: string;
+  source: string;
+  url: string;
+  published_at: string;
+  day_label: "Today" | "Yesterday";
+  vocabulary: string[];
+  word_count: number;
+}
+
+export interface DailyNewsResponse {
+  updated_at: string;
+  window_hours: number;
+  sections: string[];
+  failed_feeds: number;
+  items: DailyNewsItem[];
+}
+
+export interface AnalyticsPoint {
+  id: string;
+  title: string;
+  language: Language;
+  finished_at: string;
+  wpm: number;
+  ema_wpm: number | null;
+  accuracy: number | null;
+  effective_wpm: number | null;
+  is_outlier: boolean;
+}
+
+export interface AnalyticsInsights {
+  total_sessions: number;
+  total_words_read: number;
+  total_active_minutes: number;
+  outliers_flagged: number;
+  trend_slope_wpm: number;
+  trend_r2: number;
+  predicted_next_wpm: number | null;
+  smoothed_latest_wpm: number | null;
+  mean_accuracy: number | null;
+  best_effective_wpm: number | null;
+  recommendation: string;
+  series: AnalyticsPoint[];
+}
+
 export interface QuizResult {
   reading_session_id: string;
   purpose: Purpose;
@@ -159,4 +207,12 @@ export const api = {
   baselines: () => request<Baseline[]>("/api/baselines"),
   calibration: (language: Language) =>
     request<CalibrationProgress>(`/api/calibration/${encodeURIComponent(language)}`),
+  dailyNews: (section?: string) =>
+    request<DailyNewsResponse>(
+      section && section !== "All" ? `/api/news/daily?section=${encodeURIComponent(section)}` : "/api/news/daily",
+    ),
+  analyticsInsights: (language?: Language) =>
+    request<AnalyticsInsights>(
+      language ? `/api/analytics/insights?language=${encodeURIComponent(language)}` : "/api/analytics/insights",
+    ),
 };

@@ -63,6 +63,20 @@ Update: change `ORYVA_IMAGE_TAG` (or keep `latest`), then run the same two comma
 - Back up the volume before upgrading when data matters.
 - Put TLS in front of the frontend port (a reverse proxy or your platform's load balancer). The images do not terminate TLS.
 
+## Free HTTPS with DuckDNS + Caddy (unlocks browser mic & Voice Agent)
+
+Browser microphone features (**Dictate**, **Oral Reading**, **Samvaad Voice Agent**) require **HTTPS**.
+
+- `oryva.duckdns.org` already resolves to `43.205.196.236` (`A` record verified 2026-12-28).
+- Add these in `~/oryva/deploy/.env`:
+  ```env
+  ORYVA_DOMAIN=oryva.duckdns.org
+  ORYVA_PUBLIC_URL=https://oryva.duckdns.org
+  ORYVA_COOKIE_SECURE=true
+  ```
+- Launch with `sudo docker compose --profile https up -d`. Caddy automatically fetches and renews a Let's Encrypt TLS certificate.
+- GitHub Variable `ORYVA_SITE_URL` is set to `https://oryva.duckdns.org` so Docker builds bake HTTPS into SEO metadata, `robots.txt`, and `sitemap.xml`.
+
 ## Build locally (optional)
 
 Not needed; GitHub builds the images. The Dockerfiles use the repository root as build context: `docker build -f backend/Dockerfile .` and `docker build -f frontend/Dockerfile .`.

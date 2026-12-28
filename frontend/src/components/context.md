@@ -32,6 +32,8 @@ Contents:
 - `ScanTransliterateTool.test.tsx`: mock tests and axe check for `ScanTransliterateTool`.
 - `ContentStudioDubTool.tsx`: stateless Sarvam Content Studio / Dubbing card (upload video/audio up to 25 MB, pick source/target among 12 languages including Odia `or-IN` and Assamese `as-IN`, pick video/audio/SRT exports, poll status, show download links).
 - `ContentStudioDubTool.test.tsx`: mock tests and axe check for `ContentStudioDubTool`.
+- `DailyNewsReader.tsx`: public Daily Newspaper RSS reader (today/yesterday headlines, section filter tabs, A−/A+ senior-friendly text size controls, vocabulary chips, attribution links).
+- `DailyNewsReader.test.tsx`: mock tests and axe check for `DailyNewsReader`.
 - `activities.test.tsx`: voice input, evaluation view and activity hub tests.
 - `aiProducts.test.tsx`: translate panel, listen control and generated-question tests, with axe checks.
 - `AppShell.tsx`: signed-in frame: header with logo, nav (Read `/read`, Practice `/calibrate` and activities, Scan `/tools/scan`, Progress `/dashboard`, Settings) with `aria-current`, account menu with log out, footer. Hidden in focus mode.

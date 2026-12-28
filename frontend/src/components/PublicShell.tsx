@@ -1,10 +1,10 @@
-import { LibraryBig, LogIn, ShieldCheck } from "lucide-react";
+import { LibraryBig, LogIn, Newspaper, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Logo } from "./Logo";
 
 /** Header and footer for the public pages and the sign-in pages. Server component. */
-export function PublicShell({ children, current }: { children: ReactNode; current?: "/" | "/library" | "/privacy" }) {
+export function PublicShell({ children, current }: { children: ReactNode; current?: "/" | "/library" | "/news" | "/privacy" }) {
   const here = (path: string) => (current === path ? ("page" as const) : undefined);
   return (
     <div className="frame">
@@ -17,6 +17,12 @@ export function PublicShell({ children, current }: { children: ReactNode; curren
                 <Link href="/library" className="nav-link" aria-current={here("/library")}>
                   <LibraryBig size={20} strokeWidth={1.75} aria-hidden="true" />
                   <span>Library</span>
+                </Link>
+              </li>
+              <li>
+                <Link href="/news" className="nav-link" aria-current={here("/news")}>
+                  <Newspaper size={20} strokeWidth={1.75} aria-hidden="true" />
+                  <span>News</span>
                 </Link>
               </li>
               <li>
@@ -54,6 +60,9 @@ export function PublicShell({ children, current }: { children: ReactNode; curren
               </li>
               <li>
                 <Link href="/library">Passage library</Link>
+              </li>
+              <li>
+                <Link href="/news">Daily newspaper</Link>
               </li>
               <li>
                 <Link href="/privacy">Privacy</Link>

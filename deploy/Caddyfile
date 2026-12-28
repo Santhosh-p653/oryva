@@ -1,0 +1,17 @@
+# Automatic HTTPS reverse proxy for Oryva (DuckDNS or any custom domain).
+# Set ORYVA_DOMAIN in deploy/.env (for example: oryva.duckdns.org) and run:
+#   sudo docker compose --profile https up -d
+# Ensure TCP ports 80 and 443 are open in the AWS Lightsail IPv4 Firewall.
+
+{$ORYVA_DOMAIN} {
+    encode zstd gzip
+
+    header {
+        X-Content-Type-Options "nosniff"
+        Referrer-Policy "strict-origin-when-cross-origin"
+        Permissions-Policy "microphone=(self)"
+        -Server
+    }
+
+    reverse_proxy frontend:3000
+}

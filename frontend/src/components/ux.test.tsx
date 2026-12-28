@@ -200,13 +200,13 @@ describe("public pages", () => {
     search = new URLSearchParams("length=long");
     const { container } = render(<LibraryPage />);
     expect(container.querySelectorAll("h1")).toHaveLength(1);
-    expect(screen.getByRole("status").textContent).toMatch(/Showing 0 of 3 passages/);
+    expect(screen.getByRole("status").textContent).toMatch(/Showing 0 of 8 passages/);
     expect(screen.getByRole("link", { name: "All lengths" }).getAttribute("href")).toBe("/library");
     cleanup();
     search = new URLSearchParams();
     const all = render(<LibraryPage />);
     expect(all.container.querySelector("#lion-and-the-mouse")).toBeTruthy();
-    expect(screen.getByRole("status").textContent).toMatch(/Showing 3 of 3 passages/);
+    expect(screen.getByRole("status").textContent).toMatch(/Showing 8 of 8 passages/);
     const ld = all.container.querySelector('script[type="application/ld+json"]')!;
     expect(JSON.parse(ld.textContent!)["@type"]).toBe("CollectionPage");
     await expectNoAxeViolations(all.container);

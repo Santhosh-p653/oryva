@@ -1,8 +1,8 @@
 ﻿# content/curated
 Purpose: Curated reading passages and comprehension questions, loaded into the database when the backend starts.
 Contents:
-- `passages.json`: 3 passages in each of 11 languages (33): English, Tamil, and Hindi, Bengali, Marathi, Gujarati, Punjabi, Telugu, Kannada, Malayalam, Odia.
-- `questions.json`: 4 multiple-choice questions per passage (132). Written for Oryva from the passage text; every answer is stated in the passage. English and Tamil reviewed 2026-12-25. The other nine languages: see below.
+- `passages.json`: 38 passages across 11 languages — 8 English (`en-aesop-*`, verbatim from Project Gutenberg #19994 / Internet Archive), 3 Tamil (`ta-ponniyin-selvan-1-1-*`), and 3 each in Hindi, Bengali, Marathi, Gujarati, Punjabi, Telugu, Kannada, Malayalam, and Odia.
+- `questions.json`: 4 multiple-choice questions per passage (152). Written for Oryva from the passage text; every answer is stated in the passage. English (including 5 new fables added 2026-12-28) and Tamil reviewed. The other nine languages: see below.
 
 ## Sources (all from Internet Archive)
 

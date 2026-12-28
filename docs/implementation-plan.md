@@ -115,10 +115,10 @@ Spec: `.kiro/specs/phase-5-active-learning/` (owner approved D1 to D6, 2026-12-2
 - [x] Frontend `/activities/[sessionId]`: reverse outline (3 parts), analogy (model concept or the reader's own), recall, `VoiceInput` with microphone and error handling, `EvaluationView`, revisions, history. Linked from the quiz result
 - [x] Tests (2026-12-26): backend full suite 308 passed; new frontend tests 22 passed; `tsc --noEmit` clean; `next build` passed
 - [ ] Frontend full suite: 75 of 76 passed at the last run. The failure was `BaselineSummary` expecting 2 languages after the 11-language change; the owner's commit `6f7a0d4` updated those tests. Re-run pending
-- [ ] Golden set of hand-written answers (strong, partial, wrong, invented, injection) run through the pipeline against mocks
+- [x] Golden set of hand-written answers (strong, partial, wrong, invented, injection) run through the pipeline against mocks (`backend/tests/test_active_learning_golden.py`, 2026-12-28)
 - [ ] `scripts/verify_sarvam_dictate.py` for the owner to run with a WAV file. Needs the AGENTS.md rule 6 exception
 - [ ] Review pass for regressions and security
-- [ ] `context.md` for `backend/app/active_learning/` and the new frontend files in `components/` and `lib/` context files
+- [x] `context.md` for `backend/app/active_learning/` and the new frontend files in `components/` and `lib/` context files
 - [ ] Not verifiable by the agent: real Sarvam calls for evaluation and Dictate, a real microphone, screen-reader behaviour
 
 ## Frontend UX and SEO
