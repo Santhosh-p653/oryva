@@ -25,6 +25,7 @@ RUN useradd --system --uid 10001 --home-dir /app oryva \
 USER oryva
 
 ENV ORYVA_DATABASE_URL=sqlite:////data/oryva.db \
+    ORYVA_AUDIO_CACHE_DIR=/data/audio_cache \
     ORYVA_COOKIE_SECURE=true
 VOLUME ["/data"]
 EXPOSE 8000
