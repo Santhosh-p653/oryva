@@ -2,11 +2,11 @@
 
 > Scope: components, responsibilities, and end-to-end flows. Diagrams, metric definitions, and security rules live in [architecture.md](architecture.md); signatures and edge cases live in [low-level-design.md](low-level-design.md).
 
-## Components (v3.0)
+## Components (v5)
 
 | Component | Responsibility | Phase |
 |---|---|---|
-| `frontend` (Next.js 15, App Router) | Public pages (`/`, `/library`, `/privacy`), auth, onboarding, settings, reading (paragraph & RSVP), quiz, results, calibration, dashboard, active learning (`/activities/[sessionId]`), and `/tools/scan` (Document AI, Transliterate, Samvaad Voice Agent) | 1–5, v3.0 |
+| `frontend` (Next.js 15, App Router) | Public pages (`/`, `/library`, `/privacy`), auth, onboarding, settings, reading (paragraph & RSVP), quiz, results, calibration, dashboard, active learning (`/activities/[sessionId]`), and `/tools/scan` (Document AI, Transliterate, Samvaad Voice Agent, Content Studio Dubbing) | 1–5, v3.0–v5 |
 | `frontend/src/middleware.ts` & `Skeleton.tsx` | Advance page loading: fast unauthenticated redirect to `/login?next=`, loading skeletons, `next/dynamic` lazy loading for heavy interactive modules | UX pass |
 | `backend/app/main.py` | FastAPI app factory: `/health`, auth, settings, passages, reading sessions, quizzes, baselines, calibration, CORS, Origin check, startup content sync | 1–3 |
 | `backend/app/models.py`, `repository.py` | SQLite via SQLAlchemy 2 + Alembic (PostgreSQL-compatible): users, settings, sessions, passages, reading sessions (`assisted`), questions (`model`, `prompt_version`), quiz attempts, baselines, key ideas, activity attempts, `ai_usage`, listening sessions, oral readings, translation cache | 1–5, ADR-008 |
@@ -38,15 +38,26 @@
 3. On finish, backend validates active time and computes WPM ([ADR-002](adr/ADR-002-word-counting-and-wpm.md)).
 4. Quiz returns questions without answer keys; on submit, backend scores them, computes Effective WPM, returns the review key, and recalculates the baseline once 3 distinct paragraph passages are completed ([ADR-005](adr/ADR-005-effective-wpm-and-baseline.md)).
 
+![Onboarding flow](screenshots/04-onboarding.png)
+![Language switch and passage picker](screenshots/06-language-change.png)
+![Tamil paragraph reading view](screenshots/07-reading-page.png)
+![Dashboard and baseline progress](screenshots/05-dashboard.png)
+
 ### Active learning & voice (Phase 5)
 1. Reader opens `/activities/[sessionId]` after a finished reading.
 2. Optional voice input sends a ≤30 s raw audio clip to Dictate (`/v2/dictate`); editable text comes back (audio is never stored).
 3. Submitting the final text saves the attempt first, screens via Prism, and requests grounded feedback from `sarvam-105b` (quotes verified, no numeric score).
 
-### Scan, transliterate, and live voice agent (`/tools/scan`, v3.0)
+### Scan, transliterate, voice agent, and Content Studio (`/tools/scan`, v3.0–v5)
 1. **Document AI parse:** browser sends raw PDF/PNG/JPEG/TIFF bytes (≤5 MB) to `POST /api/tools/doc-parse?language=...`. Backend writes a temp file, calls `doc_ai_client.parse_file(...)` (submit → poll ≥5 s → fetch ordered blocks → NFC normalize), deletes the temp file, and returns `{ text, pages, cost_inr }`.
 2. **Transliterate:** browser sends ≤1,000 chars + source/target languages to `POST /api/tools/transliterate`, returning converted script text and estimated cost.
 3. **Sarvam Voice Agent (Samvaad):** `SamvaadVoiceAssistant` fetches non-secret config from `GET /api/sarvam/config`, then instantiates `ConversationAgent` (`apiKey: ""`, `baseUrl: "/api/sarvam/"`) with `BrowserAudioInterface`. FastAPI validates the session and app ID allowlist, injects `X-API-Key` server-side via `samvaad_client.py`, returns a single-use signed `wss://` URL, and the browser connects directly for Tamil/Tanglish/English voice conversation (with optional Document AI text passed via `agent_variables.passage_context`).
+4. **Content Studio / Dubbing:** browser uploads raw MP4/WebM/MP3/WAV/M4A bytes (≤25 MB) to `POST /api/tools/dub?source=...&target=...&exports=...`, receives `202` with `job_id`, and polls `GET /api/tools/dub/{job_id}` every 5 s for progress and signed export URLs across 12 languages (Odia `or-IN`, Assamese `as-IN`).
+
+![Sarvam AI tools hub on /tools/scan](screenshots/09-ai-tools-scan.png)
+![Settings and support language](screenshots/08-settings.png)
+![Login screen](screenshots/02-login.png)
+![Public passage library](screenshots/10-library.png)
 
 ## AI call flow
 

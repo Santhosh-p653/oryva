@@ -8,9 +8,9 @@
 
 <p>
   <a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/License-Apache%202.0-4F46E5?style=for-the-badge"></a>
-  <img alt="Release: v3.0" src="https://img.shields.io/badge/Release-v3.0-0F766E?style=for-the-badge">
+  <img alt="Release: v5" src="https://img.shields.io/badge/Release-v5-0F766E?style=for-the-badge">
   <img alt="Languages: 11" src="https://img.shields.io/badge/Languages-English%20%2B%2010%20Indic-4F46E5?style=for-the-badge">
-  <img alt="Sarvam AI: 10 Services" src="https://img.shields.io/badge/Sarvam%20AI-10%20Services-0F766E?style=for-the-badge">
+  <img alt="Sarvam AI: 11 Services" src="https://img.shields.io/badge/Sarvam%20AI-11%20Services-0F766E?style=for-the-badge">
 </p>
 
 <p>
@@ -23,7 +23,9 @@
 </p>
 
 <p>
-  <a href="https://github.com/Santhosh-p653/oryva/releases/tag/v3.0">Release v3.0</a> ·
+  <a href="https://github.com/Santhosh-p653/oryva/releases/tag/v5">Release v5</a> ·
+  <a href="#release-videos-v5">Demo Videos</a> ·
+  <a href="#screenshots">Screenshots</a> ·
   <a href="#index">Index</a> ·
   <a href="#quick-start">Quick Start</a> ·
   <a href="docs/case-study.md">Case Study</a> ·
@@ -36,14 +38,39 @@
 
 Oryva helps readers train **reading speed without sacrificing comprehension**. Instead of celebrating raw words per minute from skimming, Oryva computes **Effective WPM** (`WPM × quiz accuracy`) and compares your sessions against your own **calibrated baseline per language**.
 
-With **`v3.0`**, Oryva adds **stateless Document AI parsing**, **Indic script transliteration**, and the official **Sarvam Voice Agents (Samvaad)** real-time assistant (Tamil-first, Tanglish, and English)—all keeping `SARVAM_API_KEY` strictly on the server.
+With **`v5`**, Oryva includes **stateless Document AI parsing**, **Indic script transliteration**, the official **Sarvam Voice Agents (Samvaad)** real-time assistant, a stateless **Sarvam Content Studio (Dubbing API)** web module across 12 languages, **~80-second English & Tamil Bulbul-narrated release videos**, automated **per-module screenshots**, **Fast/Full CI**, and **AWS Lightsail auto-provisioning deploy**—all keeping `SARVAM_API_KEY` strictly on the server.
+
+## Release Videos (v5)
+
+Recorded automatically in GitHub Actions with Playwright (1080p) and narrated using **Sarvam Bulbul TTS (`bulbul:v4-flash`)** across every major module:
+
+| Track | Video (1080p MP4) | Subtitles (SRT) |
+|---|---|---|
+| **English (`en-IN`)** | [oryva-release-v5.mp4](https://github.com/Santhosh-p653/oryva/releases/download/v5/oryva-release-v5.mp4) (`4.19 MB`) | [oryva-release-v5.en-IN.srt](https://github.com/Santhosh-p653/oryva/releases/download/v5/oryva-release-v5.en-IN.srt) |
+| **Tamil (`ta-IN`)** | [oryva-release-v5.ta-IN.mp4](https://github.com/Santhosh-p653/oryva/releases/download/v5/oryva-release-v5.ta-IN.mp4) (`3.67 MB`) | [oryva-release-v5.ta-IN.srt](https://github.com/Santhosh-p653/oryva/releases/download/v5/oryva-release-v5.ta-IN.srt) |
+
+All assets are attached to **[Release `v5`](https://github.com/Santhosh-p653/oryva/releases/tag/v5)**.
+
+## Screenshots
+
+Captured automatically by [`.github/workflows/screenshots.yml`](.github/workflows/screenshots.yml) at 1440×900. Full 10-screen gallery: **[docs/screenshots/README.md](docs/screenshots/README.md)**.
+
+| Home | Onboarding | Dashboard |
+|---|---|---|
+| ![Oryva Home page](docs/screenshots/01-home.png) | ![Oryva Onboarding](docs/screenshots/04-onboarding.png) | ![Oryva Dashboard](docs/screenshots/05-dashboard.png) |
+
+| Language Switch | Tamil Reading Page | Sarvam AI Tools Hub (`/tools/scan`) |
+|---|---|---|
+| ![Language switch and passage picker](docs/screenshots/06-language-change.png) | ![Tamil paragraph reading page](docs/screenshots/07-reading-page.png) | ![Document AI, Transliterate, Samvaad, and Content Studio](docs/screenshots/09-ai-tools-scan.png) |
 
 ## Index
 
+- [Release Videos (v5)](#release-videos-v5)
+- [Screenshots](#screenshots)
 - [Why Oryva](#why-oryva)
 - [Case Study: 3 Family Feedbacks](#case-study-3-family-feedbacks)
 - [Features & Status](#features--status)
-- [Sarvam AI Integrations (10 Services)](#sarvam-ai-integrations-10-services)
+- [Sarvam AI Integrations (11 Services)](#sarvam-ai-integrations-11-services)
 - [Architecture](#architecture)
 - [Tech Stack](#tech-stack)
 - [Quick Start](#quick-start)
@@ -102,12 +129,14 @@ Real early feedback from family directly shaped Oryva's roadmap through **`v3.0`
 | **Document AI Parse** (`/tools/scan`, PDF/PNG/JPEG/TIFF, max 5 MB, stateless) | Tested against mocks |
 | **Transliterate** (`/tools/scan`, up to 1,000 chars across 11 languages) | Tested against mocks |
 | **Sarvam Voice Agent (Samvaad)** (`/tools/scan`, official browser SDK + server-side signed-URL proxy) | Tested against mocks |
+| **Content Studio / Dubbing API** (`/tools/scan`, stateless upload & status poll across 12 languages incl. Odia `or-IN` & Assamese `as-IN`) | Tested against mocks |
+| **Sarvam Cowork** (GitHub OAuth workspace connector for `Santhosh-p653/oryva`; external workflow tool, not an in-app runtime API) | Connected externally |
 | Per-user `ai_usage` table & daily AI rupee budget (`ORYVA_AI_DAILY_BUDGET_INR`, default ₹5) | Tested against mocks |
 | Guided pace (Phase 6) & Analytics / Personalization (Phase 7) | Planned |
 
 ---
 
-## Sarvam AI Integrations (10 Services)
+## Sarvam AI Integrations (11 Services)
 
 Only [backend/app/config.py](backend/app/config.py) reads `SARVAM_API_KEY`, and only [backend/app/ai/sarvam/](backend/app/ai/sarvam/context.md) calls Sarvam.
 
@@ -118,13 +147,16 @@ Only [backend/app/config.py](backend/app/config.py) reads `SARVAM_API_KEY`, and 
 | 3 | **Sarvam Prism** (`sarvam-prism`) | `POST /v2/systemone` | Answer screening & drafted-question answerability (`P(yes) >= 0.9`) |
 | 4 | **Dictate** | `POST /v2/dictate` | Short spoken answers in active learning |
 | 5 | **Saaras v4 Batch STT** (`saaras:v4`, verbatim) | Batch job API | Oral reading transcripts & Oral WPM alignment |
-| 6 | **Bulbul TTS** (`bulbul:v4-flash`) | `POST /text-to-speech` | Read-aloud passages & feedback with chunk caching |
+| 6 | **Bulbul TTS** (`bulbul:v4-flash`) | `POST /text-to-speech` | Read-aloud passages/feedback & live release-video EN/TA narration (`v4`, `v5`) |
 | 7 | **Mayura Translate** (`mayura:v1`) | `POST /translate` | Sentence/feedback translation (marks reading `assisted`) |
 | 8 | **Transliterate** | `POST /transliterate` | Script conversion on `/tools/scan` (≤1,000 chars) |
 | 9 | **Document AI Parse** | `POST /doc-ai/v1/job/parse` | PDF/image text extraction on `/tools/scan` (≤5 MB) |
 | 10 | **Voice Agents (Samvaad)** (`@sarvam/voice-agents-sdk`) | Signed-URL proxy `/api/sarvam/` | Real-time Tamil/Tanglish/English voice assistant on `/tools/scan` |
+| 11 | **Content Studio / Dubbing** (`client.dubbing`) | `POST /dubbing/jobs` | Stateless dubbing tool on `/tools/scan` & `scripts/dub_demo_video.py` (12 languages, Odia `or-IN`) |
 
-*(The owner reported live runs of `verify_sarvam.py` and `verify_sarvam_languages.py` on `sarvam-105b` on 2026-12-26; the other services still await live owner verification.)*
+*External workspace integration:* **Sarvam Cowork** is connected to `Santhosh-p653/oryva` via GitHub OAuth for repo/docs workflows (separate from the in-app runtime APIs above).
+
+*(Live runs confirmed: `sarvam-105b` chat via owner verify scripts on 2026-12-26, and **Bulbul TTS `bulbul:v4-flash`** EN+TA narration live in GitHub Actions on `v4` and `v5`. The other services await live owner verification.)*
 
 ---
 
@@ -204,7 +236,13 @@ cd frontend && npm run typecheck         # tsc --noEmit
 python eval/run_eval.py                  # offline question-quality checks
 ```
 
-GitHub Actions runs offline tests on every push and builds/pushes GHCR images from `master` and `v*` tags (`.github/workflows/ci.yml`, `.github/workflows/docker.yml`). Note that `v3.0` removes the unintended `node@26` peer shim pulled by `@sarvam/voice-agents-sdk@0.0.42` in CI and `frontend/Dockerfile`.
+GitHub Actions automates:
+- **Fast CI** (`.github/workflows/fast-ci.yml`): runs only affected backend `pytest` files and frontend `vitest --changed` tests on PRs/branch pushes.
+- **Full CI** (`.github/workflows/full-ci.yml` → `ci.yml`): runs the complete offline test suites, migrations, typecheck, and build.
+- **Release & Deploy (Lightsail)** (`.github/workflows/lightsail-deploy.yml`): on `v*` tags, runs `full-ci` → `docker.yml` + `release-video.yml` (~80s EN+TA narrated 1080p MP4s) → `scripts/deploy_lightsail.sh` (auto-provisions AWS Lightsail and publishes the live URL once `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` are added to GitHub Secrets).
+- **Capture Screenshots** (`.github/workflows/screenshots.yml`): captures all 10 module screenshots into [`docs/screenshots/`](docs/screenshots/README.md).
+
+See **[docs/deployment.md](docs/deployment.md)** and **[docs/release-video.md](docs/release-video.md)** for full setup details.
 
 ---
 

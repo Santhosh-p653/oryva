@@ -54,6 +54,7 @@ flowchart LR
     af --> tlit[transliterate_client.py<br/>/transliterate]
     af --> docai[doc_ai_client.py<br/>/doc-ai/v1/job/parse]
     af --> stt[stt_client.py<br/>saaras:v4 batch]
+    af --> dub[dubbing_client.py<br/>content studio dubbing]
     af --> sam[samvaad_client.py<br/>signed-URL proxy]
     af --> gp[generation_pipeline.py]
 
@@ -66,8 +67,21 @@ flowchart LR
     gp --> prism[decisions_client.py<br/>sarvam-prism]
     scr --> prism
 
-    cfg[config.py] --> tts & tr & tlit & docai & stt & sam & dict & chat & prism
-    tts & tr & tlit & docai & stt & sam & dict & chat & prism -.-> X[(Sarvam AI)]
+    cfg[config.py] --> tts & tr & tlit & docai & stt & dub & sam & dict & chat & prism
+    tts & tr & tlit & docai & stt & dub & sam & dict & chat & prism -.-> X[(Sarvam AI)]
+```
+
+## CI/CD, video & Lightsail release pipeline (v5)
+
+```mermaid
+flowchart LR
+    PR([PR / branch push]) --> FCI["fast-ci.yml<br/>(affected tests only)"]
+    TAG([v* tag push]) --> FULL["full-ci.yml → ci.yml<br/>(full backend + frontend suite)"]
+    FULL --> DOC["docker.yml<br/>(GHCR backend + frontend)"]
+    FULL --> VID["release-video.yml<br/>(~80s 1080p + Bulbul EN/TA)"]
+    DOC --> DEP["lightsail-deploy.yml<br/>(deploy_lightsail.sh)"]
+    VID --> DEP
+    TAG --> SHOTS["screenshots.yml<br/>(10 PNGs → docs/screenshots/)"]
 ```
 
 Planned (not yet implemented under `backend/app/modules/`): `cognitive_training` / guided pace (Phase 6), `analytics` and `personalization` (Phase 7), and optional RAG/knowledge-base retrieval.
