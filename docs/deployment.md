@@ -16,23 +16,24 @@ Status (2026-12-27): workflows and Dockerfiles are written but have not run. Not
 
 ## AWS Lightsail GitHub Actions Secrets
 
-Putting AWS keys in your local `.env` does **not** expose them to GitHub Actions. Add these in **GitHub → Settings → Secrets and variables → Actions**:
+Putting AWS keys in your local `.env` does **not** expose them to GitHub Actions. Add **only these two secrets** in **GitHub → Settings → Secrets and variables → Actions**:
 
-**Secrets (required for auto-deploy):**
-- `AWS_ACCESS_KEY_ID` — IAM access key with Lightsail permissions (`lightsail:GetInstanceAccessDetails`).
+**Secrets (required):**
+- `AWS_ACCESS_KEY_ID` — IAM access key with Lightsail permissions (`lightsail:GetInstance`, `lightsail:CreateInstances`, `lightsail:GetRegions`, `lightsail:GetBlueprints`, `lightsail:OpenInstancePublicPorts`, `lightsail:GetInstanceAccessDetails`).
 - `AWS_SECRET_ACCESS_KEY` — matching IAM secret key.
-- `LIGHTSAIL_INSTANCE_NAME` — exact name of your Lightsail instance.
-- `ORYVA_PUBLIC_URL` — public origin URL users visit (e.g. `https://oryva.example.com`).
 
 **Secrets (optional):**
 - `SARVAM_API_KEY` — enables Bulbul TTS narration in `release-video.yml`.
 
-**Variables (optional):**
+**Variables (all optional — auto-provisioned if omitted):**
 - `AWS_REGION` — defaults to `ap-south-1`.
+- `LIGHTSAIL_INSTANCE_NAME` — defaults to `oryva-prod` (created automatically on first deploy).
+- `LIGHTSAIL_BUNDLE_ID` — defaults to `micro_3_0` (1 GB RAM + 2 GB swap).
+- `ORYVA_PUBLIC_URL` — auto-derived as `http://<public-ip>:3000` when unset.
 - `ORYVA_PORT` — defaults to `3000`.
-- `ORYVA_COOKIE_SECURE` — defaults to `true` (set `false` only while testing plain HTTP).
+- `ORYVA_COOKIE_SECURE` — auto-set to `true` for `https://`, `false` for `http://`.
 
-`scripts/deploy_lightsail.sh` uses `aws lightsail get-instance-access-details` for short-lived ephemeral SSH credentials (deleted on exit) and preserves any existing `SARVAM_API_KEY` / Samvaad IDs already present in `~/oryva/.env` on the Lightsail server.
+`scripts/deploy_lightsail.sh` creates the Lightsail instance on first run if it doesn't exist, opens ports `22/80/443/3000`, installs Docker, uses ephemeral SSH credentials via `aws lightsail get-instance-access-details` (deleted on exit), writes the live URL into the GitHub Actions job summary, and preserves any existing `SARVAM_API_KEY` / Samvaad IDs already present in `~/oryva/.env` on the server.
 
 Images (names are lowercased by the workflow):
 
