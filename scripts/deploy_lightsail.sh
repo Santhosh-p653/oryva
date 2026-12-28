@@ -94,7 +94,7 @@ fi
       CANDIDATE_BUNDLES+=("$LIGHTSAIL_BUNDLE_ID")
     else
       PICKED="$(echo "$BUNDLES_JSON" | jq -r \
-        '[.bundles[] | select(.isActive==true and (.supportedPlatforms | index("LINUX_UNIX")) and .ramSizeInGb >= 1)] | sort_by(.price) | first | .bundleId // ""')"
+        '[.bundles[] | select(.isActive==true and (.supportedPlatforms | index("LINUX_UNIX")) and ((.bundleId | contains("ipv6")) | not) and .ramSizeInGb >= 1)] | sort_by(.price) | first | .bundleId // ""')"
       [ -n "$PICKED" ] && CANDIDATE_BUNDLES+=("$PICKED")
     fi
   fi
