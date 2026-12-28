@@ -16,6 +16,7 @@ import hashlib
 import json
 import logging
 import os
+import re
 import tempfile
 from collections.abc import Callable
 from pathlib import Path
@@ -31,6 +32,8 @@ from . import repository as repo
 from .active_learning.service import ActivityError
 from .ai.sarvam import SarvamError, SarvamRateLimitedError
 from .ai.sarvam.doc_ai_client import DOC_AI_MODEL, SarvamDocAIClient
+from .ai.sarvam.dubbing_client import ALLOWED_EXPORTS as DUB_EXPORTS
+from .ai.sarvam.dubbing_client import DUBBING_MODEL, SarvamDubbingClient
 from .ai.sarvam.generation_pipeline import CheckedQuestionPipeline
 from .ai.sarvam.samvaad_client import SamvaadClient
 from .ai.sarvam.stt_client import SarvamBatchSTTClient
@@ -62,6 +65,16 @@ DOC_TYPES = {
     "image/jpeg": ".jpg",
     "image/tiff": ".tiff",
 }
+DUB_MAX_BYTES = 25_000_000
+DUB_TYPES = {
+    "video/mp4": ".mp4",
+    "video/webm": ".webm",
+    "audio/mpeg": ".mp3",
+    "audio/wav": ".wav",
+    "audio/x-wav": ".wav",
+    "audio/mp4": ".m4a",
+}
+DUB_JOB_ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,128}$")
 
 
 class ListenIn(BaseModel):
@@ -125,6 +138,7 @@ def register_ai_features(
     app.state.translate_client = None
     app.state.transliterate_client = None
     app.state.doc_ai_client = None
+    app.state.dubbing_client = None
     app.state.samvaad_client = None
     app.state.stt_client = None
     app.state.limiter_ai_features = RateLimiter(limit=20, window=60)
@@ -150,6 +164,11 @@ def register_ai_features(
         if app.state.doc_ai_client is None:
             app.state.doc_ai_client = SarvamDocAIClient(settings=settings_provider(), on_usage=sink)
         return app.state.doc_ai_client
+
+    def dubbing() -> SarvamDubbingClient:
+        if app.state.dubbing_client is None:
+            app.state.dubbing_client = SarvamDubbingClient(settings=settings_provider(), on_usage=sink)
+        return app.state.dubbing_client
 
     def samvaad() -> SamvaadClient:
         if app.state.samvaad_client is None:
@@ -501,6 +520,98 @@ def register_ai_features(
             "target_code": result.target_code,
             "characters": result.characters,
             "cost_inr": result.cost_inr,
+        }
+
+    # --- Content Studio / Dubbing (stateless job starter & status poll) -----------------------
+
+    @router.post("/api/tools/dub", status_code=202)
+    async def start_dub(
+        request: Request,
+        source: str = "en",
+        target: str = "ta",
+        exports: str = "video,srt",
+        user: User = Depends(current_user),
+        db: Session = Depends(get_db),
+    ):
+        content_type = (request.headers.get("content-type") or "").split(";")[0].strip().lower()
+        if content_type not in DUB_TYPES:
+            raise _err(415, "dub_type_unsupported", "Upload an MP4, WebM, MP3, WAV or M4A file.")
+        src, tgt = source.strip(), target.strip()
+        if src == tgt:
+            raise _err(422, "same_language", "Choose two different languages for dubbing.")
+        dub_codes = API_CODES["dubbing"]
+        if src not in dub_codes or tgt not in dub_codes:
+            raise _err(422, "dub_language_unsupported", "Dubbing is not available for this language.")
+        export_list = [e.strip().lower() for e in exports.split(",") if e.strip()]
+        if not export_list or any(e not in DUB_EXPORTS for e in export_list):
+            raise _err(422, "dub_exports_invalid", "Exports must be chosen from video, audio, and srt.")
+        declared = request.headers.get("content-length")
+        if declared and declared.isdigit() and int(declared) > DUB_MAX_BYTES:
+            raise _err(413, "dub_too_large", "The file is larger than 25 MB.")
+        await run_in_threadpool(guard, db, user, product_cost_inr("dubbing", DUBBING_MODEL, 1.0) or 0.0)
+        raw = await request.body()
+        if not raw:
+            raise _err(422, "dub_empty", "The uploaded file is empty.")
+        if len(raw) > DUB_MAX_BYTES:
+            raise _err(413, "dub_too_large", "The file is larger than 25 MB.")
+        fd, path = tempfile.mkstemp(suffix=DUB_TYPES[content_type], prefix="oryva-dub-")
+        try:
+            with os.fdopen(fd, "wb") as f:
+                f.write(raw)
+            job = await run_in_threadpool(
+                lambda: dubbing().start_file(
+                    Path(path),
+                    source_language_code=dub_codes[src],
+                    target_language_codes=(dub_codes[tgt],),
+                    export_options=export_list,
+                    content_type=content_type,
+                    estimated_minutes=1.0,
+                ),
+            )
+        except (SarvamError, AINotConfiguredError, LanguageError) as err:
+            raise _sarvam_error(err) from None
+        except ValueError as err:
+            raise _err(422, "dub_invalid", str(err)) from None
+        finally:
+            try:
+                os.remove(path)  # uploaded media is never kept
+            except OSError:
+                pass
+        return {
+            "job_id": job.job_id,
+            "status": "queued",
+            "source_language": src,
+            "target_language": tgt,
+            "source_code": dub_codes[src],
+            "target_code": dub_codes[tgt],
+            "exports": list(dict.fromkeys(export_list)),
+        }
+
+    @router.get("/api/tools/dub/{job_id}")
+    def dub_status(job_id: str, user: User = Depends(current_user), db: Session = Depends(get_db)):
+        if not DUB_JOB_ID_RE.match(job_id):
+            raise _err(422, "dub_job_invalid", "Invalid dubbing job ID.")
+        guard(db, user, 0.0)
+        try:
+            state, progress = dubbing().get_status(job_id)
+            export_items = []
+            if state == "completed":
+                export_items = [
+                    {
+                        "export_type": item.export_type,
+                        "target_language": item.target_language,
+                        "status": item.status,
+                        "download_url": item.download_url,
+                    }
+                    for item in dubbing().get_exports(job_id)
+                ]
+        except (SarvamError, AINotConfiguredError, LanguageError) as err:
+            raise _sarvam_error(err) from None
+        return {
+            "job_id": job_id,
+            "status": state,
+            "progress": progress,
+            "exports": export_items,
         }
 
     # --- Sarvam Voice Agent (Samvaad) signed-URL proxy ----------------------------------------

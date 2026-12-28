@@ -79,7 +79,35 @@ export interface SamvaadConfig {
   user_identifier: string;
 }
 
+export type DubLanguage = Language | "as";
+
+export interface DubbingStartResult {
+  job_id: string;
+  status: string;
+  source_language: DubLanguage;
+  target_language: DubLanguage;
+  source_code: string;
+  target_code: string;
+  exports: ("video" | "audio" | "srt")[];
+}
+
+export interface DubbingExportItem {
+  export_type: string;
+  target_language: string;
+  status: string;
+  download_url: string | null;
+}
+
+export interface DubbingStatusResult {
+  job_id: string;
+  status: string;
+  progress: number;
+  exports: DubbingExportItem[];
+}
+
 export const DOC_MAX_BYTES = 5_000_000;
+export const DUB_MAX_BYTES = 25_000_000;
+export const DUB_POLL_MS = 5000;
 export const TRANSLITERATE_MAX_CHARS = 1000;
 
 /** Sarvam batch jobs are polled every 5 seconds or slower (rate-limit guidance). */
@@ -156,4 +184,28 @@ export const aiApi = {
       body: JSON.stringify({ text, source_language, target_language }),
     }),
   samvaadConfig: () => request<SamvaadConfig>("/api/sarvam/config"),
+  async startDubbing(
+    file: Blob,
+    source: DubLanguage,
+    target: DubLanguage,
+    exports: ("video" | "audio" | "srt")[],
+  ): Promise<DubbingStartResult> {
+    const contentType = file.type.split(";")[0].trim() || "video/mp4";
+    const qs = new URLSearchParams({ source, target, exports: exports.join(",") });
+    const res = await fetch(`/api/tools/dub?${qs.toString()}`, {
+      method: "POST",
+      body: file,
+      credentials: "same-origin",
+      headers: { "Content-Type": contentType },
+    });
+    let body: unknown = null;
+    try {
+      body = await res.json();
+    } catch {
+      /* no JSON */
+    }
+    if (!res.ok) throw new ApiError(res.status, messageFrom(body, res.status), codeFrom(body));
+    return body as DubbingStartResult;
+  },
+  dubbingStatus: (jobId: string) => request<DubbingStatusResult>(`/api/tools/dub/${id(jobId)}`),
 };

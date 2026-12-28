@@ -8,7 +8,8 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test": "vitest --run",
-    "video:generate": "node ../scripts/generate_release_video.mjs"
+    "video:generate": "node ../scripts/generate_release_video.mjs",
+    "screenshots:capture": "playwright test -c playwright.screenshots.config.ts"
   },
   "dependencies": {
     "@sarvam/voice-agents-sdk": "^0.0.42",

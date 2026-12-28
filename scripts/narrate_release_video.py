@@ -30,33 +30,61 @@ NARRATIONS: dict[str, tuple[str, str, str, list[tuple[str, str, str]]]] = {
         "en-IN",
         "eng",
         (
-            "Meet Oryva, an open-source reading speed and comprehension trainer for English and ten Indian languages. "
-            "Customize Tamil-first fonts and sizes with fast page loading. "
-            "Track Effective WPM against your own three-passage baseline per language. "
-            "Switch between Hindi, English, and Tamil passages, then scan documents, transliterate scripts, "
-            "and talk with the Sarvam Voice Agent. Try Oryva on GitHub."
+            "Meet Oryva — a reading speed and comprehension trainer built for English and ten Indian languages, "
+            "powered by Sarvam AI. "
+            "Most speed-reading apps reward skimming, but Oryva measures Effective WPM: your real reading speed multiplied by quiz accuracy. "
+            "Readers sign in with secure, cookie-based sessions — zero tokens stored in the browser — and step straight into Tamil-first onboarding. "
+            "You can tune fonts, text size, and spacing with an instant live preview, designed for fast page loads and comfortable long-form reading. "
+            "On the dashboard, Oryva builds a personal three-passage baseline separately for each language, so your progress is always fair and honest. "
+            "Switch smoothly across Hindi, English, Tamil, and eight more Indic scripts using grapheme-accurate word counting. "
+            "Inside the reading view, pause-aware timers keep measurements clean while Sarvam Bulbul powers natural read-aloud, "
+            "Mayura translates single sentences into your support language, Saaras v4 scores oral reading, "
+            "and sarvam-105b with Prism and Dictate delivers grounded active-learning feedback. "
+            "Next, visit Settings to control typography and support language — any assisted reading is flagged so your baseline stays trustworthy. "
+            "Then open the Sarvam AI tools hub: upload PDFs or images with Document AI Parse, convert scripts with Transliterate, "
+            "start a live Tamil, Tanglish, or English conversation with the Samvaad Voice Agent, "
+            "and dub short videos or audio across twelve Indian languages using Sarvam Content Studio. "
+            "Explore the curated public library and try Oryva on GitHub today — open source under Apache 2.0, built end to end with Sarvam AI."
         ),
         [
-            ("00:00:00,000", "00:00:06,000", "Meet Oryva — open-source reading speed and comprehension trainer for 11 languages."),
-            ("00:00:06,000", "00:00:11,000", "Customize Tamil-first fonts and sizes with fast page loading."),
-            ("00:00:11,000", "00:00:17,000", "Track Effective WPM against your own 3-passage baseline per language."),
-            ("00:00:17,000", "00:00:26,000", "Scan documents, transliterate scripts, and talk with the Sarvam Voice Agent."),
+            ("00:00:00,000", "00:00:09,000", "Meet Oryva — reading speed and comprehension trainer for English and 10 Indian languages, powered by Sarvam AI."),
+            ("00:00:09,000", "00:00:18,000", "Effective WPM pairs reading speed with quiz accuracy — secure sessions, zero browser tokens."),
+            ("00:00:18,000", "00:00:28,000", "Tamil-first onboarding lets you tune fonts, sizes, and spacing with instant live preview."),
+            ("00:00:28,000", "00:00:38,000", "Dashboard builds a personal 3-passage baseline separately for every language."),
+            ("00:00:38,000", "00:00:48,000", "Switch across Hindi, English, Tamil, and 8 more Indic languages with script-aware word counts."),
+            ("00:00:48,000", "00:01:00,000", "Reading view pairs Bulbul TTS, Mayura Translate, Saaras v4 STT, Dictate, Prism, and sarvam-105b feedback."),
+            ("00:01:00,000", "00:01:07,000", "Settings manage typography and support language — assisted readings stay separate from baselines."),
+            ("00:01:07,000", "00:01:17,000", "Tools hub: Document AI Parse, Transliterate, Samvaad Voice Agent, and Content Studio Dubbing."),
+            ("00:01:17,000", "00:01:24,000", "Open-source under Apache-2.0 — explore the curated library and try Oryva on GitHub."),
         ],
     ),
     "ta": (
         "ta-IN",
         "tam",
         (
-            "இது ஒரிவா. ஆங்கிலம் மற்றும் பத்து இந்திய மொழிகளுக்கான திறந்த மூல வாசிப்பு வேகம் மற்றும் புரிதல் பயிற்சி செயலி. "
-            "தமிழ் எழுத்துரு, அளவு மற்றும் வேகமான பக்கங்களை அமைக்கலாம். "
-            "Effective WPM மூலம் ஒவ்வொரு மொழிக்கும் உங்கள் சொந்த baseline உடன் ஒப்பிடலாம். "
-            "ஆவணங்களை ஸ்கேன் செய்யவும், எழுத்துமாற்றம் செய்யவும், Sarvam குரல் உதவியாளருடன் பேசவும் முடியும்."
+            "இது ஒரிவா — ஆங்கிலம் மற்றும் பத்து இந்திய மொழிகளுக்கான வாசிப்பு வேகம் மற்றும் புரிதல் பயிற்சி செயலி, Sarvam AI மூலம் உருவாக்கப்பட்டது. "
+            "வேகமாகப் படிப்பது மட்டும் போதாது; புரிந்து படிப்பதே முக்கியம். எனவே ஒரிவா Effective WPM மூலம் உங்கள் உண்மையான வேகத்தையும் வினாடிவினா துல்லியத்தையும் ஒன்றாக அளவிடுகிறது. "
+            "பாதுகாப்பான cookie login மூலம் உங்கள் முன்னேற்றம் பாதுகாக்கப்படுகிறது. "
+            "தமிழ் முன்னுரிமை onboarding-இல் எழுத்துரு, எழுத்து அளவு, இடைவெளி ஆகியவற்றை நேரடி முன்னோட்டத்துடன் அமைக்கலாம். "
+            "Dashboard-இல் ஒவ்வொரு மொழிக்கும் தனித்தனியாக மூன்று பத்திகள் கொண்ட சொந்த baseline உருவாக்கப்படுகிறது. "
+            "இந்தி, ஆங்கிலம், தமிழ் உள்ளிட்ட பதினொரு மொழிகளுக்கும் துல்லியமான சொல் எண்ணிக்கையுடன் எளிதாக மாறலாம். "
+            "வாசிப்புப் பக்கத்தில் இடைநிறுத்தத்தை உணரும் நேரம் கணக்கிடப்படுகிறது; அதோடு Sarvam Bulbul குரல் வாசிப்பு, Mayura மொழிபெயர்ப்பு, "
+            "Saaras v4 வாய்மொழி வாசிப்பு மதிப்பீடு, மற்றும் Dictate, Prism உடன் sarvam-105b பின்னூட்டம் ஆகியவை இணைக்கப்பட்டுள்ளன. "
+            "Settings பக்கத்தில் உங்கள் உதவி மொழியைத் தேர்ந்தெடுக்கலாம்; உதவி பெற்ற வாசிப்புகள் உங்கள் baseline-ஐ பாதிக்காது. "
+            "AI கருவிகள் பக்கத்தில் Document AI மூலம் ஆவணங்களை ஸ்கேன் செய்யலாம், Transliterate மூலம் எழுத்துமாற்றம் செய்யலாம், "
+            "Samvaad Voice Agent உடன் தமிழ், தங்கிலீஷ், ஆங்கிலத்தில் நேரடியாகப் பேசலாம், மேலும் Content Studio Dubbing மூலம் 12 இந்திய மொழிகளில் ஒலிமாற்றம் செய்யலாம். "
+            "திறந்த மூல Oryva செயலியை GitHub-இல் இன்று முயற்சி செய்யுங்கள் — Sarvam AI உடன் உருவாக்கப்பட்டது."
         ),
         [
-            ("00:00:00,000", "00:00:06,500", "இது ஒரிவா — 11 மொழிகளுக்கான வாசிப்பு வேகம் மற்றும் புரிதல் பயிற்சி செயலி."),
-            ("00:00:06,500", "00:00:12,000", "தமிழ் எழுத்துரு, அளவு மற்றும் வேகமான பக்கங்களை அமைக்கலாம்."),
-            ("00:00:12,000", "00:00:18,000", "Effective WPM மூலம் உங்கள் சொந்த baseline உடன் ஒப்பிடலாம்."),
-            ("00:00:18,000", "00:00:26,000", "ஆவணங்களை ஸ்கேன் செய்து, எழுத்துமாற்றம் செய்து, Sarvam குரல் உதவியாளருடன் பேசலாம்."),
+            ("00:00:00,000", "00:00:10,000", "இது ஒரிவா — ஆங்கிலம் மற்றும் 10 இந்திய மொழிகளுக்கான வாசிப்பு பயிற்சி செயலி (Sarvam AI)."),
+            ("00:00:10,000", "00:00:20,000", "Effective WPM மூலம் வாசிப்பு வேகத்தையும் புரிதல் துல்லியத்தையும் ஒன்றாக அளவிடலாம்."),
+            ("00:00:20,000", "00:00:30,000", "தமிழ் எழுத்துரு, அளவு, இடைவெளியை நேரடி முன்னோட்டத்துடன் அமைக்கலாம்."),
+            ("00:00:30,000", "00:00:40,000", "ஒவ்வொரு மொழிக்கும் 3 பத்திகள் கொண்ட சொந்த baseline Dashboard-இல் சேமிக்கப்படும்."),
+            ("00:00:40,000", "00:00:50,000", "இந்தி, ஆங்கிலம், தமிழ் உள்ளிட்ட 11 மொழிகளுக்கு எளிதாக மாறலாம்."),
+            ("00:00:50,000", "00:01:02,000", "Bulbul TTS, Mayura, Saaras v4, Dictate, Prism மற்றும் sarvam-105b பின்னூட்டம்."),
+            ("00:01:02,000", "00:01:10,000", "Settings-இல் உதவி மொழியை அமைக்கலாம்; baseline எப்போதும் நேர்மையாக இருக்கும்."),
+            ("00:01:10,000", "00:01:20,000", "Document AI, Transliterate, Samvaad Voice Agent மற்றும் Content Studio Dubbing."),
+            ("00:01:20,000", "00:01:26,000", "திறந்த மூல Oryva செயலியை GitHub-இல் முயற்சி செய்யுங்கள்."),
         ],
     ),
 }

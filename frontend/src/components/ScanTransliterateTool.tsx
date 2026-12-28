@@ -10,6 +10,7 @@ import {
   type TransliterateResult,
 } from "@/lib/aiProducts";
 import { LANGUAGES, LANGUAGE_NAMES, languageLabel, type Language, type Settings } from "@/lib/settings";
+import { ContentStudioDubTool } from "./ContentStudioDubTool";
 import { SamvaadVoiceAssistant } from "./SamvaadVoiceAssistant";
 
 const ACCEPTED_TYPES = "application/pdf,image/png,image/jpeg,image/tiff";
@@ -220,6 +221,7 @@ export function ScanTransliterateTool({ settings }: { settings: Settings }) {
       )}
 
       <SamvaadVoiceAssistant context={parsed?.text ?? ""} />
+      <ContentStudioDubTool settings={settings} />
     </main>
   );
 }

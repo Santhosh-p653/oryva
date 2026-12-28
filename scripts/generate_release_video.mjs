@@ -23,13 +23,15 @@ const OUTPUT_DIR = path.join(ROOT, "videos", "output");
 const RAW_DIR = path.join(OUTPUT_DIR, "raw");
 
 const DEFAULT_CAPTIONS = [
-  { start: "00:00:00,000", end: "00:00:05,000", text: "Oryva — Read Faster. Understand Deeper. Remember Longer." },
-  { start: "00:00:05,000", end: "00:00:12,000", text: "Register and customize Tamil-first reading comfort with live preview." },
-  { start: "00:00:12,000", end: "00:00:18,000", text: "Track Effective WPM against your own three-passage baseline per language." },
-  { start: "00:00:18,000", end: "00:00:26,000", text: "Switch cleanly across Hindi, English, and Tamil passages." },
-  { start: "00:00:26,000", end: "00:00:34,000", text: "Read Tamil in pause-aware paragraph mode with accessible typography." },
-  { start: "00:00:34,000", end: "00:00:44,000", text: "Scan documents, transliterate scripts, and launch the Sarvam Voice Agent." },
-  { start: "00:00:44,000", end: "00:00:52,000", text: "Open-source reading trainer powered by Sarvam AI. Apache-2.0." },
+  { start: "00:00:00,000", end: "00:00:08,000", text: "Oryva — Read Faster. Understand Deeper. Remember Longer. Built for English and 10 Indian languages." },
+  { start: "00:00:08,000", end: "00:00:16,000", text: "Simple sign-in and cookie-based sessions keep every reader's progress private and fast." },
+  { start: "00:00:16,000", end: "00:00:26,000", text: "Tamil-first onboarding lets readers choose fonts, sizes, and reading comfort with a live preview." },
+  { start: "00:00:26,000", end: "00:00:34,000", text: "Your dashboard tracks Effective WPM (WPM × comprehension) against a personal 3-passage baseline." },
+  { start: "00:00:34,000", end: "00:00:44,000", text: "Switch cleanly across Hindi, English, Tamil, and 8 more Indian languages with script-aware word counting." },
+  { start: "00:00:44,000", end: "00:00:54,000", text: "Pause-aware reading pairs Bulbul read-aloud, Mayura translation, Saaras v4 oral reading, and sarvam-105b feedback." },
+  { start: "00:00:54,000", end: "00:01:01,000", text: "Settings configure your support language so assisted readings never distort your silent-reading baseline." },
+  { start: "00:01:01,000", end: "00:01:15,000", text: "On /tools/scan: Sarvam Document AI Parse, Transliterate, Samvaad Voice Agent, and Content Studio Dubbing." },
+  { start: "00:01:15,000", end: "00:01:22,000", text: "Explore curated passages in the open library. Oryva — open-source reading trainer powered by Sarvam AI." },
 ];
 
 function parseArgs(argv) {

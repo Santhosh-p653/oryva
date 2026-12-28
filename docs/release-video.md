@@ -11,9 +11,9 @@ Oryva includes an automated, deterministic **1080p MP4** release-video pipeline 
 - [.github/workflows/release-video.yml](../.github/workflows/release-video.yml) — tag-triggered GitHub Actions workflow with concurrency protection, Bulbul EN+TA narration, artifact upload, and Release asset attachment.
 
 ## Next planned video improvements
-- Extend `release.spec.ts` and narration so **each feature gets ≥10 seconds** of deeper explanation (current `v4` video is ~26 s).
-- Switch the **English** narration voice to a male `bulbul:v4-flash` persona on the next tag.
-- Add narration scripts and `.srt` cues for additional Indian languages (`--languages` already supports Oryva's 11-language `SPEAKERS` map).
+- Implemented (2026-12-28): extended `release.spec.ts`, `generate_release_video.mjs`, and `narrate_release_video.py` to an **~80-second** walkthrough covering Home, Login, Register, Onboarding, Dashboard, Language Switch, Reading Page, Settings, `/tools/scan` (Document AI, Transliterate, Samvaad Voice Agent, Content Studio Dubbing), and Library with polished English + Tamil Sarvam-focused narration.
+- Pending: switch the **English** narration voice to a male `bulbul:v4-flash` persona on the next tag.
+- Pending: add narration scripts and `.srt` cues for additional Indian languages (`--languages` already supports Oryva's 11-language `SPEAKERS` map).
 
 ## Local execution
 Prerequisites: running backend (`scripts/demo_server.py` or `uvicorn`), running frontend (`npm run build && npm run start`), and `ffmpeg` on `PATH`.

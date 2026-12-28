@@ -4,8 +4,35 @@ Status (2026-12-27): workflows and Dockerfiles are written but have not run. Not
 
 ## What the workflows do
 
-- `.github/workflows/ci.yml`: backend (`alembic upgrade head` on an empty database, then `pytest`) and frontend (`npm run typecheck`, `npm test`, `npm run build`). Offline, no secrets. Runs on pull requests and on pushes to branches other than `main` and `master`.
-- `.github/workflows/docker.yml`: on a push to `main` or `master`, or a `v*` tag, runs CI, then builds two images and pushes them to GHCR. On pull requests that touch image files it only builds.
+- `.github/workflows/fast-ci.yml`: runs on pull requests and pushes to non-default branches. Diffs changed files against the base commit and runs only affected backend `pytest` files and frontend `vitest --changed` tests (plus `typecheck`). Falls back to the full suite when shared config/dependency/migration files change.
+- `.github/workflows/full-ci.yml` / `.github/workflows/ci.yml`: single source of truth for the full offline test suite (`alembic upgrade head` on an empty database, `pytest`, `npm run typecheck`, `npm test`, `npm run build`). Zero secrets, zero Sarvam network calls.
+- `.github/workflows/docker.yml`: on a push to `main` or `master` (or called by `lightsail-deploy.yml`), builds two images and pushes them to GHCR. Pull requests touching image files only test the build.
+- `.github/workflows/release-video.yml`: records an ~80-second 1080p Playwright walkthrough, encodes MP4 + `.srt`, synthesizes English & Tamil Bulbul TTS voiceovers when `SARVAM_API_KEY` is configured, uploads artifacts, and attaches assets to the GitHub Release.
+- `.github/workflows/lightsail-deploy.yml`: on every `v*` tag push (or `workflow_dispatch`):
+  1. Runs `full-ci.yml` (all backend + frontend tests).
+  2. Runs `docker.yml` (with `skip_ci: true`) and `release-video.yml` only after `full-ci.yml` succeeds.
+  3. Runs `scripts/deploy_lightsail.sh` **only after** `full-ci.yml`, `docker.yml`, and `release-video.yml` all succeed.
+- `.github/workflows/screenshots.yml`: captures 10 per-module desktop screenshots (1440×900) into [`docs/screenshots/`](screenshots/README.md).
+
+## AWS Lightsail GitHub Actions Secrets
+
+Putting AWS keys in your local `.env` does **not** expose them to GitHub Actions. Add these in **GitHub → Settings → Secrets and variables → Actions**:
+
+**Secrets (required for auto-deploy):**
+- `AWS_ACCESS_KEY_ID` — IAM access key with Lightsail permissions (`lightsail:GetInstanceAccessDetails`).
+- `AWS_SECRET_ACCESS_KEY` — matching IAM secret key.
+- `LIGHTSAIL_INSTANCE_NAME` — exact name of your Lightsail instance.
+- `ORYVA_PUBLIC_URL` — public origin URL users visit (e.g. `https://oryva.example.com`).
+
+**Secrets (optional):**
+- `SARVAM_API_KEY` — enables Bulbul TTS narration in `release-video.yml`.
+
+**Variables (optional):**
+- `AWS_REGION` — defaults to `ap-south-1`.
+- `ORYVA_PORT` — defaults to `3000`.
+- `ORYVA_COOKIE_SECURE` — defaults to `true` (set `false` only while testing plain HTTP).
+
+`scripts/deploy_lightsail.sh` uses `aws lightsail get-instance-access-details` for short-lived ephemeral SSH credentials (deleted on exit) and preserves any existing `SARVAM_API_KEY` / Samvaad IDs already present in `~/oryva/.env` on the Lightsail server.
 
 Images (names are lowercased by the workflow):
 

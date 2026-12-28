@@ -1,0 +1,17 @@
+# Full CI: runs the complete backend + frontend test suites, migration check, typecheck, and build.
+# Reuses ci.yml so there is one source of truth. Called by lightsail-deploy.yml before tag releases.
+name: Full CI
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  full_suite:
+    name: Full test suite
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read

@@ -6,8 +6,13 @@
 name: Release Video
 
 on:
-  push:
-    tags: ["v*"]
+  workflow_call:
+    inputs:
+      tag:
+        description: "Version tag label for output filenames (e.g. v5)"
+        type: string
+        required: false
+        default: ""
   workflow_dispatch:
     inputs:
       tag:
@@ -41,8 +46,10 @@ jobs:
       - name: Determine release version tag
         id: version
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            TAG="${{ inputs.tag || 'manual' }}"
+          if [ -n "${{ inputs.tag }}" ]; then
+            TAG="${{ inputs.tag }}"
+          elif [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            TAG="manual"
           else
             TAG="${GITHUB_REF_NAME}"
           fi

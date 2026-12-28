@@ -1,10 +1,8 @@
-# Offline tests. No secrets and no network calls to Sarvam (AGENTS.md rules 6 and 7).
+# Full offline test suite. No secrets and no network calls to Sarvam (AGENTS.md rules 6 and 7).
+# Fast PR/branch checks run in fast-ci.yml; full-ci.yml, docker.yml, and lightsail-deploy.yml call this.
 name: CI
 
 on:
-  pull_request:
-  push:
-    branches-ignore: [main, master] # these run CI through docker.yml
   workflow_call:
   workflow_dispatch:
 

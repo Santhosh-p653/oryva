@@ -28,8 +28,10 @@ Contents:
 - `GeneratedQuestions.tsx`: AI-drafted questions, each labelled with its model. UNREVIEWED; never part of the quiz, accuracy, Effective WPM or the baseline.
 - `SamvaadVoiceAssistant.tsx`: native Oryva Voice Assistant powered by `@sarvam/voice-agents-sdk/browser` (`ConversationAgent` + `BrowserAudioInterface`), using `/api/sarvam/` server-side signed-URL proxy. Tamil-first with Tanglish and English modes, live transcripts, listening/speaking indicators, mute, stop, reconnect, HTTPS/permission/error handling.
 - `SamvaadVoiceAssistant.test.tsx`: mock SDK tests and axe check for `SamvaadVoiceAssistant`.
-- `ScanTransliterateTool.tsx`: stateless upload/parse (Document AI), snippet transliteration (Transliterate), and `SamvaadVoiceAssistant`. Files are not saved; metrics and baselines are untouched.
+- `ScanTransliterateTool.tsx`: stateless upload/parse (Document AI), snippet transliteration (Transliterate), `SamvaadVoiceAssistant`, and `ContentStudioDubTool`. Files are not saved; metrics and baselines are untouched.
 - `ScanTransliterateTool.test.tsx`: mock tests and axe check for `ScanTransliterateTool`.
+- `ContentStudioDubTool.tsx`: stateless Sarvam Content Studio / Dubbing card (upload video/audio up to 25 MB, pick source/target among 12 languages including Odia `or-IN` and Assamese `as-IN`, pick video/audio/SRT exports, poll status, show download links).
+- `ContentStudioDubTool.test.tsx`: mock tests and axe check for `ContentStudioDubTool`.
 - `activities.test.tsx`: voice input, evaluation view and activity hub tests.
 - `aiProducts.test.tsx`: translate panel, listen control and generated-question tests, with axe checks.
 - `AppShell.tsx`: signed-in frame: header with logo, nav (Read `/read`, Practice `/calibrate` and activities, Scan `/tools/scan`, Progress `/dashboard`, Settings) with `aria-current`, account menu with log out, footer. Hidden in focus mode.

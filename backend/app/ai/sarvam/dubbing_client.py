@@ -179,6 +179,21 @@ class SarvamDubbingClient:
             "start",
         )
 
+    def get_status(self, job_id: str) -> tuple[str, int]:
+        """Fetch the current `(status, progress)` for a dubbing job without waiting."""
+        sdk = self._client()
+        resp = self._call(
+            lambda: sdk.dubbing.get_live_status(
+                job_id,
+                request_options={"max_retries": 0, "timeout_in_seconds": int(self._timeout)},
+            ),
+            "status",
+        )
+        data = getattr(resp, "data", None)
+        state = str(getattr(data, "status", "") or "").lower()
+        progress = int(getattr(data, "progress", 0) or 0)
+        return state, progress
+
     def wait_for_completion(
         self,
         job_id: str,
@@ -186,19 +201,9 @@ class SarvamDubbingClient:
         job_timeout: float = DEFAULT_JOB_TIMEOUT_SECONDS,
         on_progress: Callable[[str, int], None] | None = None,
     ) -> str:
-        sdk = self._client()
         started = self._clock()
         while True:
-            resp = self._call(
-                lambda: sdk.dubbing.get_live_status(
-                    job_id,
-                    request_options={"max_retries": 0, "timeout_in_seconds": int(self._timeout)},
-                ),
-                "status",
-            )
-            data = getattr(resp, "data", None)
-            state = str(getattr(data, "status", "") or "").lower()
-            progress = int(getattr(data, "progress", 0) or 0)
+            state, progress = self.get_status(job_id)
             if on_progress:
                 on_progress(state, progress)
             if state in TERMINAL_OK:
@@ -228,6 +233,48 @@ class SarvamDubbingClient:
             )
             for item in items
         ]
+
+    def start_file(
+        self,
+        path: Path,
+        *,
+        source_language_code: str,
+        target_language_codes: Sequence[str],
+        export_options: Sequence[str] = ("video", "srt"),
+        content_type: str = "video/mp4",
+        voice_cloning: bool = True,
+        estimated_minutes: float = 1.0,
+        job_name: str | None = None,
+    ) -> DubbingJob:
+        """Create, upload, and start a dubbing job without polling for completion."""
+        targets = _validate_targets(target_language_codes)
+        started = self._clock()
+        lang_minutes = max(estimated_minutes, 0.0) * len(targets)
+        try:
+            job = self.create_job(
+                source_language_code=source_language_code,
+                target_language_codes=targets,
+                export_options=export_options,
+                voice_cloning=voice_cloning,
+                job_name=job_name,
+            )
+            if not job.upload_url:
+                raise SarvamResponseError("Dubbing create response missing upload_url")
+            self.upload(job.upload_url, path, content_type=content_type)
+            self.start(job.job_id)
+        except SarvamError as err:
+            emit(
+                self._on_usage,
+                UsageEvent("dubbing", DUBBING_MODEL, 0.0, "lang_minutes", 0.0, self._clock() - started,
+                           _status_of(err)),
+            )
+            raise
+        cost = product_cost_inr("dubbing", DUBBING_MODEL, lang_minutes) or 0.0
+        emit(
+            self._on_usage,
+            UsageEvent("dubbing", DUBBING_MODEL, lang_minutes, "lang_minutes", cost, self._clock() - started, "ok"),
+        )
+        return job
 
     def dub_file(
         self,

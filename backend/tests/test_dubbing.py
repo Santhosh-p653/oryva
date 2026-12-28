@@ -24,6 +24,7 @@ from app.ai.sarvam import (
 from app.ai.sarvam.usage import product_cost_inr
 from app.config import SecretStr, Settings
 from app.languages.codes import api_code
+from conftest import register
 
 FAKE = Settings(sarvam_api_key=SecretStr("test-key-do-not-use"))
 NO_RETRY = RetryPolicy(max_attempts=1)
@@ -184,3 +185,42 @@ def test_dub_demo_video_script_dry_run_decline_cap_and_all_subtitles(tmp_path: P
     assert len(list(sdir.glob("oryva-demo.*.srt"))) == 12
     assert (sdir / "oryva-demo.or-IN.srt").is_file()
     assert (sdir / "oryva-demo.as-IN.srt").is_file()
+
+
+def test_dubbing_routes_validate_start_poll_and_export(client, app):
+    sdk = FakeDubbingSDK(statuses=("completed",), target_langs=("or-IN",), exports=("video", "srt"))
+    app.state.dubbing_client = SarvamDubbingClient(
+        settings=FAKE, retry=NO_RETRY, limiter=FAST, sdk=sdk,
+        sleep=lambda _: None, clock=lambda: 0.0,
+    )
+    app.state.ai_budget_inr = 100.0
+
+    assert client.post("/api/tools/dub?source=en&target=or", content=b"mp4",
+                       headers={"Content-Type": "video/mp4"}).status_code == 401
+
+    register(client)
+
+    assert client.post("/api/tools/dub?source=en&target=ta", content=b"txt",
+                       headers={"Content-Type": "text/plain"}).status_code == 415
+    assert client.post("/api/tools/dub?source=en&target=en", content=b"mp4",
+                       headers={"Content-Type": "video/mp4"}).status_code == 422
+    assert client.post("/api/tools/dub?source=en&target=fr", content=b"mp4",
+                       headers={"Content-Type": "video/mp4"}).status_code == 422
+    assert client.post("/api/tools/dub?source=en&target=ta&exports=pdf", content=b"mp4",
+                       headers={"Content-Type": "video/mp4"}).status_code == 422
+    assert client.get("/api/tools/dub/bad!id").status_code == 422
+
+    started = client.post("/api/tools/dub?source=en&target=or&exports=video,srt",
+                          content=b"fake-video-bytes", headers={"Content-Type": "video/mp4"})
+    assert started.status_code == 202
+    body = started.json()
+    assert body["job_id"] == "dub-1"
+    assert body["target_code"] == "or-IN"
+    assert body["exports"] == ["video", "srt"]
+
+    polled = client.get("/api/tools/dub/dub-1")
+    assert polled.status_code == 200
+    status_body = polled.json()
+    assert status_body["status"] == "completed"
+    assert {e["export_type"] for e in status_body["exports"]} == {"video", "srt"}
+    assert all(e["download_url"] for e in status_body["exports"])
