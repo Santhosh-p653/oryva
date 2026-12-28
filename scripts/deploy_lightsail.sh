@@ -136,12 +136,19 @@ PUBLIC_IP=""
 for i in $(seq 1 60); do
   INFO="$(aws lightsail get-instance --region "$AWS_REGION" --instance-name "$LIGHTSAIL_INSTANCE_NAME" --output json)"
   STATE="$(echo "$INFO" | jq -r '.instance.state.name')"
+  BUNDLE="$(echo "$INFO" | jq -r '.instance.bundleId // ""')"
+  IP_TYPE="$(echo "$INFO" | jq -r '.instance.ipAddressType // ""')"
   PUBLIC_IP="$(echo "$INFO" | jq -r '.instance.publicIpAddress // ""')"
+  if [ "$STATE" = "running" ] && [ -z "$PUBLIC_IP" ] && { [ "$IP_TYPE" = "ipv6" ] || [[ "$BUNDLE" == *ipv6* ]]; }; then
+    echo "ERROR: Instance '${LIGHTSAIL_INSTANCE_NAME}' in ${AWS_REGION} is IPv6-only (bundle=${BUNDLE}, ipAddressType=${IP_TYPE}) and has no public IPv4."
+    echo "Delete it in https://lightsail.aws.amazon.com/ls/webapp/${AWS_REGION}/instances and re-run to auto-create a dual-stack IPv4 instance."
+    exit 1
+  fi
   if [ "$STATE" = "running" ] && [ -n "$PUBLIC_IP" ]; then
-    echo "Instance is running at ${PUBLIC_IP}."
+    echo "Instance is running at ${PUBLIC_IP} (bundle=${BUNDLE}, ipAddressType=${IP_TYPE})."
     break
   fi
-  echo "Waiting for instance state (current=${STATE})..."
+  echo "Waiting for instance state (current=${STATE}, bundle=${BUNDLE})..."
   sleep 5
 done
 if [ -z "$PUBLIC_IP" ]; then
