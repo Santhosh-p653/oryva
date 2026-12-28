@@ -10,15 +10,40 @@ import { SettingsForm } from "./SettingsForm";
 import { TranslatePanel } from "./TranslatePanel";
 
 vi.mock("next/link", () => ({
-  default: ({ href, children }: { href: string; children: React.ReactNode }) => <a href={href}>{children}</a>,
+  default: ({ href, children }: { href: string; children: React.ReactNode }) => (
+    <a href={href}>{children}</a>
+  ),
+}));
+
+// Mock Next.js App Router for Vitest/JSDOM.
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({
+    push: vi.fn(),
+    replace: vi.fn(),
+    refresh: vi.fn(),
+    back: vi.fn(),
+    forward: vi.fn(),
+    prefetch: vi.fn(),
+  }),
+  usePathname: () => "/settings",
+  useSearchParams: () => new URLSearchParams(),
 }));
 
 const fetchMock = vi.fn();
+
 const json = (body: unknown, status = 200) =>
-  Promise.resolve(new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } }));
+  Promise.resolve(
+    new Response(JSON.stringify(body), {
+      status,
+      headers: { "Content-Type": "application/json" },
+    }),
+  );
 
 async function expectNoAxeViolations(container: HTMLElement) {
-  const result = await axe.run(container, { rules: { region: { enabled: false } } });
+  const result = await axe.run(container, {
+    rules: { region: { enabled: false } },
+  });
+
   expect(result.violations.map((v) => v.id)).toEqual([]);
 }
 
@@ -26,6 +51,7 @@ beforeEach(() => {
   fetchMock.mockReset();
   vi.stubGlobal("fetch", fetchMock);
 });
+
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
@@ -33,11 +59,28 @@ afterEach(() => {
 
 describe("SettingsForm support language", () => {
   it("has a labelled support-language picker that explains assisted readings", async () => {
-    const { container } = render(<SettingsForm initial={{ ...DEFAULT_SETTINGS, support_language: "ta" }} />);
-    const select = screen.getByLabelText("Support language (for translations)") as HTMLSelectElement;
+    const { container } = render(
+      <SettingsForm
+        initial={{
+          ...DEFAULT_SETTINGS,
+          support_language: "ta",
+        }}
+      />,
+    );
+
+    const select = screen.getByLabelText(
+      "Support language (for translations)",
+    ) as HTMLSelectElement;
+
     expect(select.value).toBe("ta");
     expect(select.options).toHaveLength(11);
-    expect(screen.getByText(/marked assisted and does not count toward your baseline/)).toBeTruthy();
+
+    expect(
+      screen.getByText(
+        /marked assisted and does not count toward your baseline/,
+      ),
+    ).toBeTruthy();
+
     await expectNoAxeViolations(container);
   });
 });
@@ -45,111 +88,298 @@ describe("SettingsForm support language", () => {
 describe("TranslatePanel", () => {
   it("asks for a selection first, then shows the translation with its lang and the assisted notice", async () => {
     const onAssisted = vi.fn();
+
     render(<TranslatePanel sessionId="s1" onAssisted={onAssisted} />);
-    vi.spyOn(window, "getSelection").mockReturnValue({ toString: () => "" } as Selection);
-    fireEvent.click(screen.getByRole("button", { name: "Translate selected sentence" }));
-    expect(await screen.findByText("Select a sentence in the passage first.")).toBeTruthy();
+
+    vi.spyOn(window, "getSelection").mockReturnValue({
+      toString: () => "",
+    } as Selection);
+
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Translate selected sentence",
+      }),
+    );
+
+    expect(
+      await screen.findByText("Select a sentence in the passage first."),
+    ).toBeTruthy();
+
     expect(fetchMock).not.toHaveBeenCalled();
 
-    vi.spyOn(window, "getSelection").mockReturnValue({ toString: () => "A Lion lay asleep." } as Selection);
+    vi.spyOn(window, "getSelection").mockReturnValue({
+      toString: () => "A Lion lay asleep.",
+    } as Selection);
+
     fetchMock.mockReturnValueOnce(
-      json({ text: "एक शेर सो रहा था।", source_language: "en", target_language: "hi", model: "mayura:v1", assisted: true }),
+      json({
+        text: "एक शेर सो रहा था।",
+        source_language: "en",
+        target_language: "hi",
+        model: "mayura:v1",
+        assisted: true,
+      }),
     );
-    fireEvent.click(screen.getByRole("button", { name: "Translate selected sentence" }));
+
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Translate selected sentence",
+      }),
+    );
+
     const out = await screen.findByText("एक शेर सो रहा था।");
+
     expect(out.getAttribute("lang")).toBe("hi");
-    expect(fetchMock.mock.calls[0][0]).toBe("/api/reading-sessions/s1/translate");
-    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ text: "A Lion lay asleep." });
+
+    expect(fetchMock.mock.calls[0][0]).toBe(
+      "/api/reading-sessions/s1/translate",
+    );
+
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({
+      text: "A Lion lay asleep.",
+    });
+
     expect(onAssisted).toHaveBeenCalled();
   });
 });
 
 describe("ListenControl", () => {
-  const originalPlay = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, "play");
-  const originalPause = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, "pause");
+  const originalPlay = Object.getOwnPropertyDescriptor(
+    HTMLMediaElement.prototype,
+    "play",
+  );
+
+  const originalPause = Object.getOwnPropertyDescriptor(
+    HTMLMediaElement.prototype,
+    "pause",
+  );
+
   let play: ReturnType<typeof vi.fn<() => Promise<void>>>;
   let pause: ReturnType<typeof vi.fn<() => void>>;
 
   beforeEach(() => {
     play = vi.fn<() => Promise<void>>().mockResolvedValue(undefined);
     pause = vi.fn<() => void>();
-    Object.defineProperty(HTMLMediaElement.prototype, "play", { configurable: true, writable: true, value: play });
-    Object.defineProperty(HTMLMediaElement.prototype, "pause", { configurable: true, writable: true, value: pause });
+
+    Object.defineProperty(HTMLMediaElement.prototype, "play", {
+      configurable: true,
+      writable: true,
+      value: play,
+    });
+
+    Object.defineProperty(HTMLMediaElement.prototype, "pause", {
+      configurable: true,
+      writable: true,
+      value: pause,
+    });
   });
 
   afterEach(() => {
     cleanup();
-    if (originalPlay) Object.defineProperty(HTMLMediaElement.prototype, "play", originalPlay);
-    if (originalPause) Object.defineProperty(HTMLMediaElement.prototype, "pause", originalPause);
+
+    if (originalPlay) {
+      Object.defineProperty(
+        HTMLMediaElement.prototype,
+        "play",
+        originalPlay,
+      );
+    }
+
+    if (originalPause) {
+      Object.defineProperty(
+        HTMLMediaElement.prototype,
+        "pause",
+        originalPause,
+      );
+    }
+
     vi.restoreAllMocks();
   });
 
   it("loads audio once, exposes a labelled pace slider from 0.5 to 2 and has no axe violations", async () => {
-    const load = vi.fn().mockResolvedValue({ audio_key: "a".repeat(64), chunks: 2 });
-    const { container } = render(<ListenControl label="Listen to this passage" load={load} />);
-    const pace = screen.getByLabelText(/Listening pace/) as HTMLInputElement;
+    const load = vi.fn().mockResolvedValue({
+      audio_key: "a".repeat(64),
+      chunks: 2,
+    });
+
+    const { container } = render(
+      <ListenControl label="Listen to this passage" load={load} />,
+    );
+
+    const pace = screen.getByLabelText(
+      /Listening pace/,
+    ) as HTMLInputElement;
+
     expect([pace.min, pace.max]).toEqual(["0.5", "2"]);
-    fireEvent.change(pace, { target: { value: "1.5" } });
-    fireEvent.click(screen.getByRole("button", { name: "Listen to this passage" }));
+
+    fireEvent.change(pace, {
+      target: { value: "1.5" },
+    });
+
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Listen to this passage",
+      }),
+    );
+
     await screen.findByRole("button", { name: "Pause" });
+
     const audio = container.querySelector("audio")!;
-    expect(audio.getAttribute("src")).toBe(`/api/audio/${"a".repeat(64)}/0`);
-    await waitFor(() => expect(audio.playbackRate).toBe(1.5));
+
+    expect(audio.getAttribute("src")).toBe(
+      `/api/audio/${"a".repeat(64)}/0`,
+    );
+
+    await waitFor(() => {
+      expect(audio.playbackRate).toBe(1.5);
+    });
+
     fireEvent.click(screen.getByRole("button", { name: "Pause" }));
-    fireEvent.click(screen.getByRole("button", { name: "Listen to this passage" }));
+
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Listen to this passage",
+      }),
+    );
+
     expect(load).toHaveBeenCalledTimes(1);
-    await waitFor(() => expect(play).toHaveBeenCalled());
+
+    await waitFor(() => {
+      expect(play).toHaveBeenCalled();
+    });
+
     await expectNoAxeViolations(container);
   });
 
   it("plays once after the first click, and not again after Pause until Listen is pressed", async () => {
-    const load = vi.fn().mockResolvedValue({ audio_key: "a".repeat(64), chunks: 2 });
-    render(<ListenControl label="Listen to this passage" load={load} />);
+    const load = vi.fn().mockResolvedValue({
+      audio_key: "a".repeat(64),
+      chunks: 2,
+    });
 
-    fireEvent.click(screen.getByRole("button", { name: "Listen to this passage" }));
+    render(
+      <ListenControl label="Listen to this passage" load={load} />,
+    );
+
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Listen to this passage",
+      }),
+    );
+
     await screen.findByRole("button", { name: "Pause" });
-    await waitFor(() => expect(play).toHaveBeenCalledTimes(1));
+
+    await waitFor(() => {
+      expect(play).toHaveBeenCalledTimes(1);
+    });
 
     fireEvent.click(screen.getByRole("button", { name: "Pause" }));
-    await screen.findByRole("button", { name: "Listen to this passage" });
-    // Give any queued frame or microtask the chance to run; none may start playback.
+
+    await screen.findByRole("button", {
+      name: "Listen to this passage",
+    });
+
     await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+
     expect(play).toHaveBeenCalledTimes(1);
 
-    fireEvent.click(screen.getByRole("button", { name: "Listen to this passage" }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Listen to this passage",
+      }),
+    );
+
     await screen.findByRole("button", { name: "Pause" });
-    await waitFor(() => expect(play).toHaveBeenCalledTimes(2));
+
+    await waitFor(() => {
+      expect(play).toHaveBeenCalledTimes(2);
+    });
+
     expect(load).toHaveBeenCalledTimes(1);
   });
 
   it("goes back to the Listen button when the browser refuses to play", async () => {
     play.mockRejectedValue(new Error("NotAllowedError"));
-    const load = vi.fn().mockResolvedValue({ audio_key: "a".repeat(64), chunks: 1 });
-    render(<ListenControl label="Listen to this passage" load={load} />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Listen to this passage" }));
-    expect(await screen.findByText("Press Play to start the audio.")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Listen to this passage" })).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Pause" })).toBeNull();
+    const load = vi.fn().mockResolvedValue({
+      audio_key: "a".repeat(64),
+      chunks: 1,
+    });
+
+    render(
+      <ListenControl label="Listen to this passage" load={load} />,
+    );
+
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Listen to this passage",
+      }),
+    );
+
+    expect(
+      await screen.findByText("Press Play to start the audio."),
+    ).toBeTruthy();
+
+    expect(
+      screen.getByRole("button", {
+        name: "Listen to this passage",
+      }),
+    ).toBeTruthy();
+
+    expect(
+      screen.queryByRole("button", { name: "Pause" }),
+    ).toBeNull();
   });
 
   it("plays the next chunk when one ends, and reports Finished after the last", async () => {
-    const load = vi.fn().mockResolvedValue({ audio_key: "a".repeat(64), chunks: 2 });
-    const { container } = render(<ListenControl label="Listen to this passage" load={load} />);
+    const load = vi.fn().mockResolvedValue({
+      audio_key: "a".repeat(64),
+      chunks: 2,
+    });
 
-    fireEvent.click(screen.getByRole("button", { name: "Listen to this passage" }));
+    const { container } = render(
+      <ListenControl label="Listen to this passage" load={load} />,
+    );
+
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Listen to this passage",
+      }),
+    );
+
     await screen.findByRole("button", { name: "Pause" });
+
     const audio = container.querySelector("audio")!;
-    expect(audio.getAttribute("src")).toBe(`/api/audio/${"a".repeat(64)}/0`);
-    await waitFor(() => expect(play).toHaveBeenCalledTimes(1));
+
+    expect(audio.getAttribute("src")).toBe(
+      `/api/audio/${"a".repeat(64)}/0`,
+    );
+
+    await waitFor(() => {
+      expect(play).toHaveBeenCalledTimes(1);
+    });
 
     fireEvent.ended(audio);
-    await waitFor(() => expect(audio.getAttribute("src")).toBe(`/api/audio/${"a".repeat(64)}/1`));
-    await waitFor(() => expect(play).toHaveBeenCalledTimes(2));
+
+    await waitFor(() => {
+      expect(audio.getAttribute("src")).toBe(
+        `/api/audio/${"a".repeat(64)}/1`,
+      );
+    });
+
+    await waitFor(() => {
+      expect(play).toHaveBeenCalledTimes(2);
+    });
 
     fireEvent.ended(audio);
+
     expect(await screen.findByText("Finished")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Listen to this passage" })).toBeTruthy();
+
+    expect(
+      screen.getByRole("button", {
+        name: "Listen to this passage",
+      }),
+    ).toBeTruthy();
   });
 });
 
@@ -167,9 +397,19 @@ describe("GeneratedQuestions", () => {
         },
       ]),
     );
-    const { container } = render(<GeneratedQuestions passageId="p1" language="en" />);
-    expect(await screen.findByText(/model glm5.3-flash/)).toBeTruthy();
-    expect(screen.getByText(/not part of your score/)).toBeTruthy();
+
+    const { container } = render(
+      <GeneratedQuestions passageId="p1" language="en" />,
+    );
+
+    expect(
+      await screen.findByText(/model glm5.3-flash/),
+    ).toBeTruthy();
+
+    expect(
+      screen.getByText(/not part of your score/),
+    ).toBeTruthy();
+
     await expectNoAxeViolations(container);
   });
 });
@@ -200,7 +440,10 @@ describe("QuizResultCard assisted", () => {
         onAgain={() => undefined}
       />,
     );
-    expect(screen.getByTestId("result-assisted").textContent).toMatch(/not compared with or used for your baseline/);
+
+    expect(
+      screen.getByTestId("result-assisted").textContent,
+    ).toMatch(/not compared with or used for your baseline/);
   });
 });
 
