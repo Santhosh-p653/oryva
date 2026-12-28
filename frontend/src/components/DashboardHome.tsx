@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, BookOpen, Clock, Gauge, History, Target } from "lucide-react";
+import { ArrowRight, BookOpen, Clock, Gauge, History, Target, TrendingUp } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { api, type Baseline, type ReadingResult, type User } from "@/lib/api";
@@ -57,6 +57,68 @@ function NextStepCard({ settings, baselines, history }: { settings: Settings; ba
         <span>Choose a passage</span>
         <ArrowRight size={20} strokeWidth={1.75} aria-hidden="true" />
       </Link>
+    </section>
+  );
+}
+
+function ProgressChart({ history }: { history: ReadingResult[] }) {
+  const points = [...history]
+    .filter((r): r is ReadingResult & { wpm: number; finished_at: string } => r.wpm !== null && r.finished_at !== null)
+    .sort((a, b) => new Date(a.finished_at).getTime() - new Date(b.finished_at).getTime())
+    .slice(-12);
+
+  if (points.length < 2) return null;
+
+  const width = 560;
+  const height = 160;
+  const padX = 28;
+  const padY = 20;
+  const values = points.map((p) => Math.min(p.wpm, 1000));
+  const minVal = Math.max(0, Math.floor((Math.min(...values) - 20) / 10) * 10);
+  const maxVal = Math.max(minVal + 50, Math.ceil((Math.max(...values) + 20) / 10) * 10);
+  const spanX = width - padX * 2;
+  const spanY = height - padY * 2;
+  const coords = points.map((p, i) => {
+    const x = padX + (points.length === 1 ? spanX / 2 : (i / (points.length - 1)) * spanX);
+    const clamped = Math.min(p.wpm, 1000);
+    const y = padY + spanY - ((clamped - minVal) / (maxVal - minVal)) * spanY;
+    return { x, y, raw: Math.round(p.wpm), label: formatDate(p.finished_at), title: p.passage_title };
+  });
+  const polyline = coords.map((c) => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(" ");
+  const hasCapped = points.some((p) => p.wpm > 1000);
+
+  return (
+    <section aria-labelledby="trend-title" className="card dash-section">
+      <h2 id="trend-title">
+        <TrendingUp size={24} strokeWidth={1.75} aria-hidden="true" /> Reading speed trend
+      </h2>
+      <p className="hint">
+        Last {points.length} finished readings (WPM). Range: {Math.round(Math.min(...points.map((p) => p.wpm)))}–
+        {Math.round(Math.max(...points.map((p) => p.wpm)))} WPM
+        {hasCapped ? " (chart scale capped at 1,000 WPM so outliers stay readable)." : "."}
+      </p>
+      <svg
+        role="img"
+        aria-label={`Line chart of your last ${points.length} readings from ${coords[0].raw} WPM to ${coords[coords.length - 1].raw} WPM`}
+        viewBox={`0 0 ${width} ${height}`}
+        style={{ width: "100%", height: "auto", maxHeight: "190px", display: "block" }}
+      >
+        <line x1={padX} y1={padY} x2={width - padX} y2={padY} stroke="currentColor" strokeOpacity={0.12} />
+        <line x1={padX} y1={padY + spanY / 2} x2={width - padX} y2={padY + spanY / 2} stroke="currentColor" strokeOpacity={0.12} />
+        <line x1={padX} y1={padY + spanY} x2={width - padX} y2={padY + spanY} stroke="currentColor" strokeOpacity={0.2} />
+        <polyline fill="none" stroke="var(--accent, #4F46E5)" strokeWidth={2.5} points={polyline} />
+        {coords.map((c, i) => (
+          <circle key={i} cx={c.x} cy={c.y} r={4} fill="var(--accent, #4F46E5)">
+            <title>{`${c.title} (${c.label}): ${c.raw} WPM`}</title>
+          </circle>
+        ))}
+        <text x={padX} y={padY - 6} fontSize="11" fill="currentColor" opacity={0.7}>
+          {maxVal} WPM
+        </text>
+        <text x={padX} y={height - 4} fontSize="11" fill="currentColor" opacity={0.7}>
+          {minVal} WPM
+        </text>
+      </svg>
     </section>
   );
 }
@@ -137,6 +199,7 @@ export function DashboardHome({ user, settings }: { user: User; settings: Settin
       {data.phase === "ready" ? (
         <>
           <NextStepCard settings={settings} baselines={data.baselines} history={data.history} />
+          <ProgressChart history={data.history} />
           <div className="dash-grid">
             <RecentSessions history={data.history} />
             <BaselineSummary initial={data.baselines} history={data.history} />

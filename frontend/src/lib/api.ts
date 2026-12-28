@@ -129,6 +129,8 @@ export const api = {
   login: (email: string, password: string) =>
     request<User>("/api/auth/login", { method: "POST", body: JSON.stringify({ email, password }) }),
   logout: () => request<void>("/api/auth/logout", { method: "POST" }),
+  deleteAccount: (password: string) =>
+    request<void>("/api/auth/me", { method: "DELETE", body: JSON.stringify({ password }) }),
   me: () => request<User>("/api/auth/me"),
   getSettings: () => request<Settings>("/api/settings"),
   saveSettings: (s: Settings) => request<Settings>("/api/settings", { method: "PUT", body: JSON.stringify(s) }),

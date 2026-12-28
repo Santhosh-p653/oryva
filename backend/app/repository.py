@@ -8,7 +8,19 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from .models import AuthSession, User, UserSettings, utcnow
+from .models import (
+    AIUsage,
+    ActivityAttempt,
+    AuthSession,
+    Baseline,
+    ListeningSession,
+    OralReading,
+    QuizAttempt,
+    ReadingSession,
+    User,
+    UserSettings,
+    utcnow,
+)
 from .security import token_digest
 
 
@@ -34,6 +46,28 @@ def create_user(db: Session, email: str, password_hash: str) -> User:
         db.rollback()
         raise EmailTakenError from exc
     return user
+
+
+def delete_user(db: Session, user_id: str) -> bool:
+    """Delete a user and all user-owned rows explicitly (works even when SQLite FK cascades are off)."""
+    user = db.get(User, user_id)
+    if user is None:
+        return False
+    for model in (
+        AIUsage,
+        OralReading,
+        ListeningSession,
+        ActivityAttempt,
+        QuizAttempt,
+        Baseline,
+        ReadingSession,
+        AuthSession,
+        UserSettings,
+    ):
+        db.execute(delete(model).where(model.user_id == user_id))
+    db.execute(delete(User).where(User.id == user_id))
+    db.commit()
+    return True
 
 
 def get_settings(db: Session, user_id: str) -> UserSettings | None:

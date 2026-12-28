@@ -123,9 +123,9 @@ export default function PrivacyPage() {
               defaults.
             </li>
             <li>
-              <strong>Account and history:</strong> there is no button to delete your account or reading history in the
-              app yet. Deleting an account in the database also deletes its settings, sessions, readings, quiz results,
-              baselines and activity answers. Until the button exists, ask the person who runs this ORYVA server.
+              <strong>Account and history:</strong> open <strong>Settings → Delete account</strong>, enter your current
+              password, and confirm. Deleting your account permanently deletes your settings, sessions, readings, quiz
+              results, baselines, activity answers, listening sessions, oral readings, and AI usage records.
             </li>
           </ul>
         </section>

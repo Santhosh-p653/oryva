@@ -145,12 +145,13 @@ describe("SamvaadVoiceAssistant", () => {
     await waitFor(() => expect(sdkMocks.stop).toHaveBeenCalledTimes(1));
   });
 
-  it("shows an honest configuration error when the server reports unconfigured", async () => {
+  it("shows a friendly message without leaking env var names when the server reports unconfigured", async () => {
     fetchMock.mockReturnValueOnce(
       json({ configured: false, org_id: "", workspace_id: "", app_id: "", user_identifier: "user-1" }),
     );
     render(<SamvaadVoiceAssistant />);
-    expect(await screen.findByRole("alert")).toBeTruthy();
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).not.toMatch(/SARVAM_API_KEY|SARVAM_ORG_ID|SARVAM_WORKSPACE_ID|SARVAM_APP_ID/);
     expect((screen.getByRole("button", { name: "Start voice conversation" }) as HTMLButtonElement).disabled).toBe(true);
   });
 });

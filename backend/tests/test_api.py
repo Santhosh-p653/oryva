@@ -227,3 +227,16 @@ def test_cors_allows_only_configured_origin(client):
     )
     assert "access-control-allow-origin" not in r.headers
     assert ORIGIN
+
+
+def test_delete_account_requires_password_and_removes_user(client):
+    assert client.request("DELETE", "/api/auth/me", json={"password": PASSWORD}).status_code == 401
+    register(client, "bye@example.com")
+    bad = client.request("DELETE", "/api/auth/me", json={"password": "wrong-password"})
+    assert bad.status_code == 401
+    assert client.get("/api/auth/me").status_code == 200
+
+    ok = client.request("DELETE", "/api/auth/me", json={"password": PASSWORD})
+    assert ok.status_code == 204
+    assert client.get("/api/auth/me").status_code == 401
+    assert client.post("/api/auth/login", json={"email": "bye@example.com", "password": PASSWORD}).status_code == 401

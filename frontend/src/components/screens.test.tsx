@@ -109,6 +109,12 @@ describe("AuthForm", () => {
     expect(sessionStorage.length).toBe(0);
   });
 
+  it("shows honest reset guidance when clicking Forgot password? on login", () => {
+    render(<AuthForm mode="login" />);
+    fireEvent.click(screen.getByRole("button", { name: "Forgot password?" }));
+    expect(screen.getByText(/email password reset is not enabled/i)).toBeTruthy();
+  });
+
   it.each(["login", "register"] as const)("has no axe violations (%s)", async (mode) => {
     const { container } = render(<AuthForm mode={mode} />);
     await expectNoAxeViolations(container);
@@ -222,6 +228,17 @@ describe("SettingsForm", () => {
     render(<SettingsForm initial={DEFAULT_SETTINGS} />);
     fireEvent.click(screen.getByRole("button", { name: "Save settings" }));
     expect(await screen.findByText(/less than or equal to 1500/)).toBeTruthy();
+  });
+
+  it("deletes the account after entering the current password", async () => {
+    fetchMock.mockResolvedValueOnce(new Response(null, { status: 204 }));
+    render(<SettingsForm initial={DEFAULT_SETTINGS} />);
+    fireEvent.click(screen.getByRole("button", { name: "Delete my account" }));
+    fireEvent.change(screen.getByLabelText("Current password"), { target: { value: "correct-horse-battery" } });
+    fireEvent.click(screen.getByRole("button", { name: "Confirm delete account" }));
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/"));
+    expect(fetchMock.mock.calls[0][0]).toBe("/api/auth/me");
+    expect(fetchMock.mock.calls[0][1].method).toBe("DELETE");
   });
 
   it("has no axe violations", async () => {

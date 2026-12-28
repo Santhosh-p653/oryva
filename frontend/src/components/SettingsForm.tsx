@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { api, ApiError } from "@/lib/api";
 import { LANGUAGES, languageLabel, RANGES, type Language, type Mode, type Settings } from "@/lib/settings";
@@ -7,9 +8,14 @@ import { TypographyControls } from "./TypographyControls";
 import { TypographyPreview } from "./TypographyPreview";
 
 export function SettingsForm({ initial, onSaved }: { initial: Settings; onSaved?: (s: Settings) => void }) {
+  const router = useRouter();
   const [value, setValue] = useState<Settings>(initial);
   const [status, setStatus] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deletePassword, setDeletePassword] = useState("");
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState(false);
   const patch = (p: Partial<Settings>) => setValue((v) => ({ ...v, ...p }));
 
   async function run(action: () => Promise<Settings>, okText: string) {
@@ -107,6 +113,73 @@ export function SettingsForm({ initial, onSaved }: { initial: Settings; onSaved?
           </button>
         </div>
       </form>
+
+      <section aria-labelledby="delete-account-title" style={{ marginTop: "2rem" }}>
+        <h2 id="delete-account-title">Delete account</h2>
+        <p className="hint">
+          Permanently deletes your account, settings, sessions, reading history, quiz results, baselines, and activity
+          answers. This cannot be undone.
+        </p>
+        {!deleteOpen ? (
+          <button type="button" className="btn" onClick={() => setDeleteOpen(true)}>
+            Delete my account
+          </button>
+        ) : (
+          <form
+            aria-label="Confirm account deletion"
+            onSubmit={async (e) => {
+              e.preventDefault();
+              setDeleteError(null);
+              if (!deletePassword) {
+                setDeleteError("Enter your current password to delete your account.");
+                return;
+              }
+              setDeleting(true);
+              try {
+                await api.deleteAccount(deletePassword);
+                router.push("/");
+              } catch (err) {
+                setDeleteError(err instanceof ApiError ? err.message : "Could not delete your account. Try again.");
+              } finally {
+                setDeleting(false);
+              }
+            }}
+          >
+            {deleteError ? (
+              <p className="error banner" role="alert">
+                {deleteError}
+              </p>
+            ) : null}
+            <div className="field">
+              <label htmlFor="delete-account-password">Current password</label>
+              <input
+                id="delete-account-password"
+                type="password"
+                autoComplete="current-password"
+                value={deletePassword}
+                onChange={(e) => setDeletePassword(e.target.value)}
+              />
+            </div>
+            <div className="actions">
+              <button
+                type="button"
+                className="btn ghost"
+                disabled={deleting}
+                onClick={() => {
+                  setDeleteOpen(false);
+                  setDeletePassword("");
+                  setDeleteError(null);
+                }}
+              >
+                Cancel
+              </button>
+              <button type="submit" className="btn primary" disabled={deleting}>
+                {deleting ? "Deleting…" : "Confirm delete account"}
+              </button>
+            </div>
+          </form>
+        )}
+      </section>
     </main>
   );
 }

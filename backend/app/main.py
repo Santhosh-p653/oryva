@@ -26,6 +26,7 @@ from .schemas import (
     BaselineOut,
     CalibrationProgress,
     Credentials,
+    DeleteAccountIn,
     FinishReadingIn,
     Language,
     LoginRequest,
@@ -170,6 +171,20 @@ def create_app(
     @app.get("/api/auth/me", response_model=UserOut)
     def me(user: User = Depends(current_user)):
         return UserOut(id=user.id, email=user.email)
+
+    @app.delete("/api/auth/me", status_code=204)
+    def delete_account(
+        body: DeleteAccountIn,
+        response: Response,
+        user: User = Depends(current_user),
+        db: Session = Depends(get_db),
+    ):
+        if not verify_password(user.password_hash, body.password):
+            raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Incorrect password.")
+        repo.delete_user(db, user.id)
+        response.delete_cookie(COOKIE_NAME, path="/")
+        response.status_code = 204
+        return response
 
     @app.get("/api/settings", response_model=SettingsOut)
     def read_settings(user: User = Depends(current_user), db: Session = Depends(get_db)):

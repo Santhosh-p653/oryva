@@ -20,6 +20,7 @@ export function AuthForm({ mode, nextPath }: { mode: Mode; nextPath?: string }) 
   const copy = COPY[mode];
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showResetHelp, setShowResetHelp] = useState(false);
   const [errors, setErrors] = useState<{ email?: string | null; password?: string | null; form?: string | null }>({});
   const [busy, setBusy] = useState(false);
 
@@ -82,6 +83,24 @@ export function AuthForm({ mode, nextPath }: { mode: Mode; nextPath?: string }) 
           {busy ? "Please wait" : copy.action}
         </button>
       </form>
+      {mode === "login" ? (
+        <div style={{ marginTop: "0.75rem" }}>
+          <button
+            type="button"
+            className="btn ghost"
+            aria-expanded={showResetHelp}
+            onClick={() => setShowResetHelp((v) => !v)}
+          >
+            Forgot password?
+          </button>
+          {showResetHelp ? (
+            <p className="hint" role="note">
+              Automatic email password reset is not enabled on this server yet. Contact the person running this ORYVA
+              server to reset your account, or create a new account.
+            </p>
+          ) : null}
+        </div>
+      ) : null}
       <p className="muted">
         {copy.other} <Link href={copy.otherLink}>{copy.otherLabel}</Link>
       </p>

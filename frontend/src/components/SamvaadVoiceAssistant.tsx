@@ -59,13 +59,13 @@ function friendlyError(err: unknown): string {
     return "The microphone is currently in use by another application.";
   }
   if (err instanceof AuthenticationError) {
-    return "Voice agent authentication failed. Check SARVAM_API_KEY on the server.";
+    return "The voice assistant could not authenticate right now. Please try again later.";
   }
   if (err instanceof ForbiddenError) {
-    return "Access to this voice agent was denied. Check agent permissions and server configuration.";
+    return "Access to the voice assistant is currently unavailable. Please try again later.";
   }
   if (err instanceof NotFoundError) {
-    return "Voice agent not found. Check SARVAM_ORG_ID, SARVAM_WORKSPACE_ID, SARVAM_APP_ID, and that the agent has a committed version.";
+    return "The voice assistant is temporarily unavailable. Please try again later.";
   }
   if (err instanceof RateLimitError) {
     return `Voice agent is rate-limited. Try again in ${err.retryAfter ?? 60} seconds.`;
@@ -161,7 +161,7 @@ export function SamvaadVoiceAssistant({ context = "" }: Props) {
   const startSession = useCallback(async () => {
     setError(null);
     if (!config?.configured) {
-      setError("Voice agent is not configured on this server (check SARVAM_API_KEY and SARVAM_ORG_ID/WORKSPACE_ID/APP_ID).");
+      setError("The live voice assistant is not enabled on this server right now.");
       return;
     }
     if (!isSecureForMic()) {
@@ -354,8 +354,8 @@ export function SamvaadVoiceAssistant({ context = "" }: Props) {
       {configLoading ? <p className="muted">Checking voice agent configuration…</p> : null}
       {!configLoading && config && !config.configured ? (
         <p role="alert" className="error-text">
-          Voice agent is not configured on this server. Set SARVAM_API_KEY, SARVAM_ORG_ID, SARVAM_WORKSPACE_ID, and
-          SARVAM_APP_ID in your server environment.
+          The live voice assistant is not enabled on this server yet. You can still use the reading, quiz, and study
+          tools.
         </p>
       ) : null}
       {error ? (

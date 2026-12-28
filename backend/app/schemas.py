@@ -50,6 +50,12 @@ class UserOut(BaseModel):
     email: str
 
 
+class DeleteAccountIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    password: str = Field(min_length=1, max_length=MAX_PASSWORD)
+
+
 class SettingsIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
 

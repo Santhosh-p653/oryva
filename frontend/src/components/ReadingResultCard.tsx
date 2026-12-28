@@ -43,6 +43,12 @@ export function ReadingResultCard({ result, onAgain }: { result: ReadingResult; 
       ) : (
         <p className="hint">Measured from the words shown and the time they were on screen.</p>
       )}
+      {result.wpm !== null && result.wpm > 1000 ? (
+        <p className="badge" role="note" data-testid="reading-too-fast">
+          Unusually fast (over 1,000 WPM). It looks like this passage was finished very quickly — re-read at your
+          normal pace for an accurate measurement.
+        </p>
+      ) : null}
       {result.assisted ? (
         <p className="badge" data-testid="reading-assisted">
           Assisted reading: you used translation, so this result is not compared with or used for your baseline.
