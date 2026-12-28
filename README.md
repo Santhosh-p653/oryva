@@ -7,6 +7,7 @@
 **An open-source reading speed and comprehension trainer for English and 10 Indian languages—with Effective WPM, personal baselines, Document AI, transliteration, and real-time voice powered by [Sarvam AI](https://www.sarvam.ai/).**
 
 <p>
+  <a href="http://43.205.196.236:3000"><img alt="Live Demo" src="https://img.shields.io/badge/Live%20Demo-43.205.196.236%3A3000-4F46E5?style=for-the-badge"></a>
   <a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/License-Apache%202.0-4F46E5?style=for-the-badge"></a>
   <img alt="Release: v5" src="https://img.shields.io/badge/Release-v5-0F766E?style=for-the-badge">
   <img alt="Languages: 11" src="https://img.shields.io/badge/Languages-English%20%2B%2010%20Indic-4F46E5?style=for-the-badge">
@@ -23,6 +24,7 @@
 </p>
 
 <p>
+  <a href="http://43.205.196.236:3000"><strong>Live App</strong></a> ·
   <a href="https://github.com/Santhosh-p653/oryva/releases/tag/v5">Release v5</a> ·
   <a href="#release-videos-v5">Demo Videos</a> ·
   <a href="#screenshots">Screenshots</a> ·
@@ -37,6 +39,8 @@
 ---
 
 Oryva helps readers train **reading speed without sacrificing comprehension**. Instead of celebrating raw words per minute from skimming, Oryva computes **Effective WPM** (`WPM × quiz accuracy`) and compares your sessions against your own **calibrated baseline per language**.
+
+> **Live Demo (AWS Lightsail, Mumbai):** **[http://43.205.196.236:3000](http://43.205.196.236:3000)** *(HTTP — switch to HTTPS with a domain + TLS proxy for production)*
 
 With **`v5`**, Oryva includes **stateless Document AI parsing**, **Indic script transliteration**, the official **Sarvam Voice Agents (Samvaad)** real-time assistant, a stateless **Sarvam Content Studio (Dubbing API)** web module across 12 languages, **~80-second English & Tamil Bulbul-narrated release videos**, automated **per-module screenshots**, **Fast/Full CI**, and **AWS Lightsail auto-provisioning deploy**—all keeping `SARVAM_API_KEY` strictly on the server.
 

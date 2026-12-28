@@ -1,6 +1,6 @@
 # Deployment
 
-Status (2026-12-27): workflows and Dockerfiles are written but have not run. Nothing here was built or tested locally. The first GitHub run is the first test.
+Status (2026-12-28): **Live on AWS Lightsail (`ap-south-1` Mumbai)** at **[http://43.205.196.236:3000](http://43.205.196.236:3000)** (`HTTP 200 OK` verified on `/`, `/library`, `/login`, `/robots.txt`, and `/sitemap.xml`). GitHub Variable `ORYVA_SITE_URL` is set to `http://43.205.196.236:3000` so Docker builds bake the live origin into canonical links, Open Graph, JSON-LD, `robots.txt`, and `sitemap.xml`.
 
 ## What the workflows do
 
