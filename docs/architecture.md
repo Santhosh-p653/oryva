@@ -71,17 +71,16 @@ flowchart LR
     tts & tr & tlit & docai & stt & dub & sam & dict & chat & prism -.-> X[(Sarvam AI)]
 ```
 
-## CI/CD, video & Lightsail release pipeline (v5)
+## CI/CD, video & Lightsail release pipeline (v6)
 
 ```mermaid
 flowchart LR
     PR([PR / branch push]) --> FCI["fast-ci.yml<br/>(affected tests only)"]
-    TAG([v* tag push]) --> FULL["full-ci.yml → ci.yml<br/>(full backend + frontend suite)"]
-    FULL --> DOC["docker.yml<br/>(GHCR backend + frontend)"]
-    FULL --> VID["release-video.yml<br/>(~80s 1080p + Bulbul EN/TA)"]
-    DOC --> DEP["lightsail-deploy.yml<br/>(deploy_lightsail.sh)"]
-    VID --> DEP
-    TAG --> SHOTS["screenshots.yml<br/>(10 PNGs → docs/screenshots/)"]
+    MAIN([master push]) --> DOC["docker.yml<br/>(full CI → GHCR backend + frontend)"]
+    MANUAL([workflow_dispatch]) --> FULL["full-ci.yml → ci.yml<br/>(full backend + frontend suite)"]
+    MANUAL --> VID["release-video.yml<br/>(~80s 1080p + Bulbul EN/TA)"]
+    TAG([v* tag push]) --> SHOTS["screenshots.yml<br/>(10 PNGs → docs/screenshots/)"]
+    DOC --> LS["AWS Lightsail (Mumbai)<br/>http://43.205.196.236:3000"]
 ```
 
 Planned (not yet implemented under `backend/app/modules/`): `cognitive_training` / guided pace (Phase 6), `analytics` and `personalization` (Phase 7), and optional RAG/knowledge-base retrieval.

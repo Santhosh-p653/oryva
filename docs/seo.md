@@ -1,6 +1,6 @@
 # SEO and public pages
 
-> Pre-launch, checked locally. English only on the public pages; the app itself keeps all 11 languages.
+> Live deployment verified at **[http://43.205.196.236:3000](http://43.205.196.236:3000)** (2026-12-28). English only on the public pages; the app itself keeps all 11 languages.
 
 ## URL map
 
@@ -20,15 +20,18 @@ Library tags: **length** (short under 200 words, medium 200 to 399, long 400 or 
 
 Every route below exports `robots: { index: false, follow: false }` from its `layout.tsx` (or page, for login and register), via `privatePageMetadata` in `src/lib/seo.ts`:
 
-`/dashboard`, `/read` (and `/read/[id]`), `/calibrate`, `/activities/[sessionId]`, `/settings`, `/onboarding`, `/login`, `/register`.
+`/dashboard`, `/read` (and `/read/[id]`), `/calibrate`, `/activities/[sessionId]`, `/tools/scan`, `/settings`, `/onboarding`, `/login`, `/register`.
 
-`robots.txt` (`src/app/robots.ts`) allows `/`, `/library`, `/privacy` and disallows the six app routes and `/api/`. `/login` and `/register` are not disallowed, so crawlers can read their `noindex`. `sitemap.xml` (`src/app/sitemap.ts`) lists the three public URLs only.
+`robots.txt` (`src/app/robots.ts`) allows `/`, `/library`, `/privacy` and disallows `/dashboard`, `/read`, `/calibrate`, `/activities`, `/tools`, `/settings`, `/onboarding`, and `/api/`. `/login` and `/register` are not disallowed, so crawlers can read their `noindex`. `sitemap.xml` (`src/app/sitemap.ts`) lists the three public URLs only.
 
 `middleware.ts` sends a visitor without the session cookie from an app route to `/login?next=<path>`. It only checks that the cookie exists; the backend checks the session on every API call.
 
 ## Metadata
 
-- `metadataBase` comes from `NEXT_PUBLIC_SITE_URL` (see `.env.example`; default `http://localhost:3000`). It is read at build time. In GitHub Actions the image build passes the repository variable `ORYVA_SITE_URL`.
+- `metadataBase` comes from `NEXT_PUBLIC_SITE_URL` (see `.env.example`; default `http://localhost:3000`). It is read at build time. In GitHub Actions the image build passes the repository variable `ORYVA_SITE_URL` (currently set to **`http://43.205.196.236:3000`**).
+- Live SEO verified (2026-12-28):
+  - `http://43.205.196.236:3000/robots.txt` → `HTTP 200`, `Sitemap: http://43.205.196.236:3000/sitemap.xml`
+  - `http://43.205.196.236:3000/sitemap.xml` → `HTTP 200`, lists `/`, `/library`, and `/privacy` under `http://43.205.196.236:3000/`
 - Title template `%s · ORYVA`; the home page uses an absolute title.
 - Each public page has its own title, description, canonical URL, Open Graph and Twitter tags.
 - Share image: `src/app/opengraph-image.tsx` (`next/og`, 1200 × 630). Icon: `src/app/icon.svg`.

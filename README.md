@@ -9,7 +9,7 @@
 <p>
   <a href="http://43.205.196.236:3000"><img alt="Live Demo" src="https://img.shields.io/badge/Live%20Demo-43.205.196.236%3A3000-4F46E5?style=for-the-badge"></a>
   <a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/License-Apache%202.0-4F46E5?style=for-the-badge"></a>
-  <img alt="Release: v5" src="https://img.shields.io/badge/Release-v5-0F766E?style=for-the-badge">
+  <img alt="Release: v6" src="https://img.shields.io/badge/Release-v6-0F766E?style=for-the-badge">
   <img alt="Languages: 11" src="https://img.shields.io/badge/Languages-English%20%2B%2010%20Indic-4F46E5?style=for-the-badge">
   <img alt="Sarvam AI: 11 Services" src="https://img.shields.io/badge/Sarvam%20AI-11%20Services-0F766E?style=for-the-badge">
 </p>
@@ -25,7 +25,7 @@
 
 <p>
   <a href="http://43.205.196.236:3000"><strong>Live App</strong></a> ·
-  <a href="https://github.com/Santhosh-p653/oryva/releases/tag/v5">Release v5</a> ·
+  <a href="https://github.com/Santhosh-p653/oryva/releases/tag/v6">Release v6</a> ·
   <a href="#release-videos-v5">Demo Videos</a> ·
   <a href="#screenshots">Screenshots</a> ·
   <a href="#index">Index</a> ·
@@ -243,8 +243,9 @@ python eval/run_eval.py                  # offline question-quality checks
 GitHub Actions automates:
 - **Fast CI** (`.github/workflows/fast-ci.yml`): runs only affected backend `pytest` files and frontend `vitest --changed` tests on PRs/branch pushes.
 - **Full CI** (`.github/workflows/full-ci.yml` → `ci.yml`): runs the complete offline test suites, migrations, typecheck, and build.
-- **Release & Deploy (Lightsail)** (`.github/workflows/lightsail-deploy.yml`): on `v*` tags, runs `full-ci` → `docker.yml` + `release-video.yml` (~80s EN+TA narrated 1080p MP4s) → `scripts/deploy_lightsail.sh` (auto-provisions AWS Lightsail and publishes the live URL once `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` are added to GitHub Secrets).
+- **Release Video** (`.github/workflows/release-video.yml`): manual dispatch (`workflow_dispatch`) to record ~80s EN+TA narrated 1080p MP4s.
 - **Capture Screenshots** (`.github/workflows/screenshots.yml`): captures all 10 module screenshots into [`docs/screenshots/`](docs/screenshots/README.md).
+- **Live Hosting (AWS Lightsail, Mumbai):** running manually via Docker Compose at **[http://43.205.196.236:3000](http://43.205.196.236:3000)** (`lightsail-deploy.yml` removed in `v6` so tag pushes do not interfere with the live instance).
 
 See **[docs/deployment.md](docs/deployment.md)** and **[docs/release-video.md](docs/release-video.md)** for full setup details.
 
@@ -273,7 +274,8 @@ See **[docs/deployment.md](docs/deployment.md)** and **[docs/release-video.md](d
 | [Low-Level Design](docs/low-level-design.md) | Client interfaces, API contracts, and settled edge cases |
 | [Schema](docs/schema.md) | Database tables (implemented and planned) |
 | [Implementation Plan](docs/implementation-plan.md) | Phase checklists and open items |
-| [Deployment](docs/deployment.md) | CI, GHCR Docker images, and Compose guide |
+| [Deployment](docs/deployment.md) | Live Lightsail URL (`http://43.205.196.236:3000`), CI, GHCR Docker images, and Compose guide |
+| [SEO](docs/seo.md) | Public routes, `noindex` rules, `robots.txt`, `sitemap.xml`, JSON-LD, and live URL verification |
 | [ADRs](docs/adr/context.md) | Architecture Decision Records (`001`–`008`) |
 | [Setup](SETUP.md) · [Agent Rules](AGENTS.md) | Local install commands and coding-agent guidelines |
 
