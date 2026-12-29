@@ -24,6 +24,7 @@ describe("metadata", () => {
     const root = rootMetadata(BASE);
     expect(root.metadataBase?.toString()).toBe("https://oryva.example/");
     expect(root.title).toEqual({ default: "ORYVA: reading speed and comprehension practice", template: "%s · ORYVA" });
+    expect(root.verification).toEqual({ google: "GuKPTRsDJPRUIV2JJxyTN_t5JxAiPAlGEkN7QZNrlN4" });
   });
 
   it("gives each public page its own title, description and canonical URL", () => {

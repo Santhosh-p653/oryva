@@ -111,17 +111,19 @@ export default function PrivacyPage() {
           </p>
           <p>
             Dashboard trend lines, outlier flags, and pace tips are computed locally inside ORYVA&apos;s backend using
-            lightweight statistical models (EMA and linear regression) — no external analytics or tracking services are
-            used.
+            lightweight statistical models (EMA and linear regression) without sending reading text or scores to any
+            external analytics service.
           </p>
         </section>
 
         <section aria-labelledby="cookies-policy-title">
           <h2 id="cookies-policy-title">Cookies and tracking</h2>
           <p>
-            ORYVA sets one cookie, <code>oryva_session</code>, when you sign in. It is HttpOnly (scripts cannot read it),
-            SameSite=Lax, and lasts 14 days unless the server is set up differently. ORYVA has no analytics, advertising
-            or third-party trackers.
+            ORYVA sets one first-party cookie, <code>oryva_session</code>, when you sign in. It is HttpOnly (scripts
+            cannot read it), SameSite=Lax, and lasts 14 days unless the server is set up differently. ORYVA also uses{" "}
+            <strong>Google Analytics 4</strong> (<code>G-6LYW7J7CSG</code>) for basic anonymous page-view and traffic
+            statistics; passage text, quiz answers, and Sarvam AI requests are never sent to Google. ORYVA carries no
+            advertising.
           </p>
         </section>
 

@@ -2,6 +2,8 @@
 
 export const SITE_NAME = "ORYVA";
 export const DEFAULT_SITE_URL = "http://localhost:3000";
+export const GA_MEASUREMENT_ID = "G-6LYW7J7CSG";
+export const GOOGLE_SITE_VERIFICATION = "GuKPTRsDJPRUIV2JJxyTN_t5JxAiPAlGEkN7QZNrlN4";
 
 /** Base URL for canonical links, Open Graph and the sitemap. Set NEXT_PUBLIC_SITE_URL in production. */
 export function siteUrl(raw: string | undefined = process.env.NEXT_PUBLIC_SITE_URL): URL {

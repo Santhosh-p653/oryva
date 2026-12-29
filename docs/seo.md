@@ -23,16 +23,18 @@ Every route below exports `robots: { index: false, follow: false }` from its `la
 
 `/dashboard`, `/read` (and `/read/[id]`), `/calibrate`, `/activities/[sessionId]`, `/tools/scan`, `/settings`, `/onboarding`, `/login`, `/register`.
 
-`robots.txt` (`src/app/robots.ts`) allows `/`, `/library`, `/privacy` and disallows `/dashboard`, `/read`, `/calibrate`, `/activities`, `/tools`, `/settings`, `/onboarding`, and `/api/`. `/login` and `/register` are not disallowed, so crawlers can read their `noindex`. `sitemap.xml` (`src/app/sitemap.ts`) lists the three public URLs only.
+`robots.txt` (`src/app/robots.ts`) allows `/`, `/library`, `/news`, and `/privacy` and disallows `/dashboard`, `/read`, `/calibrate`, `/activities`, `/tools`, `/settings`, `/onboarding`, and `/api/`. `/login` and `/register` are not disallowed, so crawlers can read their `noindex`. `sitemap.xml` (`src/app/sitemap.ts`) lists the four public URLs only.
 
 `middleware.ts` sends a visitor without the session cookie from an app route to `/login?next=<path>`. It only checks that the cookie exists; the backend checks the session on every API call.
 
 ## Metadata
 
 - `metadataBase` comes from `NEXT_PUBLIC_SITE_URL` (see `.env.example`; default `http://localhost:3000`). It is read at build time. In GitHub Actions the image build passes the repository variable `ORYVA_SITE_URL` (set to **`https://oryva.duckdns.org`**).
-- Earlier HTTP SEO verified (2026-12-28):
-  - `http://43.205.196.236:3000/robots.txt` → `HTTP 200`, `Sitemap: http://43.205.196.236:3000/sitemap.xml`
-  - `http://43.205.196.236:3000/sitemap.xml` → `HTTP 200`, lists `/`, `/library`, and `/privacy` under `http://43.205.196.236:3000/` (next rebuild includes `/news` under `https://oryva.duckdns.org/`)
+- Live HTTPS SEO verified (2026-12-29):
+  - `https://oryva.duckdns.org/robots.txt` → `HTTP 200`
+  - `https://oryva.duckdns.org/sitemap.xml` → `HTTP 200`, lists `/`, `/library`, `/news`, and `/privacy` under `https://oryva.duckdns.org/`
+- **Google Search Console verification:** `meta[name="google-site-verification"]` (`GuKPTRsDJPRUIV2JJxyTN_t5JxAiPAlGEkN7QZNrlN4`) emitted via `rootMetadata().verification.google` in `frontend/src/lib/seo.ts`.
+- **Google Analytics 4 (GA4):** `G-6LYW7J7CSG` loaded via `next/script` (`strategy="afterInteractive"`) in `frontend/src/app/layout.tsx` (disclosed on `/privacy`). No GTM container is used.
 - Title template `%s · ORYVA`; the home page uses an absolute title.
 - Each public page has its own title, description, canonical URL, Open Graph and Twitter tags.
 - Share image: `src/app/opengraph-image.tsx` (`next/og`, 1200 × 630). Icon: `src/app/icon.svg`.

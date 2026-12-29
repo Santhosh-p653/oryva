@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { absoluteUrl, PRIVATE_PATHS, PUBLIC_PATHS, SITE_NAME, siteUrl } from "./site";
+import { absoluteUrl, GOOGLE_SITE_VERIFICATION, PRIVATE_PATHS, PUBLIC_PATHS, SITE_NAME, siteUrl } from "./site";
 
 /** Every private page is kept out of search results, and its links are not followed. */
 export const PRIVATE_ROBOTS: NonNullable<Metadata["robots"]> = {
@@ -19,6 +19,7 @@ export function rootMetadata(base: URL = siteUrl()): Metadata {
     description: DEFAULT_DESCRIPTION,
     openGraph: { type: "website", siteName: SITE_NAME, locale: "en_US" },
     twitter: { card: "summary_large_image" },
+    verification: { google: GOOGLE_SITE_VERIFICATION },
     formatDetection: { telephone: false, email: false, address: false },
   };
 }
