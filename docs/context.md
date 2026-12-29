@@ -2,7 +2,7 @@
 Purpose: Project documentation.
 Contents:
 - `problem.md`, `idea.md`: what is broken and the product idea.
-- `case-study.md`: three real family feedbacks (grandma, mom, girlfriend), solutions shipped, and post-feedback `v3.0` hardening.
+- `case-study.md`: two rounds of real feedback (family: grandma, mom, girlfriend; live testers: voice/UX, no-login browsing, charts, college networks) and solutions shipped through `v7`.
 - `architecture.md`: diagrams, module boundaries, metric definitions, security rules.
 - `high-level-design.md`, `low-level-design.md`: components and flows; interfaces and algorithms.
 - `schema.md`: database tables (implemented and planned).
@@ -18,5 +18,5 @@ Contents:
 Depends on: nothing.
 Used by: everyone working on Oryva.
 Rules: Each fact lives in one document; others link to it.
-Status: v6 released and live at `http://43.205.196.236:3000` (2026-12-28).
-Last updated: 2026-12-28.
+Status: v7 released and live over HTTPS at `https://oryva.duckdns.org` (2026-12-29).
+Last updated: 2026-12-29.

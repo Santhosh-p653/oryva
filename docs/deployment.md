@@ -1,6 +1,6 @@
 # Deployment
 
-Status (2026-12-28): **Live on AWS Lightsail (`ap-south-1` Mumbai)** at **[http://43.205.196.236:3000](http://43.205.196.236:3000)** (`HTTP 200 OK` verified on `/`, `/library`, `/login`, `/robots.txt`, and `/sitemap.xml`). GitHub Variable `ORYVA_SITE_URL` is set to `http://43.205.196.236:3000` so Docker builds bake the live origin into canonical links, Open Graph, JSON-LD, `robots.txt`, and `sitemap.xml`.
+Status (2026-12-29, `v7`): **Live over HTTPS on AWS Lightsail (`ap-south-1` Mumbai)** at **[https://oryva.duckdns.org](https://oryva.duckdns.org)** via DuckDNS + Caddy (`HTTP 200 OK` verified on `/`, `/news`, `/library`, `/privacy`, `/robots.txt`, `/sitemap.xml`, and `/api/news/daily` with 36 headlines / 0 failed feeds). GitHub Variable `ORYVA_SITE_URL` is set to `https://oryva.duckdns.org` so Docker builds bake the live HTTPS origin into canonical links, Open Graph, JSON-LD, `robots.txt`, and `sitemap.xml`. Live **Bulbul TTS** read-aloud is verified working via `ORYVA_AUDIO_CACHE_DIR=/data/audio_cache` (commit `8fed40a`).
 
 ## What the workflows do
 
@@ -58,7 +58,7 @@ Update: change `ORYVA_IMAGE_TAG` (or keep `latest`), then run the same two comma
 
 - The backend listens only on the compose network. The frontend proxies `/api` to it, so the browser sees one origin and the session cookie stays first-party.
 - The frontend bakes the proxy target into the build (`next.config.mjs` reads `ORYVA_BACKEND_URL` at build time). The workflow sets it to `http://backend:8000`, the compose service name. A different service name or host needs a rebuild with another `ORYVA_BACKEND_URL` build argument.
-- The database is SQLite in the `oryva-data` volume at `/data/oryva.db`. Run one backend replica only. Rate limits and AI usage stats are in memory and per process (see "Known technical debt" in [implementation-plan.md](implementation-plan.md)).
+- The database is SQLite in the `oryva-data` volume at `/data/oryva.db`, and cached Bulbul TTS audio writes to `/data/audio_cache` (`ORYVA_AUDIO_CACHE_DIR=/data/audio_cache`, writable by the non-root `oryva` container user). Run one backend replica only. Rate limits and AI usage stats are in memory and per process (see "Known technical debt" in [implementation-plan.md](implementation-plan.md)).
 - Behind the proxy every user can share one client address, which weakens the register rate limit. This is the existing known issue; deployment does not fix it.
 - Back up the volume before upgrading when data matters.
 - Put TLS in front of the frontend port (a reverse proxy or your platform's load balancer). The images do not terminate TLS.

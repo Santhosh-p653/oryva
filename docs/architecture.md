@@ -71,7 +71,7 @@ flowchart LR
     tts & tr & tlit & docai & stt & dub & sam & dict & chat & prism -.-> X[(Sarvam AI)]
 ```
 
-## CI/CD, video & Lightsail release pipeline (v6)
+## CI/CD, video & Lightsail HTTPS pipeline (v7)
 
 ```mermaid
 flowchart LR
@@ -80,7 +80,7 @@ flowchart LR
     MANUAL([workflow_dispatch]) --> FULL["full-ci.yml → ci.yml<br/>(full backend + frontend suite)"]
     MANUAL --> VID["release-video.yml<br/>(~80s 1080p + Bulbul EN/TA)"]
     TAG([v* tag push]) --> SHOTS["screenshots.yml<br/>(10 PNGs → docs/screenshots/)"]
-    DOC --> LS["AWS Lightsail (Mumbai)<br/>http://43.205.196.236:3000"]
+    DOC --> LS["AWS Lightsail (Mumbai)<br/>Caddy HTTPS · https://oryva.duckdns.org"]
 ```
 
 Planned (not yet implemented under `backend/app/modules/`): `cognitive_training` / guided pace (Phase 6), `analytics` and `personalization` (Phase 7), and optional RAG/knowledge-base retrieval.

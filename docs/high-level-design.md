@@ -2,13 +2,14 @@
 
 > Scope: components, responsibilities, and end-to-end flows. Diagrams, metric definitions, and security rules live in [architecture.md](architecture.md); signatures and edge cases live in [low-level-design.md](low-level-design.md).
 
-## Components (v5)
+## Components (v7)
 
 | Component | Responsibility | Phase |
 |---|---|---|
-| `frontend` (Next.js 15, App Router) | Public pages (`/`, `/library`, `/privacy`), auth, onboarding, settings, reading (paragraph & RSVP), quiz, results, calibration, dashboard, active learning (`/activities/[sessionId]`), and `/tools/scan` (Document AI, Transliterate, Samvaad Voice Agent, Content Studio Dubbing) | 1–5, v3.0–v5 |
+| `frontend` (Next.js 15, App Router) | Public no-login pages (`/`, `/library` 8 Aesop fables, `/news` Daily Newspaper, `/privacy`), auth (with Forgot password? note), onboarding, settings (with Delete account), reading (paragraph & RSVP + `>1,000 WPM` warning), quiz, results, calibration, multi-chart dashboard (OLS/EMA/Z-score + language filter), active learning (`/activities/[sessionId]`), and `/tools/scan` (Document AI, Transliterate, Samvaad Voice Agent, Content Studio Dubbing) | 1–5, v3.0–v7 |
 | `frontend/src/middleware.ts` & `Skeleton.tsx` | Advance page loading: fast unauthenticated redirect to `/login?next=`, loading skeletons, `next/dynamic` lazy loading for heavy interactive modules | UX pass |
-| `backend/app/main.py` | FastAPI app factory: `/health`, auth, settings, passages, reading sessions, quizzes, baselines, calibration, CORS, Origin check, startup content sync | 1–3 |
+| `backend/app/main.py` | FastAPI app factory: `/health`, auth (incl. `DELETE /api/auth/me`), settings, passages, reading sessions, quizzes, baselines, calibration, `/api/news/daily`, `/api/analytics/insights`, CORS, Origin check, startup content sync | 1–3, v7 |
+| `backend/app/daily_news.py`, `analytics_ml.py` | Parallel public RSS Daily Newspaper reader (today/yesterday, vocab extraction, 15-min TTL cache) and lightweight stdlib ML analytics (OLS, EMA, Z-score outlier flags, recommendations) | v7 |
 | `backend/app/models.py`, `repository.py` | SQLite via SQLAlchemy 2 + Alembic (PostgreSQL-compatible): users, settings, sessions, passages, reading sessions (`assisted`), questions (`model`, `prompt_version`), quiz attempts, baselines, key ideas, activity attempts, `ai_usage`, listening sessions, oral readings, translation cache | 1–5, ADR-008 |
 | `backend/app/text_metrics.py` | NFC normalization, script-aware word/grapheme counting, WPM ([ADR-002](adr/ADR-002-word-counting-and-wpm.md)) | 2 |
 | `backend/app/quiz.py` | Scoring, Effective WPM, 3-passage baseline calculation ([ADR-005](adr/ADR-005-effective-wpm-and-baseline.md)) | 3 |

@@ -9,7 +9,7 @@
 <p>
   <a href="https://oryva.duckdns.org"><img alt="Live Demo" src="https://img.shields.io/badge/Live%20Demo-oryva.duckdns.org-4F46E5?style=for-the-badge"></a>
   <a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/License-Apache%202.0-4F46E5?style=for-the-badge"></a>
-  <img alt="Release: v6" src="https://img.shields.io/badge/Release-v6-0F766E?style=for-the-badge">
+  <img alt="Release: v7" src="https://img.shields.io/badge/Release-v7-0F766E?style=for-the-badge">
   <img alt="Languages: 11" src="https://img.shields.io/badge/Languages-English%20%2B%2010%20Indic-4F46E5?style=for-the-badge">
   <img alt="Sarvam AI: 11 Services" src="https://img.shields.io/badge/Sarvam%20AI-11%20Services-0F766E?style=for-the-badge">
 </p>
@@ -25,7 +25,7 @@
 
 <p>
   <a href="https://oryva.duckdns.org"><strong>Live App</strong></a> ·
-  <a href="https://github.com/Santhosh-p653/oryva/releases/tag/v6">Release v6</a> ·
+  <a href="https://github.com/Santhosh-p653/oryva/releases/tag/v7">Release v7</a> ·
   <a href="#release-videos-v5">Demo Videos</a> ·
   <a href="#screenshots">Screenshots</a> ·
   <a href="#index">Index</a> ·
@@ -42,7 +42,7 @@ Oryva helps readers train **reading speed without sacrificing comprehension**. I
 
 > **Live Demo (AWS Lightsail, Mumbai):** **[https://oryva.duckdns.org](https://oryva.duckdns.org)** *(DuckDNS + Caddy automatic Let's Encrypt HTTPS; `43.205.196.236`)*
 
-With **`v5`**, Oryva includes **stateless Document AI parsing**, **Indic script transliteration**, the official **Sarvam Voice Agents (Samvaad)** real-time assistant, a stateless **Sarvam Content Studio (Dubbing API)** web module across 12 languages, **~80-second English & Tamil Bulbul-narrated release videos**, automated **per-module screenshots**, **Fast/Full CI**, and **AWS Lightsail auto-provisioning deploy**—all keeping `SARVAM_API_KEY` strictly on the server.
+With **`v7`**, Oryva runs live over HTTPS at **[https://oryva.duckdns.org](https://oryva.duckdns.org)** (DuckDNS + Caddy), adds **no-login public browsing** (`/`, `/library`, `/news`, `/privacy`), a **Daily Newspaper RSS reader** (`/news`), **8 public-domain English Aesop fables** (38 passages, 152 MCQs total), **OLS/EMA/Z-score progress charts**, **Delete account**, **live Bulbul TTS read-aloud**, **Document AI**, **Transliterate**, **Samvaad Voice Agent**, **Content Studio (Dubbing API)**, **~80-second EN/TA release videos**, and **Fast/Full CI**—all keeping `SARVAM_API_KEY` strictly on the server.
 
 ## Release Videos (v5)
 
@@ -119,24 +119,27 @@ Real early feedback from family directly shaped Oryva's roadmap through **`v3.0`
 |---|---|
 | Auth (argon2, HttpOnly cookie sessions, Origin check, rate limits) | Built, no AI |
 | Onboarding, typography comfort settings with live preview, light & dark themes | Built, no AI |
-| 11 languages (English, Hindi, Bengali, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Punjabi, Odia); 33 curated passages, 132 questions | Built, no AI |
+| 11 languages (English, Hindi, Bengali, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Punjabi, Odia); 38 curated passages (incl. 8 public-domain English Aesop fables), 152 questions | Built, no AI |
 | Paragraph mode (WPM estimate) & RSVP mode (WPM measured), pause-aware timer, focus mode, keyboard shortcuts | Built, no AI |
-| Comprehension quiz, Effective WPM, 3-passage baseline calibration per language | Built, no AI |
-| Public SEO pages (`/`, `/library`, `/privacy`), metadata, Open Graph, `robots.ts`, `sitemap.ts`, JSON-LD | Built, no AI |
+| Comprehension quiz, Effective WPM, 3-passage baseline calibration per language, `> 1,000 WPM` warning guard | Built, no AI |
+| Public no-login SEO pages (`/`, `/library`, `/news`, `/privacy`), metadata, Open Graph, `robots.ts`, `sitemap.ts`, JSON-LD | Built, no AI |
+| Daily Newspaper RSS reader (`/news` — Business, India, Science, World, vocab chips, `A−`/`A+`, 15-min cache) | Built, no AI |
+| Progress Dashboard charts: OLS trend line, EMA smoothing, Z-score outlier flagging, pace guidance & language filter | Built, no AI |
+| Settings → Delete account (`DELETE /api/auth/me`) & Forgot password? note on login | Built, no AI |
 | Advance page loading (middleware redirect, skeletons, `next/dynamic`, `next/font`) | Built, no AI |
 | Active learning: reverse outline, analogy, recall with grounded `sarvam-105b` feedback (no numeric score) | Tested against mocks |
 | Spoken answers (Dictate `/v2/dictate`) | Tested against mocks |
-| Listen to passages or feedback (Bulbul `bulbul:v4-flash`) | Tested against mocks |
+| Listen to passages or feedback (Bulbul `bulbul:v4-flash`) | Live verified (`v7`) |
 | Sentence & feedback translation (Mayura `mayura:v1`; marks reading `assisted`) | Tested against mocks |
 | Oral reading of whole passages (Saaras v4 batch `saaras:v4`, word-level alignment & Oral WPM) | Tested against mocks |
 | AI-drafted quiz questions checked by evidence + Prism (`UNREVIEWED`) | Tested against mocks |
 | **Document AI Parse** (`/tools/scan`, PDF/PNG/JPEG/TIFF, max 5 MB, stateless) | Tested against mocks |
 | **Transliterate** (`/tools/scan`, up to 1,000 chars across 11 languages) | Tested against mocks |
-| **Sarvam Voice Agent (Samvaad)** (`/tools/scan`, official browser SDK + server-side signed-URL proxy) | Tested against mocks |
+| **Sarvam Voice Agent (Samvaad)** (`/tools/scan`, official browser SDK + server-side signed-URL proxy) | Tested against mocks *(live `401`, deferred)* |
 | **Content Studio / Dubbing API** (`/tools/scan`, stateless upload & status poll across 12 languages incl. Odia `or-IN` & Assamese `as-IN`) | Tested against mocks |
 | **Sarvam Cowork** (GitHub OAuth workspace connector for `Santhosh-p653/oryva`; external workflow tool, not an in-app runtime API) | Connected externally |
 | Per-user `ai_usage` table & daily AI rupee budget (`ORYVA_AI_DAILY_BUDGET_INR`, default ₹5) | Tested against mocks |
-| Guided pace (Phase 6) & Analytics / Personalization (Phase 7) | Planned |
+| Guided pace (Phase 6) | Planned |
 
 ---
 
@@ -160,7 +163,7 @@ Only [backend/app/config.py](backend/app/config.py) reads `SARVAM_API_KEY`, and 
 
 *External workspace integration:* **Sarvam Cowork** is connected to `Santhosh-p653/oryva` via GitHub OAuth for repo/docs workflows (separate from the in-app runtime APIs above).
 
-*(Live runs confirmed: `sarvam-105b` chat via owner verify scripts on 2026-12-26, and **Bulbul TTS `bulbul:v4-flash`** EN+TA narration live in GitHub Actions on `v4` and `v5`. The other services await live owner verification.)*
+*(Live runs confirmed: `sarvam-105b` chat via owner verify scripts on 2026-12-26, and **Bulbul TTS `bulbul:v4-flash`** EN+TA narration live in GitHub Actions on `v4`/`v5` plus live read-aloud on `https://oryva.duckdns.org` after `8fed40a`. Samvaad Voice Agent currently returns upstream HTTP `401` in production and is deferred for a dashboard key/org check. The other services await live owner verification.)*
 
 ---
 
@@ -256,8 +259,8 @@ See **[docs/deployment.md](docs/deployment.md)** and **[docs/release-video.md](d
 - Document AI uploads on `/tools/scan` are **stateless** (not saved to a personal reading library or quiz table yet).
 - No RAG / vector database is built yet; Document AI text is passed directly to the Voice Agent via `agent_variables.passage_context`.
 - The 27 passages in the 9 newer Indian languages have not yet had native-speaker review ([content/curated/context.md](content/curated/context.md)).
-- Only `sarvam-105b` chat has owner-reported live runs; other Sarvam services await live verification.
-- Phases 6 (guided pace) and 7 (analytics & personalization) are planned, not built.
+- Only `sarvam-105b` chat and Bulbul TTS (`bulbul:v4-flash`) have confirmed live runs; Samvaad Voice Agent returns upstream `401` in production (deferred); other Sarvam services await live verification.
+- Phase 6 (guided pace) is planned, not built. Saving readings, quizzes, baselines, and OLS/EMA analytics (`/read`, `/calibrate`, `/tools/scan`, `/dashboard`) requires signing in; `/`, `/library`, `/news`, and `/privacy` work without login.
 - Rate limits are in memory and per process (run one backend replica).
 
 ---
@@ -266,7 +269,7 @@ See **[docs/deployment.md](docs/deployment.md)** and **[docs/release-video.md](d
 
 | Document | Contents |
 |---|---|
-| [Case Study](docs/case-study.md) | Grandma, mom, and girlfriend feedback loop + what was added after |
+| [Case Study](docs/case-study.md) | Round 1 (family) & Round 2 (live testers, `v6` → `v7`) feedback loop |
 | [Problem](docs/problem.md) | Why existing speed-reading tools fail readers |
 | [Idea](docs/idea.md) | Vision, core loop, principles, and Sarvam AI model |
 | [Architecture](docs/architecture.md) | System diagrams, Samvaad signed-URL flow, metric definitions, security rules |
