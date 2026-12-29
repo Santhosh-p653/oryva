@@ -13,6 +13,7 @@ Oryva helps readers build faster, deeper, more durable reading habits across **E
 1. **Read** a passage in paragraph mode (natural flow, WPM labelled an estimate) or RSVP mode (one word at a time, WPM measured), with pause-aware timing and comfortable typography.
 2. **Check understanding** with server-scored comprehension questions immediately after reading.
 3. **Measure honestly** with **Effective WPM** (`WPM × accuracy`) and compare paragraph practice against your own 3-passage **personal baseline** in that language.
+
 4. **Strengthen recall & access** through optional active learning (reverse outline, analogy, recall with grounded feedback), voice support (Dictate, Bulbul read-aloud, Saaras oral reading, Samvaad live voice agent), translation (Mayura), transliteration, and document scanning (Document AI).
 
 ## Product principles
